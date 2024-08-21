@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_2" data-name="Layer 2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 510.24 341.16">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #000;
+        stroke-width: 0px;
+      }
+    </style>
+  </defs>
+  <g id="ITERATION_01_ICONS" data-name="ITERATION 01 ICONS">
+    <g>
+      <g>
+        <circle class="cls-1" cx="175.42" cy="128.16" r="42.52"/>
+        <circle class="cls-1" cx="382.48" cy="213.71" r="42.52"/>
+        <circle class="cls-1" cx="258.33" cy="207.51" r="14.17"/>
+        <circle class="cls-1" cx="368.3" cy="136.64" r="14.17"/>
+        <circle class="cls-1" cx="106.37" cy="138.66" r="14.17"/>
+        <circle class="cls-1" cx="71.07" cy="227.5" r="14.17"/>
+        <circle class="cls-1" cx="307.32" cy="164.86" r="28.35"/>
+        <circle class="cls-1" cx="118.1" cy="213.33" r="28.35"/>
+      </g>
+      <g>
+        <polygon class="cls-1" points="510.24 57.13 510.24 29.45 454.03 29.45 454.03 0 397.27 0 397.27 29.45 113.41 29.45 113.41 0 56.94 0 56.94 29.45 0 29.45 0 57.13 510.24 57.13"/>
+        <polygon class="cls-1" points="0 284.02 0 314.18 33.28 314.18 56.94 314.18 56.94 341.16 113.41 341.16 113.41 314.18 397.27 314.18 397.27 341.16 454.03 341.16 454.03 314.18 510.24 314.18 510.24 284.02 0 284.02"/>
+      </g>
+    </g>
+  </g>
+</svg>

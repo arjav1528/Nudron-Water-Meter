@@ -1,0 +1,174 @@
+import 'package:country_code_picker/country_code_picker.dart';
+import 'package:flutter/material.dart';
+import '../../../../utils/pok.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+
+import '../../../../theme/theme2.dart';
+
+class CountryCodePicker2 extends StatefulWidget {
+  final double height;
+  final Decoration decoration;
+  final String initialSelection;
+  final List<String> allowedCountryCodes;
+  final Function(CountryCode) onChanged;
+  final Function(String phoneNumber) getPhoneNumberWithoutCountryCode;
+  final bool isEditable;
+  final Color dropDownColor;
+
+  const CountryCodePicker2({
+    required this.height,
+    required this.decoration,
+    super.key,
+    required this.initialSelection,
+    required this.allowedCountryCodes,
+    required this.onChanged,
+    required this.getPhoneNumberWithoutCountryCode,
+    this.isEditable = true,
+    this.dropDownColor = Colors.white,
+  });
+
+  @override
+  _CountryCodePicker2State createState() => _CountryCodePicker2State();
+}
+
+class _CountryCodePicker2State extends State<CountryCodePicker2> {
+  CountryCode? selectedItem;
+  List<CountryCode> allowedCountries = [];
+  OverlayEntry? _overlayEntry;
+  final LayerLink _layerLink = LayerLink();
+
+  @override
+  void initState() {
+    super.initState();
+    allowedCountries = widget.allowedCountryCodes
+        .map((countryCode) => CountryCode.fromCountryCode(countryCode))
+        .toList();
+    //in allowed countries check if initial selection is there. but only the initial part of the code is checked
+    selectedItem = allowedCountries.firstWhere(
+      (country) => widget.initialSelection.startsWith(country.code!),
+      orElse: () => allowedCountries.first,
+    );
+    widget.onChanged(selectedItem!);
+    //remove selected item.dialcode from the initialSelection
+    widget.getPhoneNumberWithoutCountryCode(
+        selectedItem!.dialCode!.length < widget.initialSelection.length
+            ? widget.initialSelection.substring(selectedItem!.dialCode!.length)
+            : '');
+  }
+
+  @override
+  void dispose() {
+    _overlayEntry
+        ?.remove(); // Make sure to remove the entry to prevent memory leaks.
+    super.dispose();
+  }
+
+  void _toggleDropdown(BuildContext context) {
+    if (_overlayEntry == null) {
+      _overlayEntry = _createOverlayEntry(context);
+      Overlay.of(context).insert(_overlayEntry!);
+    } else {
+      // Close the overlay if it is already open
+      _overlayEntry?.remove();
+      _overlayEntry = null;
+    }
+  }
+
+  OverlayEntry _createOverlayEntry(BuildContext context) {
+    RenderBox renderBox = context.findRenderObject() as RenderBox;
+    var size = renderBox.size;
+
+    return OverlayEntry(
+      builder: (context) => Positioned(
+        width: size.width,
+        child: CompositedTransformFollower(
+          link: _layerLink,
+          showWhenUnlinked: false,
+          offset: Offset(0.0, size.height + 5.0),
+          // Adjust the offset if needed
+          child: Material(
+            color: widget.dropDownColor,
+            elevation: 4.0,
+            child: Container(
+              child: ListView(
+                padding: EdgeInsets.zero,
+                shrinkWrap: true,
+                children: _buildDropdownItems(),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _buildDropdownItems() {
+    return allowedCountries.map((country) {
+      return GestureDetector(
+        onTap: () {
+          setState(() {
+            selectedItem = country;
+            _toggleDropdown(context);
+            widget.onChanged(country);
+          });
+        },
+        child: Container(
+          height: widget.height,
+          decoration: widget.decoration,
+          child: Row(
+            children: [
+              const SizedBox(width: 8.0),
+              if (country.flagUri != null)
+                Image.asset(
+                  country.flagUri!,
+                  package: 'country_code_picker',
+                  width: 20,
+                ),
+              const SizedBox(width: 8.0),
+              Text(country.dialCode ?? '',
+                  style: GoogleFonts.roboto(
+                    fontSize: ThemeNotifier.medium.minSp,
+                    color: Provider.of<ThemeNotifier>(context)
+                        .currentTheme
+                        .textfieldTextColor,
+                  )),
+            ],
+          ),
+        ),
+      );
+    }).toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return CompositedTransformTarget(
+      link: _layerLink,
+      child: Container(
+        height: widget.height,
+        decoration: widget.decoration,
+        child: GestureDetector(
+          onTap: () => widget.isEditable ? _toggleDropdown(context) : null,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8.0),
+            child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
+              if (selectedItem?.flagUri != null)
+                Image.asset(
+                  selectedItem!.flagUri!,
+                  package: 'country_code_picker',
+                  width: 20,
+                ),
+              const SizedBox(width: 8.0),
+              Icon(
+                Icons.arrow_drop_down,
+                color: Provider.of<ThemeNotifier>(context)
+                    .currentTheme
+                    .textfieldTextColor,
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}

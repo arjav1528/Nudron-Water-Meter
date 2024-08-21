@@ -1,0 +1,17 @@
+abstract class DashboardState {}
+
+class DashboardPageInitial extends DashboardState {}
+
+class UserInfoUpdate extends DashboardState {}
+
+class ChangeDashBoardNav extends DashboardState {}
+
+class RefreshDashboard extends DashboardState {}
+
+class RefreshDashboard2 extends DashboardState {}
+
+class DashboardPageError extends DashboardState {
+  final String message;
+
+  DashboardPageError({this.message = "Error in loading data"});
+}
