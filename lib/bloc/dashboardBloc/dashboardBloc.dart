@@ -27,32 +27,31 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   List<String> currentFilters = [];
 
   getFiltersAndSummaryForProject(String project) async {
-    filterData = FilterAndSummaryForProject(
+    return FilterAndSummaryForProject(
         data: await DataPostRequests.getFilters(
             project: "$project>Water Metering"));
   }
 
-  updateSelectedFilters(List<String?> filters) {
+  updateSelectedFilters(
+      List<String?> filters, FilterAndSummaryForProject? filterData) {
     currentFilters.clear();
-    for(var filter in filters){
-      if(filter != null){
+    for (var filter in filters) {
+      if (filter != null) {
         currentFilters.add(filter);
       }
     }
+    this.filterData = filterData;
+    refreshDashboard();
   }
 
   selectProject(int selectedIndex) async {
     if (selectedIndex < projects.length && selectedIndex >= 0) {
       if (projects[selectedIndex] == currentFilters.firstOrNull) {
-        return;
+        return null;
       }
-      await getFiltersAndSummaryForProject(projects[selectedIndex]);
-      currentFilters.clear();
-      currentFilters.add(projects[selectedIndex]);
-      trendsData?.clear();
-      summaryData?.clear();
-      emit(RefreshDashboard());
+      return await getFiltersAndSummaryForProject(projects[selectedIndex]);
     }
+    return null;
   }
 
   initUserInfo() async {
@@ -65,7 +64,9 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
         if (project["project"] != null &&
             project["project"].toString().endsWith("Water Metering")) {
           //remove >Water Metering from the project name
-          this.projects.add(project["project"].toString().substring(0, project["project"].toString().length - 15));
+          this.projects.add(project["project"]
+              .toString()
+              .substring(0, project["project"].toString().length - 15));
         }
       }
       userInfo = UserInfo.fromJson(json["profile"]);

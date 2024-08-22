@@ -1,431 +1,401 @@
-import 'dart:math';
-
-import 'package:dropdown_button2/dropdown_button2.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_breadcrumb/flutter_breadcrumb.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:water_metering/utils/pok.dart';
 
 import '../../../bloc/dashboardBloc/dashboardBloc.dart';
+import '../../../model/filterAndSummaryForProject.dart';
 import '../../../theme/theme2.dart';
 import '../../../utils/alert_message.dart';
 import '../../../utils/new_loader.dart';
+import 'CustomDropDown.dart';
+import 'customButton.dart';
 
 class CustomMultipleSelectorHorizontal extends StatefulWidget {
   CustomMultipleSelectorHorizontal({Key? key}) : super(key: key);
 
   @override
-  State<CustomMultipleSelectorHorizontal> createState() =>
+  _CustomMultipleSelectorHorizontalState createState() =>
       _CustomMultipleSelectorHorizontalState();
 }
 
 class _CustomMultipleSelectorHorizontalState
-    extends State<CustomMultipleSelectorHorizontal> {
-  String? selectedProject;
-  List<String?> selectedFilters = [null, null, null];
+    extends State<CustomMultipleSelectorHorizontal>
+    with SingleTickerProviderStateMixin {
+  final LayerLink _layerLink = LayerLink();
+  OverlayEntry? _overlayEntry;
+  bool _isDropdownOpen = false;
+  late AnimationController _animationController;
+  late Animation<double> _fadeAnimation;
 
-  setSelectedFilters(int depth) {
-    selectedFilters.clear();
-    for (int i = 0; i < depth; i++) {
-      selectedFilters.add(null);
-    }
+  @override
+  void initState() {
+    super.initState();
+    _animationController = AnimationController(
+      duration: const Duration(milliseconds: 300),
+      vsync: this,
+    );
+    _fadeAnimation = CurvedAnimation(
+      parent: _animationController,
+      curve: Curves.easeInOut,
+    );
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, constraints) {
-      final dashboardBloc = BlocProvider.of<DashboardBloc>(context);
-      var projects = dashboardBloc.projects;
-      var filterData = dashboardBloc.filterData;
-      var levels = filterData?.levels ?? [];
-      setSelectedFilters(levels.length);
-      final availableWidth = constraints.maxWidth;
-      var dropdownWidth = min(150.w, availableWidth / (levels.length + 1));
-      print("Dropdown Width: $dropdownWidth $selectedFilters");
-      return SizedBox(
-        height: 50.91.h,
-        width: dropdownWidth * (levels.length + 1),
-        // decoration: const BoxDecoration(
-        //   image: DecorationImage(
-        //     image: AssetImage("assets/images/basic_advance.png"),
-        //     fit: BoxFit.fill,
-        //   ),
-        // ),
-        child: Stack(
-          children: [
-            Image.asset(
-              "assets/images/basic_advance.png",
-              fit: BoxFit.fill,
-              width: dropdownWidth * (levels.length + 1),
-              height: 50.91.h,
-            ),
-            Align(
-              alignment: Alignment.centerLeft,
+    return Container(
+      // color: Colors.green,
+      child: GestureDetector(
+        onTap: _toggleDropdown,
+        child: CompositedTransformTarget(
+          link: _layerLink,
+          child: Padding(
+            padding: EdgeInsets.symmetric(vertical: 8.h),
+            child: Container(
+              color: Colors.transparent,
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Project Dropdown
-                  Container(
-                    child: CustomDropDownWidget2(
-                      width: min(dropdownWidth, 200.w),
-                      value: selectedProject,
-                      items: projects,
-                      hint: "Project",
-                      isLast: levels.isEmpty,
-                      onChanged: (value) async {
-                        int selectedIndex = projects.indexOf(value!);
-                        LoaderUtility.showLoader(
-                          context,
-                          dashboardBloc.selectProject(selectedIndex),
-                        ).then((_) {
-                          setState(() {
-                            selectedProject = value;
-                          });
-                        }).catchError((e) {
-                          CustomAlert.showCustomScaffoldMessenger(
-                              context, e.toString(), AlertType.error);
-                        });
-                      },
+                  Expanded(
+                    child: BreadCrumb(
+                      items: _buildBreadcrumbItems(
+                          context, BlocProvider.of<DashboardBloc>(context)),
+                      divider: Icon(
+                        Icons.chevron_right,
+                        color: Provider.of<ThemeNotifier>(context)
+                            .currentTheme
+                            .textfieldCursorColor,
+                      ),
+                      overflow: const WrapOverflow(
+                        keepLastDivider: false,
+                        direction: Axis.horizontal,
+                      ),
                     ),
                   ),
-                  // Filters Dropdowns
-                  if (selectedProject != null && levels.isNotEmpty)
-                    ...List.generate(levels.length, (index) {
-                      List<String> items = _getFilterItems(index);
-                      return CustomDropDownWidget2(
-                        width: dropdownWidth,
-                        value: selectedFilters[index],
-                        items: items,
-                        isLast: index == levels.length - 1,
-                        hint: levels[index],
-                        onChanged: (value) {
-                          if (value == null ||
-                              value == selectedFilters[index]) {
-                            return;
-                          }
-                          selectedFilters[index] = value;
-                          // Reset the lower levels if a higher level is changed
-                          for (int i = index + 1;
-                              i < selectedFilters.length;
-                              i++) {
-                            selectedFilters[i] = null;
-                          }
-                          print("Selected Filters: $selectedFilters");
-                          dashboardBloc.updateSelectedFilters(selectedFilters);
-                        },
-                      );
-                    }),
+                  Icon(
+                    Icons.arrow_drop_down,
+                    color: Provider.of<ThemeNotifier>(context)
+                        .currentTheme
+                        .basicAdvanceTextColor,
+                    size: 30.minSp,
+                  )
                 ],
               ),
             ),
-          ],
+          ),
         ),
-      );
+      ),
+    );
+  }
+
+  void _toggleDropdown() {
+    if (_isDropdownOpen) {
+      _closeDropdown();
+    } else {
+      _openDropdown();
+    }
+  }
+
+  void _openDropdown() {
+    final overlay = Overlay.of(context)!;
+    _overlayEntry = _createOverlayEntry();
+    overlay.insert(_overlayEntry!);
+    _animationController.forward();
+    setState(() {
+      _isDropdownOpen = true;
     });
   }
 
-  List<String> _getFilterItems(int level) {
-    final dashboardBloc = BlocProvider.of<DashboardBloc>(context);
-    var nestedLevels = dashboardBloc.filterData?.nestedLevels;
+  void _closeDropdown() {
+    _animationController.reverse().then((_) {
+      _overlayEntry?.remove();
+      setState(() {
+        _isDropdownOpen = false;
+      });
+    });
+  }
 
-    if (nestedLevels == null ||
-        level >= dashboardBloc.filterData!.levels.length) {
+  OverlayEntry _createOverlayEntry() {
+    final RenderBox renderBox = context.findRenderObject() as RenderBox;
+    final size = renderBox.size;
+    final offset = renderBox.localToGlobal(Offset.zero);
+
+    return OverlayEntry(
+      builder: (context2) => Stack(
+        children: [
+          // This Positioned.fill widget will intercept taps outside of the dropdown
+          Positioned.fill(
+            child: GestureDetector(
+              onTap: _closeDropdown,
+              behavior: HitTestBehavior.opaque,
+              child: Container(
+                color: Colors.transparent, // This makes the container invisible
+              ),
+            ),
+          ),
+          // This Positioned widget will hold your dropdown content
+          Positioned(
+            width: size.width,
+            child: CompositedTransformFollower(
+              link: _layerLink,
+              showWhenUnlinked: false,
+              offset: Offset(0, size.height + 5),
+              child: FadeTransition(
+                opacity: _fadeAnimation,
+                child: Material(
+                  elevation: 4,
+                  borderRadius: BorderRadius.circular(8),
+                  child: Container(
+                    constraints: BoxConstraints(
+                      minHeight: 100.h,
+                      maxHeight: MediaQuery.of(context).size.height * 0.7,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Provider.of<ThemeNotifier>(context)
+                          .currentTheme
+                          .dropDownColor,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: GestureDetector(
+                      onTap: () {},
+                      child: DropdownContent(
+                        onProjectSelected: (project, filters) {
+                          // Handle selection
+                        },
+                        context: context,
+                        onClose: _closeDropdown,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+
+  List<BreadCrumbItem> _buildBreadcrumbItems(
+      BuildContext context, DashboardBloc dashboardBloc) {
+    List<BreadCrumbItem> breadcrumbItems = [];
+
+    final selectedFilters = dashboardBloc.currentFilters;
+    if (selectedFilters.isEmpty) {
+      breadcrumbItems.add(
+        BreadCrumbItem(
+          content: Text(
+            "Select Project",
+            style: GoogleFonts.roboto(
+              fontSize: ThemeNotifier.large.minSp,
+              fontWeight: FontWeight.w500,
+              color: Provider.of<ThemeNotifier>(context)
+                  .currentTheme
+                  .basicAdvanceTextColor,
+            ),
+          ),
+        ),
+      );
+    }
+    for (int index = 0; index < selectedFilters.length; index++) {
+      breadcrumbItems.add(
+        BreadCrumbItem(
+          content: Text(
+            selectedFilters[index],
+            style: GoogleFonts.roboto(
+              fontSize: ThemeNotifier.large.minSp,
+              fontWeight: FontWeight.w500,
+              color: Provider.of<ThemeNotifier>(context)
+                  .currentTheme
+                  .basicAdvanceTextColor,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return breadcrumbItems;
+  }
+}
+
+class DropdownContent extends StatefulWidget {
+  final Function(String?, List<String?>) onProjectSelected;
+  final BuildContext context;
+  final VoidCallback onClose;
+
+  DropdownContent({
+    required this.onProjectSelected,
+    required this.context,
+    required this.onClose,
+  });
+
+  @override
+  _DropdownContentState createState() => _DropdownContentState();
+}
+
+class _DropdownContentState extends State<DropdownContent> {
+  List<String?> selectedFilters = [];
+  List<String> levels = [];
+  FilterAndSummaryForProject? filterData;
+
+  @override
+  void initState() {
+    super.initState();
+    _initializeData();
+  }
+
+  void _initializeData() {
+    final dashboardBloc = BlocProvider.of<DashboardBloc>(widget.context);
+    levels = ['Project', ...?dashboardBloc.filterData?.levels];
+    selectedFilters = List.filled(levels.length, null);
+    selectedFilters[0] = dashboardBloc.currentFilters.firstOrNull;
+    for (int i = 1; i < levels.length; i++) {
+      selectedFilters[i] = dashboardBloc.currentFilters.elementAtOrNull(i);
+    }
+    filterData = dashboardBloc.filterData;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dashboardBloc = BlocProvider.of<DashboardBloc>(widget.context);
+    final projects = dashboardBloc.projects;
+    print(
+        "Rebuilding, levels: $levels, selectedFilters: $selectedFilters filterData");
+    filterData?.printData();
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (int index = 0; index < levels.length; index++)
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: 8.h),
+            child: CustomDropdownButton2(
+              fieldName: levels[index],
+              value: selectedFilters[index],
+              items: _getItemsForLevel(index, projects),
+              onChanged: (value) => _onFilterChanged(index, value),
+            ),
+          ),
+        SizedBox(height: 20.h),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [
+            CustomButton(
+              text: 'Cancel',
+              isRed: true,
+              onPressed: widget.onClose,
+            ),
+            SizedBox(width: 20.w),
+            CustomButton(
+              text: 'Confirm',
+              onPressed: _onConfirm,
+            ),
+          ],
+        ),
+        SizedBox(height: 20.h),
+      ],
+    );
+  }
+
+  void _onFilterChanged(int index, String? value) async {
+    final dashboardBloc = BlocProvider.of<DashboardBloc>(widget.context);
+
+    // Update the selected filters synchronously
+
+    // If the first filter (project) changes, load the new project data asynchronously
+    if (index == 0) {
+      try {
+        // Show loader while fetching new data
+        filterData = await LoaderUtility.showLoader(
+          context,
+          dashboardBloc.selectProject(dashboardBloc.projects.indexOf(value!)),
+        );
+
+        // Once the data is loaded, update the levels and reset the filters
+        setState(() {
+          levels = ['Project', ...?filterData?.levels];
+          selectedFilters = [value, ...List.filled(levels.length - 1, null)];
+        });
+      } catch (e) {
+        // Handle errors
+        CustomAlert.showCustomScaffoldMessenger(
+          context,
+          e.toString(),
+          AlertType.error,
+        );
+      }
+    } else {
+      setState(() {
+        selectedFilters[index] = value;
+
+        // Clear subsequent filters
+        for (int i = index + 1; i < selectedFilters.length; i++) {
+          selectedFilters[i] = null;
+        }
+      });
+    }
+  }
+
+  void _onConfirm() {
+    final dashboardBloc = BlocProvider.of<DashboardBloc>(widget.context);
+
+    widget.onProjectSelected(selectedFilters.first, selectedFilters);
+    dashboardBloc.updateSelectedFilters(selectedFilters, filterData);
+    widget.onClose();
+  }
+
+  List<String> _getItemsForLevel(int level, List<String> projects) {
+    print("Level: $level");
+    if (level == 0) {
+      print("Projects: $projects");
+      return projects;
+    } else {
+      var items = _getFilterItems(level);
+      print("Items: $items");
+      return items;
+    }
+  }
+
+  List<String> _getFilterItems(int level) {
+    filterData?.printData();
+
+    if (selectedFilters[0] == null || filterData == null) {
       return [];
     }
 
-    dynamic currentLevel = nestedLevels;
+    dynamic currentLevel = filterData!.nestedLevels;
 
-    // Traverse the nested levels based on the selected filters
-    for (int i = 0; i < level; i++) {
-      if (selectedFilters[i] != null && currentLevel != null) {
-        currentLevel =
-            currentLevel[selectedFilters[i]] as Map<String, dynamic>?;
+    if (currentLevel == null || level > filterData!.levels.length) {
+      return [];
+    }
+
+    for (int i = 1; i < level; i++) {
+      // Start loop from 1 since we already handled level 0
+      var selectedValue = selectedFilters[i];
+      if (selectedValue != null && currentLevel != null) {
+        currentLevel = currentLevel[selectedValue];
+      } else {
+        return []; // If selected value is null or invalid, return an empty list
       }
     }
 
-    // If we're at the last level, return the list of options
-    if (level == dashboardBloc.filterData!.levels.length - 1 &&
-        currentLevel is List<String>) {
-      return currentLevel;
+    if (currentLevel is List) {
+      return currentLevel.cast<String>();
     }
 
-    // Otherwise, return the keys at the current map level
-    if (currentLevel != null && currentLevel is Map<dynamic, dynamic>) {
+    if (currentLevel is Map<dynamic, dynamic>) {
       return currentLevel.keys.toList().cast<String>();
     }
 
     return [];
-  }
-
-  Widget _buildDropdown(
-    BuildContext context, {
-    required double width,
-    required String? value,
-    required List<String> items,
-    required String hint,
-    required Function(String?) onChanged,
-    bool isLast = false, // New parameter to check if it's the last dropdown
-  }) {
-    return Container(
-      // color: Colors.red,
-      child: Row(
-        children: [
-          DropdownButtonHideUnderline(
-            child: DropdownButton2<String>(
-              isDense: true,
-              enableFeedback: false,
-              buttonSplashColor: Colors.transparent,
-              buttonPadding: EdgeInsets.zero,
-              dropdownPadding: EdgeInsets.symmetric(vertical: 0.h),
-              itemHeight: 40.h,
-              itemPadding: EdgeInsets.zero,
-              dropdownMaxHeight: 200.h,
-              dropdownWidth: width,
-              customButton: Container(
-                width: width - (isLast ? 0 : 1.w),
-                height: 40.h,
-                alignment: Alignment.center,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    SizedBox(
-                      width: width - 30.minSp - (isLast ? 0 : 1.w),
-                      // color: Colors.red,
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Padding(
-                          padding: EdgeInsets.only(left: 8.w),
-                          child: Text(
-                            value ?? hint,
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.center,
-                            style: GoogleFonts.robotoMono(
-                              fontSize: ThemeNotifier.small.minSp,
-                              color: value == null
-                                  ? Provider.of<ThemeNotifier>(context)
-                                      .currentTheme
-                                      .textfieldCursorColor
-                                  : Provider.of<ThemeNotifier>(context)
-                                      .currentTheme
-                                      .basicAdvanceTextColor,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    Container(
-                      // color: Colors.green,
-                      child: Icon(
-                        Icons.arrow_drop_down,
-                        size: 30.minSp,
-                        color: Provider.of<ThemeNotifier>(context)
-                            .currentTheme
-                            .basicAdvanceTextColor,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              value: value,
-              items: items.map<DropdownMenuItem<String>>((String item) {
-                return DropdownMenuItem<String>(
-                  value: item,
-                  child: Column(
-                    children: [
-                      Container(
-                        width: width,
-                        height: 39.5.h,
-                        color: Provider.of<ThemeNotifier>(context)
-                            .currentTheme
-                            .primaryContainer,
-                        padding: EdgeInsets.symmetric(
-                            horizontal: 8.w, vertical: 8.h),
-                        child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Text(
-                            item,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.robotoMono(
-                              fontSize: ThemeNotifier.small.minSp,
-                              color: Provider.of<ThemeNotifier>(context)
-                                  .currentTheme
-                                  .basicAdvanceTextColor,
-                            ),
-                          ),
-                        ),
-                      ),
-                      Container(
-                        height: 0.5.h,
-                        color: CommonColors.blue,
-                      ),
-                    ],
-                  ),
-                );
-              }).toList(),
-              onChanged: (valuenew) {
-                setState(() {
-                  value = valuenew;
-                });
-                onChanged(valuenew);
-              },
-            ),
-          ),
-          if (!isLast)
-            Container(
-              height: 50.91.h,
-              width: 1.w,
-              color: CommonColors.blue,
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class CustomDropDownWidget2 extends StatefulWidget {
-  CustomDropDownWidget2({
-    super.key,
-    required this.width,
-    required this.value,
-    required this.items,
-    required this.hint,
-    required this.onChanged,
-    this.isLast = false, // New parameter to check if it's the last dropdown
-  });
-
-  double width;
-  String? value;
-  List<String> items;
-  String hint;
-  Function(String?) onChanged;
-  bool isLast;
-
-  @override
-  State<CustomDropDownWidget2> createState() => _CustomDropDownWidget2State();
-}
-
-class _CustomDropDownWidget2State extends State<CustomDropDownWidget2> {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      // color: Colors.red,
-      child: Row(
-        children: [
-          DropdownButtonHideUnderline(
-            child: DropdownButton2<String>(
-              isDense: true,
-              enableFeedback: false,
-              buttonSplashColor: Colors.transparent,
-              buttonPadding: EdgeInsets.zero,
-              dropdownPadding: EdgeInsets.symmetric(vertical: 0.h),
-              itemHeight: 40.h,
-              itemPadding: EdgeInsets.zero,
-              dropdownMaxHeight: 200.h,
-              dropdownWidth: widget.width,
-              customButton: Container(
-                width: widget.width - (widget.isLast ? 0 : 1.w),
-                height: 40.h,
-                alignment: Alignment.center,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    SizedBox(
-                      width:
-                          widget.width - 30.minSp - (widget.isLast ? 0 : 1.w),
-                      // color: Colors.red,
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Padding(
-                          padding: EdgeInsets.only(left: 8.w),
-                          child: Text(
-                            widget.value ?? widget.hint,
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.center,
-                            style: GoogleFonts.robotoMono(
-                              fontSize: ThemeNotifier.small.minSp,
-                              color: widget.value == null
-                                  ? Provider.of<ThemeNotifier>(context)
-                                      .currentTheme
-                                      .textfieldCursorColor
-                                  : Provider.of<ThemeNotifier>(context)
-                                      .currentTheme
-                                      .basicAdvanceTextColor,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    Container(
-                      // color: Colors.green,
-                      child: Icon(
-                        Icons.arrow_drop_down,
-                        size: 30.minSp,
-                        color: Provider.of<ThemeNotifier>(context)
-                            .currentTheme
-                            .basicAdvanceTextColor,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              value: widget.value,
-              items: widget.items.map<DropdownMenuItem<String>>((String item) {
-                return DropdownMenuItem<String>(
-                  value: item,
-                  child: Column(
-                    children: [
-                      Container(
-                        width: widget.width,
-                        height: 39.5.h,
-                        color: Provider.of<ThemeNotifier>(context)
-                            .currentTheme
-                            .primaryContainer,
-                        padding: EdgeInsets.symmetric(
-                            horizontal: 8.w, vertical: 8.h),
-                        child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Text(
-                            item,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.robotoMono(
-                              fontSize: ThemeNotifier.small.minSp,
-                              color: Provider.of<ThemeNotifier>(context)
-                                  .currentTheme
-                                  .basicAdvanceTextColor,
-                            ),
-                          ),
-                        ),
-                      ),
-                      Container(
-                        height: 0.5.h,
-                        color: CommonColors.blue,
-                      ),
-                    ],
-                  ),
-                );
-              }).toList(),
-              onChanged: (valuenew) {
-                setState(() {
-                  widget.value = valuenew;
-                });
-                widget.onChanged(valuenew);
-              },
-            ),
-          ),
-          if (!widget.isLast)
-            Container(
-              height: 50.91.h,
-              width: 1.w,
-              color: CommonColors.blue,
-            ),
-        ],
-      ),
-    );
   }
 }

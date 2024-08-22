@@ -7,5 +7,13 @@ class FilterAndSummaryForProject {
     levels = data[0][1].cast<String>();
     nestedLevels = data[0][2];
     summaryFormattedtext = data[1][1].toString();
+    print("FilterAndSummaryForProject:");
+    printData();
+  }
+
+  printData() {
+    print("Levels: $levels");
+    print("Nested Levels: $nestedLevels");
+    print("Summary Formatted Text: $summaryFormattedtext");
   }
 }

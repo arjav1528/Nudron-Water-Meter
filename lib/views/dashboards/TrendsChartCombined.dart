@@ -23,16 +23,16 @@ class _TrendsChartCombinedState extends State<TrendsChartCombined> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Expanded(child: CustomMultipleSelectorHorizontal()),
+            // CustomButton(
+            //     text: "GET",
+            //     dynamicWidth: true,
+            //     onPressed: () {
+            //       // BlocProvider.of<DashboardBloc>(context).add(GetTrendsData());
+            //     })
           ],
         ),
         SizedBox(height: 10.h),
 
-        CustomButton(
-            text: "GET",
-            dynamicWidth: true,
-            onPressed: () {
-              // BlocProvider.of<DashboardBloc>(context).add(GetTrendsData());
-            }),
         SizedBox(height: 10.h),
         const TrendsTable(),
         // TrendsChart(),

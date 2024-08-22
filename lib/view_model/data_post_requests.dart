@@ -78,7 +78,8 @@ class DataPostRequests {
     await Future.delayed(const Duration(seconds: 2));
   }
 
-  static getDummyFilters() {
+  static getDummyFilters() async{
+    await Future.delayed(const Duration(seconds: 2));
     return '''[
     [
         "Trends",
@@ -89,6 +90,37 @@ class DataPostRequests {
         ],
         {
             "Gitaneel Arcade": {
+                "1st Floor": [
+                    "Main"
+                ],
+                "3rd Floor": [
+                    "Main Line",
+                    "Main"
+                ],
+                "4th Floor": [
+                    "Main Line",
+                    "Main"
+                ],
+                "5&6 Floor": [
+                    "Flush Line",
+                    "Flush",
+                    "Domestic Line",
+                    "Main"
+                ],
+                "Basement": [
+                    "Main"
+                ],
+                "Basement Floor": [
+                    "Main Line"
+                ],
+                "Ground Floor": [
+                    "Main",
+                    "Main Line"
+                ]
+            },
+            
+            
+                        "Gitaneel Arcade22": {
                 "1st Floor": [
                     "Main"
                 ],
@@ -130,7 +162,7 @@ class DataPostRequests {
     String body = "00$project";
     // final response =
     //     await _makeRequest(body, url: wm1Url, contenttype: 'application/json');
-    final response = getDummyFilters();
+    final response = await getDummyFilters();
     return jsonDecode(response);
   }
 

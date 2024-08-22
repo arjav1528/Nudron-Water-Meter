@@ -43,14 +43,6 @@ class DataGridWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ChamferedTextWidget(
-          text: title,
-          fillColor: Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
-          bgColor: Provider.of<ThemeNotifier>(context)
-              .currentTheme
-              .onSecondaryContainer,
-          borderColor: bgColor,
-        ),
         Container(
           decoration: BoxDecoration(
             border: Border.all(
