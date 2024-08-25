@@ -10,6 +10,7 @@ import 'package:water_metering/views/widgets/containers/CustomDropDown.dart';
 
 import '../../utils/alert_message.dart';
 import '../table/DataGridWidget.dart';
+import '../widgets/containers/CustomMonthDropDown.dart';
 
 class SummaryTable extends StatefulWidget {
   const SummaryTable({super.key});
@@ -23,41 +24,12 @@ class _SummaryTableState extends State<SummaryTable> {
   Widget build(BuildContext context) {
     return ListView(
       children: [
-        CustomDropDown(
-            width1: 60,
-            width2: 150,
-            onChanged: (String? newValue) async {
-              if (newValue != null) {
-                int? monthNumber = int.tryParse(newValue);
-                if (monthNumber == null) {
-                  return false;
-                }
-
-                bool shouldChange = await LoaderUtility.showLoader(
-                  context,
-                  BlocProvider.of<DashboardBloc>(context)
-                      .selectMonth(monthNumber)
-                      .then((_) => true)
-                      .catchError((e) {
-                    CustomAlert.showCustomScaffoldMessenger(
-                        context, "$e", AlertType.error);
-                    return false;
-                  }),
-                );
-                return shouldChange;
-
-
-              }
-            },
-
-            fieldName: "MONTH: ",
-            defaultValue: BlocProvider.of<DashboardBloc>(context)
-                .selectedMonth
-                .toString(),
-            valueConvertor: BlocProvider.of<DashboardBloc>(context)
-                .convertMonthNumberToText,
-            values: BlocProvider.of<DashboardBloc>(context).getMonthNumbers()),
-        SizedBox(height: 20.h),
+        CustomMonthDropdown(),
+        Container(
+          height: 3.minSp,
+          color: CommonColors.green,
+        ),
+        // SizedBox(height: 20.h),
         BlocBuilder<DashboardBloc, DashboardState>(
             buildWhen: (previous, current) {
           if (current is RefreshSummaryPage || current is RefreshSummaryPage2) {

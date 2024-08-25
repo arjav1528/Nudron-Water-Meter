@@ -157,7 +157,7 @@ class LoginPostRequests {
     } else if (response == '10' || response == '01' || response == '00') {
       throw CustomException('Email or phone unverified');
     } else if (splitResponse.length == 2) {
-      await BiometricHelper.checkAndStoreBiometric(email,password);
+      await BiometricHelper.checkAndStoreBiometric(email, password);
       await secureStorage.write(key: 'access_token', value: splitResponse[0]);
       await secureStorage.write(key: 'refresh_token', value: splitResponse[1]);
       await secureStorage.write(key: 'email', value: email);
@@ -171,7 +171,7 @@ class LoginPostRequests {
       } catch (e) {
         print("Error in parsing the otp.. $e");
       }
-      await BiometricHelper.checkAndStoreBiometric(email,password);
+      await BiometricHelper.checkAndStoreBiometric(email, password);
       return response;
     } else {
       if (kDebugMode) {
@@ -264,6 +264,20 @@ class LoginPostRequests {
     }
   }
 
+  static Future<String> addProject(String activationCode) async {
+    final body = '04$activationCode';
+    final response = await _makeRequest(body, url: au3Url);
+
+    if (kDebugMode) {
+      print(response);
+    }
+    if (response == '0') {
+      throw CustomException('Incorrect activation code. Please check again');
+    } else {
+      return response;
+    }
+  }
+
   /// verifyEmailPhone function
   /// Returns: a string representing the verification status (00, 01, 02, or 10),
   ///  (0-incorrect code, 1-correct, 2-expired)
@@ -283,8 +297,6 @@ class LoginPostRequests {
       throw CustomException('Unexpected response');
     }
   }
-
-
 
   static String responseHandler(String response, String emailOrPhone) {
     if (response == '0') {
@@ -367,7 +379,7 @@ class LoginPostRequests {
     if (response == '0') {
       throw CustomException('Error processing request');
     }
-   await deleteStoredData();
+    await deleteStoredData();
     mainNavigatorKey.currentState
         ?.pushNamedAndRemoveUntil('/login', (route) => false);
     return int.parse(response);

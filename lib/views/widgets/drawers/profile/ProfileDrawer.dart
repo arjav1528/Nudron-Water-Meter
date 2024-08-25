@@ -44,7 +44,8 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
   var oldPasswordController = ObscuringTextEditingController();
   var confirmNewPasswordController = ObscuringTextEditingController();
   final TextEditingController _nameController = TextEditingController();
-  final TextEditingController _activationCodeController = TextEditingController();
+  final TextEditingController _activationCodeController =
+      TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
   TextEditingController emailOtpFieldController = TextEditingController();
@@ -230,8 +231,8 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                         .profileBorderColor,
                   ),
                   Container(
-                    padding: EdgeInsets.symmetric(
-                        horizontal: 11.w, vertical: 13.h),
+                    padding:
+                        EdgeInsets.symmetric(horizontal: 11.w, vertical: 13.h),
                     decoration: BoxDecoration(
                         border: Border.all(
                       color: Provider.of<ThemeNotifier>(context)
@@ -274,10 +275,9 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                             // width: 42.w,
                             // height: 51.h,
                             child: CountryCodePicker2(
-                              dropDownColor:
-                                  Provider.of<ThemeNotifier>(context)
-                                      .currentTheme
-                                      .textFieldBGProfile,
+                              dropDownColor: Provider.of<ThemeNotifier>(context)
+                                  .currentTheme
+                                  .textFieldBGProfile,
                               height: 30.78.h,
                               decoration: const BoxDecoration(
                                 color: Colors.transparent,
@@ -465,8 +465,7 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                               child: Padding(
                                 padding: EdgeInsets.symmetric(vertical: 15.h),
                                 child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.center,
+                                    mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       CustomButton(
                                         text: "CANCEL",
@@ -488,8 +487,8 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                                                     LoginPostRequests
                                                         .disableTwoFactorAuth())
                                                 .then((s) {
-                                              NudronRandomStuff.isAuthEnabled
-                                                  .value = false;
+                                              NudronRandomStuff
+                                                  .isAuthEnabled.value = false;
                                               setState(() {
                                                 showDisableConfirm = false;
                                                 is2FAEnabled = false;
@@ -563,11 +562,11 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                           horizontal: 11.w, vertical: 13.h),
                       decoration: BoxDecoration(
                           border: Border.all(
-                            color: Provider.of<ThemeNotifier>(context)
-                                .currentTheme
-                                .profileBorderColor,
-                            width: 3.minSp,
-                          )),
+                        color: Provider.of<ThemeNotifier>(context)
+                            .currentTheme
+                            .profileBorderColor,
+                        width: 3.minSp,
+                      )),
                       child: Column(
                         children: [
                           CustomTextField(
@@ -599,48 +598,31 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                           ),
                           SizedBox(height: 16.h),
                           CustomButton(
-                            //TODO: CHANGE WHAT SUBMIT DOES
                             text: "SUBMIT",
                             onPressed: () async {
-                              try {
-                                if (kDebugMode) {
-                                  print("Checking all text fields");
-                                }
-
-                                checkAllTextFields();
-                              } catch (e) {
-                                if (kDebugMode) {
-                                  print("Error in checking all text fields $e");
-                                }
+                              if (_activationCodeController.text.isEmpty) {
                                 CustomAlert.showCustomScaffoldMessenger(
-                                    context, e.toString(), AlertType.error);
+                                    context,
+                                    "Activation code cannot be empty",
+                                    AlertType.error);
                                 return;
                               }
-                              LoaderUtility.showLoader(
-                                  context,
-                                  LoginPostRequests.updateInfo(
-                                      oldPasswordController.text,
-                                      _nameController.text,
-                                      emailChanged()
-                                          ? _emailController.text
-                                          : '',
-                                      phoneChanged()
-                                          ? getPhoneNumberFull()
-                                          : '',
-                                      newPasswordController.text))
-                                  .then((s) async {
-                                oldPasswordController.clear();
-                                newPasswordController.clear();
-                                confirmNewPasswordController.clear();
 
-                                updateProfile(context);
+                              LoaderUtility.showLoader(
+                                      context,
+                                      LoginPostRequests.addProject(
+                                          _activationCodeController.text))
+                                  .then((s) async {
+                                BlocProvider.of<DashboardBloc>(context,
+                                        listen: false)
+                                    .checkAndAddProject(s);
+                                _activationCodeController.clear();
                               }).catchError((e) {
                                 CustomAlert.showCustomScaffoldMessenger(
                                     context, e.toString(), AlertType.error);
                               });
                             },
                           ),
-
                         ],
                       )),
                 ],

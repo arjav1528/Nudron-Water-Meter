@@ -221,6 +221,12 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     return null;
   }
 
+  checkAndAddProject(String projectName) {
+    if (projectName.endsWith("Water Metering")) {
+      projects.add(projectName.substring(0, projectName.length - 15));
+    }
+  }
+
   initUserInfo() async {
     print("Init called");
     try {
@@ -228,12 +234,8 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
       this.projects.clear();
       var projects = json["projects"];
       for (var project in projects) {
-        if (project["project"] != null &&
-            project["project"].toString().endsWith("Water Metering")) {
-          //remove >Water Metering from the project name
-          this.projects.add(project["project"]
-              .toString()
-              .substring(0, project["project"].toString().length - 15));
+        if (project["project"] != null) {
+          checkAndAddProject(project["project"]);
         }
       }
       userInfo = UserInfo.fromJson(json["profile"]);
