@@ -75,9 +75,9 @@ class _TrendsChartCombinedState extends State<TrendsChartCombined> {
             );
           }),
         ),
-        Container(
-          height: 3.minSp,
-          color: CommonColors.yellow,
+         Container(
+          height: 2.h,
+          color: const Color(0xFFB3B3B3),
         ),
       ],
     );

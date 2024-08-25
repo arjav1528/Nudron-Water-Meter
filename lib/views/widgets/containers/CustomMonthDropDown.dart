@@ -250,10 +250,9 @@ class DropdownContent extends StatelessWidget {
           child: InkWell(
             onTap: () => onMonthSelected(month),
             splashFactory: InkRipple.splashFactory,
-            splashColor: Provider.of<ThemeNotifier>(context)
+            splashColor: Provider.of<ThemeNotifier>(context, listen: false)
                 .currentTheme
-                .basicAdvanceTextColor
-                .withOpacity(0.3),
+                .splashColor,
             child: Container(
               decoration: BoxDecoration(
                 border: Border(

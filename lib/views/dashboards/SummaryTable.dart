@@ -10,6 +10,7 @@ import 'package:water_metering/views/widgets/containers/CustomDropDown.dart';
 
 import '../../utils/alert_message.dart';
 import '../table/DataGridWidget.dart';
+import '../widgets/containers/BillingFormula.dart';
 import '../widgets/containers/CustomMonthDropDown.dart';
 
 class SummaryTable extends StatefulWidget {
@@ -22,30 +23,45 @@ class SummaryTable extends StatefulWidget {
 class _SummaryTableState extends State<SummaryTable> {
   @override
   Widget build(BuildContext context) {
-    return ListView(
+    return Column(
       children: [
+        // CustomMonthDropdown at the top
         CustomMonthDropdown(),
         Container(
           height: 3.minSp,
           color: CommonColors.green,
         ),
-        // SizedBox(height: 20.h),
-        BlocBuilder<DashboardBloc, DashboardState>(
+        // BlocBuilder takes the remaining space
+        Expanded(
+          child: BlocBuilder<DashboardBloc, DashboardState>(
             buildWhen: (previous, current) {
-          if (current is RefreshSummaryPage || current is RefreshSummaryPage2) {
-            return true;
-          }
-          return false;
-        }, builder: (context, state) {
-          return Center(
-            child: DataGridWidget(
-              data: BlocProvider.of<DashboardBloc>(context).summaryData,
-              title: "Summary Table",
-              bgColor: CommonColors.yellow,
-              key: UniqueKey(),
-            ),
-          );
-        }),
+              if (current is RefreshSummaryPage || current is RefreshSummaryPage2) {
+                return true;
+              }
+              return false;
+            },
+            builder: (context, state) {
+              return Center(
+                child: DataGridWidget(
+                  data: BlocProvider.of<DashboardBloc>(context).summaryData,
+                  title: "Summary Table",
+                  bgColor: CommonColors.yellow,
+                  key: UniqueKey(),
+                ),
+              );
+            },
+          ),
+        ),
+        Container(
+          height: 3.minSp,
+          color: CommonColors.green,
+        ),
+        // BillingFormula at the bottom
+        BillingFormula(),
+        Container(
+          height: 2.h,
+          color: const Color(0xFFB3B3B3),
+        ),
       ],
     );
   }

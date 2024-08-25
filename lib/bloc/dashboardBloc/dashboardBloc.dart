@@ -55,6 +55,21 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     refreshSummaryPage();
   }
 
+  setBillingFormula(String formula) async {
+    String? project = currentFilters.firstOrNull;
+    if (project == null) {
+      throw CustomException(
+          "Please select a project in the TRENDS page first.");
+    }
+
+    await DataPostRequests.setBillingFormula(
+        project: project, formulaString: formula);
+    if (filterData != null) {
+      filterData!.summaryFormattedtext = formula;
+    }
+    refreshSummaryPage();
+  }
+
   static getCurrentMonth() {
     DateTime currentDate = DateTime.now();
     return (currentDate.year - 2020) * 12 + currentDate.month;
