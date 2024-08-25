@@ -1,10 +1,47 @@
+import 'dart:ffi';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:water_metering/utils/pok.dart';
+import 'package:water_metering/view_model/data_post_requests.dart';
 
 import '../../../theme/theme2.dart';
+
+class HeaderWidget extends StatelessWidget {
+  final String title;
+
+  HeaderWidget({required this.title});
+
+  @override
+  Widget build(BuildContext context) {
+    return title[0] != '!'
+        ? Text(
+            title,
+            style: GoogleFonts.robotoMono(
+              textStyle: TextStyle(
+                fontSize: ThemeNotifier.medium.minSp,
+                fontWeight: FontWeight.bold,
+                color: Provider.of<ThemeNotifier>(context)
+                    .currentTheme
+                    .gridHeadingColor,
+              ),
+            ),
+          )
+        : CustomIconButton(
+            tooltipMessage: title[1] == 'A'
+                ? DataPostRequests.getIconNamesForAlerts(int.parse(title[3]))
+                : DataPostRequests.getIconNamesForStatus(int.parse(title[3])),
+            iconAsset: 'assets/icons/${title[1].toLowerCase()}${title[3]}.svg',
+            onTap: () {
+              print('Icon tapped');
+              // Do something
+            },
+          );
+  }
+}
 
 class CustomIconButton extends StatelessWidget {
   final String tooltipMessage;
@@ -54,7 +91,7 @@ class CustomIconButton extends StatelessWidget {
               // height: 16.minSp,
               color: Provider.of<ThemeNotifier>(context, listen: false)
                   .currentTheme
-                  .tableText,
+                  .gridHeadingColor,
               semanticsLabel: 'Icon',
             ),
           ),

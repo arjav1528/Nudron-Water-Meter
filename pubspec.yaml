@@ -56,6 +56,9 @@ dependencies:
   super_tooltip: ^2.0.8
   sms_autofill: ^2.4.0
   flutter_breadcrumb: ^1.0.1
+  excel: ^4.0.6
+  open_file: ^3.3.2
+  syncfusion_flutter_charts: ^26.2.10
 dev_dependencies:
   flutter_test:
     sdk: flutter

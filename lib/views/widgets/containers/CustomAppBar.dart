@@ -53,7 +53,7 @@ class _CustomAppBarState extends State<CustomAppBar> {
                             SizedBox(width: 10.w),
                             Container(
                               // color: Colors.blue,
-                              child: Text("METER CONFIG",
+                              child: Text("WATER METERING",
                                   style: TextStyle(
                                     height: 0.1,
                                     fontFamily: "Roboto",

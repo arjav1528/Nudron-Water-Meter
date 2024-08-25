@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -105,8 +106,8 @@ class _DashboardPageState extends State<DashboardPage> {
     }
 
     List<Widget> list = [
-      const TrendsChartCombined(),
-      const SummaryTable()
+      TrendsChartCombined(key: UniqueKey()),
+      SummaryTable(key: UniqueKey())
       //trends and summary
       // ReadCombined(),
       // WriteTab(),
@@ -122,14 +123,14 @@ class _DashboardPageState extends State<DashboardPage> {
         child: Scaffold(
           body: BlocBuilder<DashboardBloc, DashboardState>(
               buildWhen: (previous, current) {
-            if (current is RefreshDashboard ||
-                current is DashboardPageError ||
-                current is RefreshDashboard2) {
+            if (current is DashboardPageError ||
+                current is DashboardPageLoaded) {
               return true;
             }
             return false;
           }, builder: (context, state) {
-            if (state is RefreshDashboard || state is RefreshDashboard2) {
+            print("DashboardPage rebuild");
+            if (state is DashboardPageLoaded) {
               return GestureDetector(
                 onTap: () => FocusScope.of(context).unfocus(),
                 child: Scaffold(
@@ -158,6 +159,8 @@ class _DashboardPageState extends State<DashboardPage> {
                                         .bottomNavColor,
                                     width: width / bottomNavTabs.length,
                                     child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
                                       children: [
                                         Icon(
                                           icons[index],
@@ -210,36 +213,32 @@ class _DashboardPageState extends State<DashboardPage> {
                     children: [
                       LayoutBuilder(builder:
                           (BuildContext context, BoxConstraints constraints) {
+
                         return SizedBox(
                           height: constraints.maxHeight,
                           width: width,
-                          child: ListView(
-                            physics: const NeverScrollableScrollPhysics(),
+                          child: Column(
                             children: [
-                              Column(
-                                children: [
-                                  Container(
-                                    padding: EdgeInsets.symmetric(
-                                        vertical: 10.h, horizontal: 16.w),
-                                    height: constraints.maxHeight,
-                                    // child: a[currentPositionOfLeftCarousel]
-                                    //     [currentPositionOfCarousel],
-                                    child: BlocBuilder<DashboardBloc,
-                                            DashboardState>(
-                                        buildWhen: (previous, current) =>
-                                            current is ChangeDashBoardNav,
-                                        builder: (context, state) {
-                                          int bottomNavPos =
-                                              BlocProvider.of<DashboardBloc>(
-                                                      context)
-                                                  .bottomNavPos;
-                                          return IndexedStack(
-                                            index: bottomNavPos,
-                                            children: list,
-                                          );
-                                        }),
-                                  ),
-                                ],
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                    vertical: 0.h, horizontal: 0.w),
+                                height: constraints.maxHeight,
+                                // child: a[currentPositionOfLeftCarousel]
+                                //     [currentPositionOfCarousel],
+                                child: BlocBuilder<DashboardBloc,
+                                        DashboardState>(
+                                    buildWhen: (previous, current) =>
+                                        current is ChangeDashBoardNav,
+                                    builder: (context, state) {
+                                      int bottomNavPos =
+                                          BlocProvider.of<DashboardBloc>(
+                                                  context)
+                                              .bottomNavPos;
+                                      return IndexedStack(
+                                        index: bottomNavPos,
+                                        children: list,
+                                      );
+                                    }),
                               ),
                             ],
                           ),

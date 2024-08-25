@@ -1,9 +1,16 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:water_metering/utils/pok.dart';
 import 'package:water_metering/views/widgets/containers/customButton.dart';
 
+import '../../bloc/dashboardBloc/dashboardBloc.dart';
+import '../../bloc/dashboardBloc/dashboardState.dart';
+import '../../theme/theme2.dart';
 import '../widgets/containers/CustomMultipleSelectorHorizontal.dart';
+import 'TrendsChart.dart';
 import 'TrendsTable.dart';
 
 class TrendsChartCombined extends StatefulWidget {
@@ -22,7 +29,8 @@ class _TrendsChartCombinedState extends State<TrendsChartCombined> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Expanded(child: CustomMultipleSelectorHorizontal()),
+            Flexible(
+                fit: FlexFit.loose, child: CustomMultipleSelectorHorizontal()),
             // CustomButton(
             //     text: "GET",
             //     dynamicWidth: true,
@@ -31,11 +39,44 @@ class _TrendsChartCombinedState extends State<TrendsChartCombined> {
             //     })
           ],
         ),
-        SizedBox(height: 10.h),
-
-        SizedBox(height: 10.h),
-        const TrendsTable(),
-        // TrendsChart(),
+        Container(
+          height: 3.minSp,
+          color: CommonColors.yellow,
+        ),
+        Expanded(
+          child: BlocBuilder<DashboardBloc, DashboardState>(
+              buildWhen: (previous, current) {
+            if (current is RefreshDashboard2 || current is RefreshDashboard) {
+              return true;
+            }
+            return false;
+          }, builder: (context, state) {
+            return TrendsChart(
+              key: UniqueKey(),
+            );
+          }),
+        ),
+        Container(
+          height: 3.minSp,
+          color: CommonColors.yellow,
+        ),
+        Expanded(
+          child: BlocBuilder<DashboardBloc, DashboardState>(
+              buildWhen: (previous, current) {
+            if (current is RefreshDashboard2 || current is RefreshDashboard) {
+              return true;
+            }
+            return false;
+          }, builder: (context, state) {
+            return TrendsTable(
+              key: UniqueKey(),
+            );
+          }),
+        ),
+        Container(
+          height: 3.minSp,
+          color: CommonColors.yellow,
+        ),
       ],
     );
   }

@@ -23,20 +23,29 @@ class CustomDropDown extends StatefulWidget {
     required this.values,
     this.width1 = 80,
     this.width2 = 150,
+    this.valueConvertor,
   }) : super(key: key);
-  Function onChanged;
-  String fieldName;
-  String defaultValue;
-  List<dynamic> values;
-  double width1;
-  double width2;
+
+  final Function(String?) onChanged;
+  final String fieldName;
+  final String defaultValue;
+  final List<dynamic> values;
+  final double width1;
+  final double width2;
+  Function? valueConvertor;
 
   @override
   State<CustomDropDown> createState() => _CustomDropDownState();
 }
 
 class _CustomDropDownState extends State<CustomDropDown> {
-  String? selectedValue;
+  late String selectedValue;
+
+  @override
+  void initState() {
+    super.initState();
+    selectedValue = widget.defaultValue;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +61,7 @@ class _CustomDropDownState extends State<CustomDropDown> {
               fit: BoxFit.fill,
             ),
           ),
-          child: Container(
+          child: SizedBox(
             height: 50.91.h,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
@@ -60,13 +69,11 @@ class _CustomDropDownState extends State<CustomDropDown> {
                 SizedBox(
                   width: 10.w,
                 ),
-                Container(
-                  // color: Colors.blue,
+                SizedBox(
                   width: widget.width1.w,
                   child: SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     child: Text(
-                      // widget.allValues[index][0],
                       widget.fieldName,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.robotoMono(
@@ -81,20 +88,16 @@ class _CustomDropDownState extends State<CustomDropDown> {
                 Container(
                   width: 10.w,
                 ),
-
-                //add a vertical line
                 Container(
                   height: 50.91.h,
                   width: 1.w,
                   color: CommonColors.blue,
                 ),
-                // SizedBox(width: 16.w),
                 DropdownButtonHideUnderline(
                   child: DropdownButton2<dynamic>(
                     isDense: true,
                     enableFeedback: false,
                     buttonSplashColor: Colors.transparent,
-                    // focusColor:Colors.green,
                     buttonPadding: EdgeInsets.zero,
                     dropdownPadding: EdgeInsets.symmetric(vertical: 0.h),
                     itemHeight: 40.h,
@@ -120,52 +123,25 @@ class _CustomDropDownState extends State<CustomDropDown> {
                           color: CommonColors.blue,
                           width: 1.w,
                         ),
-                        // No top border defined
                       ),
                     ),
-                    // dropdownDecoration: BoxDecoration(
-                    //   color: Provider.of<ThemeNotifier>(context)
-                    //       .currentTheme
-                    //       .dropDownColor,
-                    //   border: Border(
-                    //     left: BorderSide(
-                    //       color: CommonColors.blue,
-                    //       width: 1.w,
-                    //     ),
-                    //     right: BorderSide(
-                    //       color: CommonColors.blue,
-                    //       width: 1.w,
-                    //     ),
-                    //     bottom: BorderSide(
-                    //       color: CommonColors.blue,
-                    //       width: 1.w,
-                    //     ),
-                    //     // No top border defined
-                    //   ),
-                    // ),
-
-                    // dropdownElevation: 0,
                     customButton: Container(
-                      // color: Colors.blue,
                       width: widget.width2.w + 30.minSp,
                       height: 40.h,
                       alignment: Alignment.center,
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Container(
-                            // color: Colors.green,
+                          SizedBox(
                             width: (widget.width2 - 1).w,
                             child: SingleChildScrollView(
                               scrollDirection: Axis.horizontal,
                               child: Padding(
                                 padding: EdgeInsets.only(left: 8.w),
                                 child: Text(
-                                  // selectedValue[widget
-                                  //     .allValues[
-                                  // index][0]] ??
-                                  //     "Assignment",
-                                  selectedValue ?? widget.defaultValue,
+                                  widget.valueConvertor == null
+                                      ? selectedValue
+                                      : widget.valueConvertor!(selectedValue),
                                   overflow: TextOverflow.ellipsis,
                                   textAlign: TextAlign.center,
                                   style: GoogleFonts.robotoMono(
@@ -178,37 +154,19 @@ class _CustomDropDownState extends State<CustomDropDown> {
                               ),
                             ),
                           ),
-                          Container(
-                            // color: Colors.pink,
-                            child: Icon(
-                              Icons.arrow_drop_down,
-                              size: 30.minSp,
-                              color: Provider.of<ThemeNotifier>(context)
-                                  .currentTheme
-                                  .basicAdvanceTextColor,
-                            ),
+                          Icon(
+                            Icons.arrow_drop_down,
+                            size: 30.minSp,
+                            color: Provider.of<ThemeNotifier>(context)
+                                .currentTheme
+                                .basicAdvanceTextColor,
                           ),
                         ],
                       ),
                     ),
-
                     value: selectedValue,
-                    items: widget.values
-                        .asMap()
-                        .entries
-                        .map<DropdownMenuItem<dynamic>>((entry) {
-                      int index = entry.key;
-                      dynamic value = entry.value;
-
-                      // Alternate colors
-                      // Color itemColor = index.isOdd
-                      //     ? Provider.of<ThemeNotifier>(context)
-                      //         .currentTheme
-                      //         .onSecondaryContainer
-                      //     : Provider.of<ThemeNotifier>(context)
-                      //         .currentTheme
-                      //         .primaryContainer;
-
+                    items:
+                        widget.values.map<DropdownMenuItem<dynamic>>((value) {
                       return DropdownMenuItem<dynamic>(
                         value: value.toString(),
                         child: Column(
@@ -219,20 +177,18 @@ class _CustomDropDownState extends State<CustomDropDown> {
                               color: Provider.of<ThemeNotifier>(context)
                                   .currentTheme
                                   .primaryContainer,
-                              // Set the alternating color here
                               padding: EdgeInsets.symmetric(
                                   horizontal: 8.w, vertical: 8.h),
-                              child: SingleChildScrollView(
-                                scrollDirection: Axis.horizontal,
-                                child: Text(
-                                  value.toString(),
-                                  overflow: TextOverflow.ellipsis,
-                                  style: GoogleFonts.robotoMono(
-                                    fontSize: ThemeNotifier.small.minSp,
-                                    color: Provider.of<ThemeNotifier>(context)
-                                        .currentTheme
-                                        .basicAdvanceTextColor,
-                                  ),
+                              child: Text(
+                                widget.valueConvertor == null
+                                    ? value.toString()
+                                    : widget.valueConvertor!(value),
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.robotoMono(
+                                  fontSize: ThemeNotifier.small.minSp,
+                                  color: Provider.of<ThemeNotifier>(context)
+                                      .currentTheme
+                                      .basicAdvanceTextColor,
                                 ),
                               ),
                             ),
@@ -244,14 +200,16 @@ class _CustomDropDownState extends State<CustomDropDown> {
                         ),
                       );
                     }).toList(),
-                    onChanged: (dynamic newValue) {
-                      widget.onChanged(newValue);
-                      setState(() {
-                        selectedValue = newValue.toString();
-                      });
+                    onChanged: (dynamic newValue) async{
+                      bool toChange = await widget.onChanged(newValue);
+                      if (toChange) {
+                        setState(() {
+                          selectedValue = newValue.toString();
+                        });
+                      }
                     },
                   ),
-                )
+                ),
               ],
             ),
           ),
@@ -416,7 +374,7 @@ class _CustomDropdownButton2State extends State<CustomDropdownButton2> {
               child: Row(
                 children: [
                   SizedBox(width: 10.w),
-                  Container(
+                  SizedBox(
                     width: widget.width1.w,
                     child: SingleChildScrollView(
                       scrollDirection: Axis.horizontal,

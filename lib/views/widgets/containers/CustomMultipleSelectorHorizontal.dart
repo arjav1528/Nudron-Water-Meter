@@ -53,13 +53,29 @@ class _CustomMultipleSelectorHorizontalState
   @override
   Widget build(BuildContext context) {
     return Container(
-      // color: Colors.green,
+      decoration: BoxDecoration(
+        color: Provider.of<ThemeNotifier>(context).currentTheme.dropDownColor,
+        border: Border(
+          left: BorderSide(
+            color: CommonColors.yellow,
+            width: 12.minSp,
+          ),
+        )
+        // borderRadius: BorderRadius.circular(8),
+        // boxShadow: const [
+        //   BoxShadow(
+        //     color: CommonColors.yellow,
+        //     blurRadius: 5,
+        //     offset: Offset(0, 2),
+        //   ),
+        // ],
+      ),
       child: GestureDetector(
         onTap: _toggleDropdown,
         child: CompositedTransformTarget(
           link: _layerLink,
           child: Padding(
-            padding: EdgeInsets.symmetric(vertical: 8.h),
+            padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 12.w),
             child: Container(
               color: Colors.transparent,
               child: Row(
@@ -72,7 +88,7 @@ class _CustomMultipleSelectorHorizontalState
                         Icons.chevron_right,
                         color: Provider.of<ThemeNotifier>(context)
                             .currentTheme
-                            .textfieldCursorColor,
+                            .basicAdvanceTextColor,
                       ),
                       overflow: const WrapOverflow(
                         keepLastDivider: false,
@@ -184,7 +200,6 @@ class _CustomMultipleSelectorHorizontalState
     );
   }
 
-
   List<BreadCrumbItem> _buildBreadcrumbItems(
       BuildContext context, DashboardBloc dashboardBloc) {
     List<BreadCrumbItem> breadcrumbItems = [];
@@ -275,6 +290,7 @@ class _DropdownContentState extends State<DropdownContent> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        SizedBox(height: 12.h),
         for (int index = 0; index < levels.length; index++)
           Padding(
             padding: EdgeInsets.symmetric(vertical: 8.h),
@@ -334,6 +350,9 @@ class _DropdownContentState extends State<DropdownContent> {
         );
       }
     } else {
+      if (value == "-") {
+        value = null;
+      }
       setState(() {
         selectedFilters[index] = value;
 
@@ -349,8 +368,21 @@ class _DropdownContentState extends State<DropdownContent> {
     final dashboardBloc = BlocProvider.of<DashboardBloc>(widget.context);
 
     widget.onProjectSelected(selectedFilters.first, selectedFilters);
-    dashboardBloc.updateSelectedFilters(selectedFilters, filterData);
-    widget.onClose();
+     LoaderUtility.showLoader(
+      context,
+      dashboardBloc.updateSelectedFilters(selectedFilters, filterData),
+    ).then((value) {
+      widget.onClose();
+    }).catchError((e) {
+      CustomAlert.showCustomScaffoldMessenger(
+        context,
+        e.toString(),
+        AlertType.error,
+      );
+      throw e;
+      widget.onClose();
+
+     });
   }
 
   List<String> _getItemsForLevel(int level, List<String> projects) {
@@ -360,7 +392,9 @@ class _DropdownContentState extends State<DropdownContent> {
       return projects;
     } else {
       var items = _getFilterItems(level);
-      print("Items: $items");
+      if (items.isNotEmpty) {
+        items = ["-", ...items];
+      }
       return items;
     }
   }

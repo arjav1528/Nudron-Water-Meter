@@ -1,3 +1,4 @@
+import 'package:clipboard/clipboard.dart';
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -43,6 +44,7 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
   var oldPasswordController = ObscuringTextEditingController();
   var confirmNewPasswordController = ObscuringTextEditingController();
   final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _activationCodeController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
   TextEditingController emailOtpFieldController = TextEditingController();
@@ -530,6 +532,115 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                                   },
                                 )
                               : Container(),
+                        ],
+                      )),
+                ],
+              ),
+              const SizedBox(
+                height: 16,
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ChamferedTextWidget(
+                    text: "ADD PROJECT",
+                    fillColor: Provider.of<ThemeNotifier>(context)
+                        .currentTheme
+                        .bgColor,
+                    bgColor: Provider.of<ThemeNotifier>(context)
+                        .currentTheme
+                        .profileChamferColor,
+                    textColor: Provider.of<ThemeNotifier>(context)
+                        .currentTheme
+                        .drawerHeadingColor,
+                    // text: "EEFWEFEW",
+                    borderColor: Provider.of<ThemeNotifier>(context)
+                        .currentTheme
+                        .profileBorderColor,
+                  ),
+                  Container(
+                      padding: EdgeInsets.symmetric(
+                          horizontal: 11.w, vertical: 13.h),
+                      decoration: BoxDecoration(
+                          border: Border.all(
+                            color: Provider.of<ThemeNotifier>(context)
+                                .currentTheme
+                                .profileBorderColor,
+                            width: 3.minSp,
+                          )),
+                      child: Column(
+                        children: [
+                          CustomTextField(
+                            controller: _activationCodeController,
+                            hintText: 'Enter activation code',
+                            keyboardType: TextInputType.text,
+                            prefixIcon: Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 16.w),
+                                child: Icon(
+                                  Icons.key,
+                                  color: Provider.of<ThemeNotifier>(context)
+                                      .currentTheme
+                                      .textfieldHintColor,
+                                )),
+                            // suffixIcon: GestureDetector(
+                            //   //clipboard paste
+                            //     onTap: () {
+                            //       FlutterClipboard.paste().then((value) {
+                            //         String code = value.toString().split("=").last;
+                            //         _activationCodeController.text = code;
+                            //       });
+                            //     },
+                            //     child: Icon(
+                            //       Icons.content_paste_go_outlined,
+                            //       color: Provider.of<ThemeNotifier>(context)
+                            //           .currentTheme
+                            //           .textfieldHintColor,
+                            //     )),
+                          ),
+                          SizedBox(height: 16.h),
+                          CustomButton(
+                            //TODO: CHANGE WHAT SUBMIT DOES
+                            text: "SUBMIT",
+                            onPressed: () async {
+                              try {
+                                if (kDebugMode) {
+                                  print("Checking all text fields");
+                                }
+
+                                checkAllTextFields();
+                              } catch (e) {
+                                if (kDebugMode) {
+                                  print("Error in checking all text fields $e");
+                                }
+                                CustomAlert.showCustomScaffoldMessenger(
+                                    context, e.toString(), AlertType.error);
+                                return;
+                              }
+                              LoaderUtility.showLoader(
+                                  context,
+                                  LoginPostRequests.updateInfo(
+                                      oldPasswordController.text,
+                                      _nameController.text,
+                                      emailChanged()
+                                          ? _emailController.text
+                                          : '',
+                                      phoneChanged()
+                                          ? getPhoneNumberFull()
+                                          : '',
+                                      newPasswordController.text))
+                                  .then((s) async {
+                                oldPasswordController.clear();
+                                newPasswordController.clear();
+                                confirmNewPasswordController.clear();
+
+                                updateProfile(context);
+                              }).catchError((e) {
+                                CustomAlert.showCustomScaffoldMessenger(
+                                    context, e.toString(), AlertType.error);
+                              });
+                            },
+                          ),
+
                         ],
                       )),
                 ],

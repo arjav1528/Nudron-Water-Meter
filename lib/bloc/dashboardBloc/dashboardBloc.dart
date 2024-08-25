@@ -1,7 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:water_metering/main.dart';
+import 'package:water_metering/utils/alert_message.dart';
+import 'package:water_metering/utils/excel_helpers.dart';
+import 'package:water_metering/view_model/custom_exception.dart';
 import 'package:water_metering/view_model/data_post_requests.dart';
 
+import '../../model/chartModels.dart';
 import '../../model/filterAndSummaryForProject.dart';
 import '../../model/userInfo.dart';
 
@@ -23,8 +28,82 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   FilterAndSummaryForProject? filterData;
   var trendsData;
   var summaryData;
+  NudronChartMap? nudronChartData;
+
+  int selectedMonth = getCurrentMonth() - 1;
 
   List<String> currentFilters = [];
+
+  refreshSummaryPage() {
+    if (state is RefreshSummaryPage) {
+      emit(RefreshSummaryPage2());
+    } else {
+      emit(RefreshSummaryPage());
+    }
+  }
+
+  selectMonth(int month) async {
+    String? project = currentFilters.firstOrNull;
+    if (project == null) {
+      throw CustomException(
+          "Please select a project in the TRENDS page first.");
+    }
+
+    summaryData = await DataPostRequests.getBillingData(
+        project: project, monthNumber: month);
+    selectedMonth = month;
+    refreshSummaryPage();
+  }
+
+  static getCurrentMonth() {
+    DateTime currentDate = DateTime.now();
+    return (currentDate.year - 2020) * 12 + currentDate.month;
+  }
+
+  List<String> getMonthNumbers() {
+    int currentMonthNumber =
+        getCurrentMonth(); // (currentDate.year - startDate.year) * 12 + currentDate.month;
+
+    // Generate the last 12 months
+    List<int> months = [];
+    for (int i = 1; i < 13; i++) {
+      months.add(currentMonthNumber - i);
+    }
+    return months.map((e) => e.toString()).toList();
+  }
+
+  String convertMonthNumberToText(String monthNumber) {
+    // Try to parse the string to an integer
+    int? monthNum = int.tryParse(monthNumber);
+
+    // If parsing fails, return the original text
+    if (monthNum == null) {
+      return monthNumber;
+    }
+
+    // Calculate the year and month based on the parsed month number
+    int year = 2020 + (monthNum - 1) ~/ 12;
+    int month = (monthNum - 1) % 12 + 1;
+
+    // Define month names
+    List<String> monthNames = [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
+    ];
+
+    // Convert to "Month-Year" format
+    return "${monthNames[month - 1]} $year";
+  }
 
   getFiltersAndSummaryForProject(String project) async {
     return FilterAndSummaryForProject(
@@ -32,8 +111,33 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
             project: "$project>Water Metering"));
   }
 
+  exportTrendsDataToExcel() async {
+    // try {
+    //   await DataPostRequests.exportDataToExcel(
+    //       data: trendsData, fileName: "TrendsData");
+    // } catch (e) {
+    //   CustomAlert.showCustomScaffoldMessenger(mainNavigatorKey.currentContext!,
+    //       "Error in exporting data : ${e.toString()}", AlertType.error);
+    // }
+    CustomAlert.showCustomScaffoldMessenger(mainNavigatorKey.currentContext!,
+        "Preparing data for export...", AlertType.info);
+    String? path = await ExcelHelper.exportToExcel(trendsData);
+    if (path != null) {
+      CustomAlert.showCustomScaffoldMessenger(mainNavigatorKey.currentContext!,
+          "Data exported successfully to $path", AlertType.success);
+    }
+  }
+
   updateSelectedFilters(
-      List<String?> filters, FilterAndSummaryForProject? filterData) {
+      List<String?> filters, FilterAndSummaryForProject? filterData) async {
+    bool toRefreshSummaryPage = false;
+    print("HUUU");
+    print(currentFilters.firstOrNull);
+    print(filters.firstOrNull);
+    if (currentFilters.firstOrNull != filters.firstOrNull) {
+      toRefreshSummaryPage = true;
+    }
+
     currentFilters.clear();
     for (var filter in filters) {
       if (filter != null) {
@@ -41,7 +145,65 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
       }
     }
     this.filterData = filterData;
+    //TODO: PUT IT BACK
+    await loadTrendsData(currentFilters.firstOrNull);
+
+    try {
+      if (toRefreshSummaryPage) {
+        await selectMonth(selectedMonth);
+      }
+    } catch (e) {
+      CustomAlert.showCustomScaffoldMessenger(mainNavigatorKey.currentContext!,
+          "Error in loading summary data : ${e.toString()}", AlertType.error);
+    }
     refreshDashboard();
+  }
+
+  getDateFromDayNumber(int dayNumber) {
+    // var date = DateTime.now().subtract(Duration(days: dayNumber));
+    // return "${date.year}-${date.month}-${date.day}";
+    //day number is day from 1/1/2020
+    var date = DateTime.utc(2020, 1, 1).add(Duration(days: dayNumber));
+    return "${date.day}-${date.month}-${date.year}";
+  }
+
+  modifyChartData(var chartData) {
+    //find the index of "Date" in chartData[0]
+    int? dateIndex;
+    for (int i = 0; i < chartData[0].length; i++) {
+      if (chartData[0][i].toString().toLowerCase() == "date") {
+        dateIndex = i;
+        break;
+      }
+    }
+
+    for (int i = 0; i < chartData[1].length; i++) {
+      chartData[1][i][dateIndex] =
+          getDateFromDayNumber(chartData[1][i][dateIndex]);
+    }
+  }
+
+  updateTrendsData(var newData) {
+    trendsData = newData;
+    modifyChartData(trendsData);
+    nudronChartData = NudronChartMap((trendsData[1] == null ||
+            trendsData[1] == "null" ||
+            trendsData[1].isEmpty)
+        ? []
+        : trendsData[1]
+            .map<NudronChartData>((item) => NudronChartData.fromList(item))
+            .toList());
+  }
+
+  loadTrendsData(String? project) async {
+    if (project == null) {
+      return;
+    }
+
+    updateTrendsData(await DataPostRequests.getChartData(
+        project: "$project>Water Metering",
+        selectedLevels:
+            currentFilters.length > 1 ? currentFilters.sublist(1) : [""]));
   }
 
   selectProject(int selectedIndex) async {
@@ -104,7 +266,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     try {
       await initUserInfo();
       LoginPostRequests.refreshListeners();
-      refreshDashboard();
+      emit(DashboardPageLoaded());
     } catch (e) {
       if (kDebugMode) {
         print("Error in loading initial data");

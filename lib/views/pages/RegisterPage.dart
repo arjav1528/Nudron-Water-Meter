@@ -152,20 +152,20 @@ class _RegisterPageState extends State<RegisterPage> {
                               .currentTheme
                               .textfieldHintColor,
                         )),
-                    suffixIcon: GestureDetector(
-                        //clipboard paste
-                        onTap: () {
-                          FlutterClipboard.paste().then((value) {
-                            String code = value.toString().split("=").last;
-                            activationCodeController.text = code;
-                          });
-                        },
-                        child: Icon(
-                          Icons.content_paste_go_outlined,
-                          color: Provider.of<ThemeNotifier>(context)
-                              .currentTheme
-                              .textfieldHintColor,
-                        )),
+                    // suffixIcon: GestureDetector(
+                    //     //clipboard paste
+                    //     onTap: () {
+                    //       FlutterClipboard.paste().then((value) {
+                    //         String code = value.toString().split("=").last;
+                    //         activationCodeController.text = code;
+                    //       });
+                    //     },
+                    //     child: Icon(
+                    //       Icons.content_paste_go_outlined,
+                    //       color: Provider.of<ThemeNotifier>(context)
+                    //           .currentTheme
+                    //           .textfieldHintColor,
+                    //     )),
                   )),
               SizedBox(height: 40.h),
               Center(
