@@ -20,14 +20,18 @@ class HeaderWidget extends StatelessWidget {
     return title[0] != '!'
         ? Text(
             title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: GoogleFonts.robotoMono(
-              textStyle: TextStyle(
-                fontSize: ThemeNotifier.medium.minSp,
-                fontWeight: FontWeight.bold,
-                color: Provider.of<ThemeNotifier>(context)
-                    .currentTheme
-                    .gridHeadingColor,
-              ),
+              fontSize: ThemeNotifier.medium.minSp,
+              fontWeight: FontWeight.bold,
+              color: Provider.of<ThemeNotifier>(context)
+                  .currentTheme
+                  .gridHeadingColor,
+              height: 1.5,
+              // Adjusting line height for consistency
+              letterSpacing:
+                  0.5, // Ensure this matches any spacing used in your Text widget
             ),
           )
         : CustomIconButton(

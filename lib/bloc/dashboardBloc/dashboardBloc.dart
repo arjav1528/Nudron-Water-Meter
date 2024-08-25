@@ -135,7 +135,12 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     print(currentFilters.firstOrNull);
     print(filters.firstOrNull);
     if (currentFilters.firstOrNull != filters.firstOrNull) {
+      print("Update summary");
       toRefreshSummaryPage = true;
+    } else {
+      print("nope..Current");
+      print(currentFilters.firstOrNull);
+      print(filters.firstOrNull);
     }
 
     currentFilters.clear();

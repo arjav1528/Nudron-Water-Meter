@@ -38,7 +38,6 @@ class _TrendsChartState extends State<TrendsChart> {
 
   int indexMonth = 0;
   late GlobalKey<State> globalKey;
-  late ZoomPanBehavior _zoomPanBehavior;
   List<Color> listOfLineColor = [
     const Color(0xff45b4d9),
     const Color(0xffe3b039),
@@ -89,39 +88,27 @@ class _TrendsChartState extends State<TrendsChart> {
           BlocProvider.of<DashboardBloc>(context).nudronChartData!);
     }
 
-    _zoomPanBehavior = ZoomPanBehavior(
-      // enablePinching: true,
-      enablePanning: true,
-      zoomMode: ZoomMode.x,
-    );
 
     globalKey = GlobalKey<State>();
   }
 
   List<CartesianSeries<Entries, String>> allSeriesForConvenience = [];
-
   void getSeriesMonthly(NudronChartMap? dataMap) {
-    print("getSeriesMonthly");
     if (dataMap == null) return;
 
     List<CartesianSeries<Entries, String>> series = [];
-    DateFormat formatter = DateFormat('MM');
-    String currentMonth = formatter.format(DateTime.now());
+    String currentMonth = DateFormat('MM').format(DateTime.now());
 
-    Map<int, List<Entries>> allEntries =
-        {}; // Aggregate monthly data for each year
-    int maxAlerts = 0; // Track maximum alert value
-    int maxUsages = 0; // Track maximum usage value
-    // Assume dataMap has a method to get all years and aggregate monthly data for each year
+    Map<int, List<Entries>> allEntries = {};
+    int maxAlerts = 0;
+    int maxUsages = 0;
+
     List<int> years = dataMap.getYearKeys();
     for (int year in years) {
       List<Entries> monthlyEntries = [];
       for (int month = 1; month <= 12; month++) {
-        // Aggregate data for month
-        var monthData = dataMap.getMonthData(year,
-            month); // Assuming this method exists and does the aggregation
-        String monthLabel = dataMap.getMonthName(month);
-        monthLabel += (monthLabel == currentMonth) ? "*" : "";
+        var monthData = dataMap.getMonthData(year, month);
+        String monthLabel = dataMap.getMonthName(month) + (month == int.parse(currentMonth) ? "*" : "");
         monthlyEntries.add(Entries(
           alerts: monthData.alerts,
           usages: monthData.usage,
@@ -133,18 +120,17 @@ class _TrendsChartState extends State<TrendsChart> {
       }
       allEntries[year] = monthlyEntries;
     }
+
     alertMaximum = maxAlerts.toDouble() * getAlertScale();
     usageMaximum = maxUsages.toDouble() * 1.1;
 
-    // Generating series for alerts and usages
     int colorIndex = 0;
     allEntries.forEach((year, entries) {
       series.add(ColumnSeries<Entries, String>(
         animationDuration: 200,
         onPointDoubleTap: (ChartPointDetails details) {
           isDaily = true;
-          indexMonth = details.pointIndex ?? 0;
-          indexMonth++;
+          indexMonth = details.pointIndex! + 1;
           getSeriesDaily(dataMap);
           setState(() {});
         },
@@ -157,6 +143,12 @@ class _TrendsChartState extends State<TrendsChart> {
       ));
       series.add(LineSeries<Entries, String>(
         animationDuration: 200,
+        onPointDoubleTap: (ChartPointDetails details) {
+          isDaily = true;
+          indexMonth = details.pointIndex! + 1;
+          getSeriesDaily(dataMap);
+          setState(() {});
+        },
         dataSource: entries,
         xValueMapper: (Entries data, _) => data.x,
         yValueMapper: (Entries data, _) => data.usages,
@@ -170,18 +162,18 @@ class _TrendsChartState extends State<TrendsChart> {
     allSeriesForConvenience = series;
   }
 
+
+
   void getSeriesDaily(NudronChartMap dataMap) {
     List<CartesianSeries<Entries, String>> series = [];
-    Map<int, List<Entries>> allEntries =
-        {}; // Keyed by year, each containing a list of Entries for that year
+    Map<int, List<Entries>> allEntries = {}; // Keyed by year
 
-    int maxAlerts = 0; // Track maximum alert value
-    int maxUsages = 0; // Track maximum usage value
+    int maxAlerts = 0;
+    int maxUsages = 0;
 
     for (int year in dataMap.getYearKeys()) {
       List<Entries> yearEntries = [];
-      for (int day = 1; day <= 31; day++) {
-        // Assuming up to 31 days in a month
+      for (int day = 1; day <= DateTime(year, indexMonth + 1, 0).day; day++) {
         NudronChartData2? dayData = dataMap.getDayData(year, indexMonth, day);
         if (dayData != null) {
           yearEntries.add(Entries(
@@ -232,11 +224,14 @@ class _TrendsChartState extends State<TrendsChart> {
     allSeriesForConvenience = series;
   }
 
+
   TooltipBehavior _createCustomTooltipBehavior(NudronChartMap? dataMap) {
     if (dataMap == null) {
       return TooltipBehavior(
         tooltipPosition: TooltipPosition.pointer,
         activationMode: ActivationMode.singleTap,
+        shouldAlwaysShow: false,
+
         enable: true,
         builder: (dynamic data, dynamic point, dynamic series, int pointIndex,
             int seriesIndex) {
@@ -248,6 +243,8 @@ class _TrendsChartState extends State<TrendsChart> {
       tooltipPosition: TooltipPosition.pointer,
       activationMode: ActivationMode.singleTap,
       enable: true,
+      shouldAlwaysShow: false,
+
       builder: (dynamic data, dynamic point, dynamic series, int pointIndex,
           int seriesIndex) {
         List<String> tooltipContent = [];
@@ -321,46 +318,89 @@ class _TrendsChartState extends State<TrendsChart> {
           width: 0.minSp,
         ),
       ),
-      child: BlocProvider.of<DashboardBloc>(context)
-                  .nudronChartData
-                  ?.isDataMapEmpty() ??
-              true
+      child: BlocProvider.of<DashboardBloc>(context).nudronChartData?.isDataMapEmpty() ?? true
           ? const NoEntries()
           : ClipRRect(
-              clipBehavior: Clip.antiAliasWithSaveLayer,
-              borderRadius: const BorderRadius.all(Radius.circular(10)),
-              child: Container(
-                color: Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 10.0, vertical: 10),
-                  child: SfTheme(
-                    data: SfThemeData(
-                        brightness: Brightness.dark,
-                        chartThemeData: SfChartThemeData(
-                          plotAreaBackgroundColor:
-                              Provider.of<ThemeNotifier>(context)
-                                  .currentTheme
-                                  .bgColor,
-                          legendTextColor: Provider.of<ThemeNotifier>(context)
-                              .currentTheme
-                              .basicAdvanceTextColor,
-                          axisLineColor: Provider.of<ThemeNotifier>(context)
-                              .currentTheme
-                              .basicAdvanceTextColor,
-                          majorTickLineColor: Colors.transparent,
-                          minorTickLineColor: Colors.transparent,
-                          majorGridLineColor: Colors.transparent,
-                          minorGridLineColor: Colors.transparent,
-                          axisLabelColor: Provider.of<ThemeNotifier>(context)
-                              .currentTheme
-                              .basicAdvanceTextColor,
-                        )),
-                    child: Stack(
-                      children: [
-                        Column(
-                          children: [
-                            SfCartesianChart(
+        clipBehavior: Clip.antiAliasWithSaveLayer,
+        borderRadius: const BorderRadius.all(Radius.circular(10)),
+        child: Container(
+          color: Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 10),
+            child: SfTheme(
+              data: SfThemeData(
+                  brightness: Brightness.dark,
+                  chartThemeData: SfChartThemeData(
+                    plotAreaBackgroundColor: Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
+                    legendTextColor: Provider.of<ThemeNotifier>(context).currentTheme.basicAdvanceTextColor,
+                    axisLineColor: Provider.of<ThemeNotifier>(context).currentTheme.basicAdvanceTextColor,
+                    majorTickLineColor: Colors.transparent,
+                    minorTickLineColor: Colors.transparent,
+                    majorGridLineColor: Colors.transparent,
+                    minorGridLineColor: Colors.transparent,
+                    axisLabelColor: Provider.of<ThemeNotifier>(context).currentTheme.basicAdvanceTextColor,
+                  )),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: SizedBox(
+                      width: constraints.maxWidth * 1.5, // Makes the chart 50% wider
+                      child: Column(
+                        children: [
+                          SizedBox(
+                            height: 25.h,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  "Usage",
+                                  style: TextStyle(
+                                      fontSize: 18.minSp,
+                                      color: Provider.of<ThemeNotifier>(context).currentTheme.basicAdvanceTextColor,
+                                      fontWeight: FontWeight.w500),
+                                ),
+                                Row(
+                                  children: [
+                                    isDaily
+                                        ? Padding(
+                                      padding: EdgeInsets.only(right: 5.w),
+                                      child: GestureDetector(
+                                        onTap: () {
+                                          isDaily = false;
+                                          getSeriesMonthly(BlocProvider.of<DashboardBloc>(context).nudronChartData!);
+                                          setState(() {});
+                                        },
+                                        child: Icon(
+                                          Icons.arrow_back_sharp,
+                                          color: Provider.of<ThemeNotifier>(context).currentTheme.basicAdvanceTextColor,
+                                          size: 18.minSp,
+                                        ),
+                                      ),
+                                    )
+                                        : Container(),
+                                    Text(
+                                      !isDaily ? "Monthly Trend" : "${xLabelsMonthly[indexMonth - 1]} Trend",
+                                      style: TextStyle(
+                                          fontSize: 18.minSp,
+                                          color: Provider.of<ThemeNotifier>(context).currentTheme.basicAdvanceTextColor,
+                                          fontWeight: FontWeight.w500),
+                                    ),
+                                  ],
+                                ),
+                                Text(
+                                  "Alerts",
+                                  style: TextStyle(
+                                      fontSize: 18.minSp,
+                                      color: Provider.of<ThemeNotifier>(context).currentTheme.basicAdvanceTextColor,
+                                      fontWeight: FontWeight.w500),
+                                )
+                              ],
+                            ),
+                          ),
+                          SizedBox(
+                            height: constraints.maxHeight -25.h, // Adjusts the height to fit the available space
+                            child: SfCartesianChart(
                               plotAreaBorderWidth: 0,
                               margin: const EdgeInsets.only(top: 8),
                               legend: Legend(
@@ -369,13 +409,9 @@ class _TrendsChartState extends State<TrendsChart> {
                                   itemPadding: 0,
                                   orientation: LegendItemOrientation.horizontal,
                                   overflowMode: LegendItemOverflowMode.none,
-                                  legendItemBuilder: (String name,
-                                      dynamic series,
-                                      dynamic point,
-                                      int index) {
+                                  legendItemBuilder: (String name, dynamic series, dynamic point, int index) {
                                     return Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 5),
+                                      padding: const EdgeInsets.symmetric(horizontal: 5),
                                       child: SizedBox(
                                         height: 15,
                                         child: Row(
@@ -391,52 +427,41 @@ class _TrendsChartState extends State<TrendsChart> {
                                               name,
                                               style: GoogleFonts.roboto(
                                                 fontSize: 10,
-                                                color:
-                                                    Provider.of<ThemeNotifier>(
-                                                            context)
-                                                        .currentTheme
-                                                        .basicAdvanceTextColor,
+                                                color: Provider.of<ThemeNotifier>(context).currentTheme.basicAdvanceTextColor,
                                               ),
                                             ),
                                           ],
                                         ),
                                       ),
                                     );
-                                    // }
                                   }),
                               tooltipBehavior: _createCustomTooltipBehavior(
-                                  BlocProvider.of<DashboardBloc>(context)
-                                      .nudronChartData),
-                              zoomPanBehavior: _zoomPanBehavior,
+                                  BlocProvider.of<DashboardBloc>(context).nudronChartData),
+                              zoomPanBehavior: ZoomPanBehavior(
+                                enablePanning: true,
+                                enablePinching: true,
+                                // enableDoubleTapZooming: false,
+                                zoomMode: ZoomMode.x,
+                              ),
                               primaryXAxis: CategoryAxis(
                                 placeLabelsNearAxisLine: true,
                                 axisLine: const AxisLine(width: 0),
                                 minimum: -0.5,
-                                maximum: isDaily
-                                    ? DateTime(2022, indexMonth + 2, 0)
-                                        .day
-                                        .toDouble()
-                                    : 11,
+                                maximum: isDaily ? DateTime(2022, indexMonth + 2, 0).day.toDouble() : 11,
                                 interval: 1,
                               ),
                               primaryYAxis: NumericAxis(
                                   axisLine: const AxisLine(width: 0),
                                   numberFormat: NumberFormat.compact(),
-                                  majorGridLines:
-                                      const MajorGridLines(width: 0),
+                                  majorGridLines: const MajorGridLines(width: 0),
                                   opposedPosition: false,
                                   name: 'waterUsage',
                                   minimum: 0,
                                   maximum: usageMaximum,
-                                  // maximum: usageMaximum,
-                                  // interval: stateOfChart ? 500 : 100000,
                                   title: AxisTitle(
                                       text: '',
                                       textStyle: TextStyle(
-                                        color:
-                                            Provider.of<ThemeNotifier>(context)
-                                                .currentTheme
-                                                .basicAdvanceTextColor,
+                                        color: Provider.of<ThemeNotifier>(context).currentTheme.basicAdvanceTextColor,
                                         fontFamily: 'Roboto',
                                         fontSize: 12,
                                       ))),
@@ -448,95 +473,29 @@ class _TrendsChartState extends State<TrendsChart> {
                                     name: 'alert',
                                     minimum: 0,
                                     maximum: alertMaximum,
-                                    // maximum: stateOfChart ? 1600 : 80000,
-                                    // interval: stateOfChart ? 200 : 20000,
                                     title: AxisTitle(
                                         text: '',
                                         textStyle: TextStyle(
-                                          color: Provider.of<ThemeNotifier>(
-                                                  context)
-                                              .currentTheme
-                                              .basicAdvanceTextColor,
+                                          color: Provider.of<ThemeNotifier>(context).currentTheme.basicAdvanceTextColor,
                                           fontFamily: 'Roboto',
                                           fontSize: 12,
                                         ))),
                               ],
                               series: allSeriesForConvenience,
                             ),
-                          ],
-                        ),
-                        SizedBox(
-                          height: 25,
-                          // color: Colors.black,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                "Usage",
-                                style: TextStyle(
-                                    fontSize: 13,
-                                    color: Provider.of<ThemeNotifier>(context)
-                                        .currentTheme
-                                        .basicAdvanceTextColor,
-                                    fontWeight: FontWeight.w500),
-                              ),
-                              Row(
-                                children: [
-                                  isDaily
-                                      ? Padding(
-                                          padding: EdgeInsets.only(right: 5.w),
-                                          child: GestureDetector(
-                                            onTap: () {
-                                              isDaily = false;
-                                              getSeriesMonthly(BlocProvider.of<
-                                                      DashboardBloc>(context)
-                                                  .nudronChartData!);
-                                              setState(() {});
-                                            },
-                                            child: Icon(
-                                              Icons.arrow_back_sharp,
-                                              color: Provider.of<ThemeNotifier>(
-                                                      context)
-                                                  .currentTheme
-                                                  .basicAdvanceTextColor,
-                                              size: 18.minSp,
-                                            ),
-                                          ),
-                                        )
-                                      : Container(),
-                                  Text(
-                                    !isDaily
-                                        ? "Monthly Trend"
-                                        : "${xLabelsMonthly[indexMonth - 1]} Trend",
-                                    style: TextStyle(
-                                        fontSize: 13,
-                                        color:
-                                            Provider.of<ThemeNotifier>(context)
-                                                .currentTheme
-                                                .basicAdvanceTextColor,
-                                        fontWeight: FontWeight.w500),
-                                  ),
-                                ],
-                              ),
-                              Text(
-                                "Usage",
-                                style: TextStyle(
-                                    fontSize: 13,
-                                    color: Provider.of<ThemeNotifier>(context)
-                                        .currentTheme
-                                        .basicAdvanceTextColor,
-                                    fontWeight: FontWeight.w500),
-                              )
-                            ],
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                ),
+                  );
+                },
               ),
             ),
+          ),
+        ),
+      ),
     );
+
   }
 }
 

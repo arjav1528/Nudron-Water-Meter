@@ -65,20 +65,12 @@ class _SummaryTableState extends State<SummaryTable> {
           }
           return false;
         }, builder: (context, state) {
-          return Container(
-            decoration: BoxDecoration(
-              border: Border.all(
-                color: CommonColors.green,
-                width: 0.minSp,
-              ),
-            ),
-            child: Center(
-              child: DataGridWidget(
-                data: BlocProvider.of<DashboardBloc>(context).summaryData,
-                title: "Summary Table",
-                bgColor: CommonColors.yellow,
-                key: UniqueKey(),
-              ),
+          return Center(
+            child: DataGridWidget(
+              data: BlocProvider.of<DashboardBloc>(context).summaryData,
+              title: "Summary Table",
+              bgColor: CommonColors.yellow,
+              key: UniqueKey(),
             ),
           );
         }),
