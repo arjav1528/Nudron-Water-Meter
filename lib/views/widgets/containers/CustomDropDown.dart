@@ -5,18 +5,12 @@ import 'package:provider/provider.dart';
 import '../../../theme/theme2.dart';
 import 'package:water_metering/utils/pok.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
-import 'package:flutter/material.dart';
 
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
-import 'package:water_metering/utils/pok.dart';
 
-import '../../../theme/theme2.dart';
 
 class CustomDropDown extends StatefulWidget {
   CustomDropDown({
-    Key? key,
+    super.key,
     required this.onChanged,
     required this.fieldName,
     required this.defaultValue,
@@ -24,7 +18,7 @@ class CustomDropDown extends StatefulWidget {
     this.width1 = 80,
     this.width2 = 150,
     this.valueConvertor,
-  }) : super(key: key);
+  });
 
   final Function(String?) onChanged;
   final String fieldName;
@@ -228,14 +222,14 @@ class CustomDropdownButton2 extends StatefulWidget {
   final double width2;
 
   const CustomDropdownButton2({
-    Key? key,
+    super.key,
     required this.fieldName,
     required this.value,
     required this.items,
     required this.onChanged,
     this.width1 = 80,
     this.width2 = 150,
-  }) : super(key: key);
+  });
 
   @override
   _CustomDropdownButton2State createState() => _CustomDropdownButton2State();
@@ -272,7 +266,7 @@ class _CustomDropdownButton2State extends State<CustomDropdownButton2> {
   }
 
   void _openDropdown() {
-    final overlay = Overlay.of(context)!;
+    final overlay = Overlay.of(context);
     _overlayEntry = _createOverlayEntry();
     overlay.insert(_overlayEntry!);
     setState(() {

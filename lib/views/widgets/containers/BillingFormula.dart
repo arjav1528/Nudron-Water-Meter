@@ -1,17 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:water_metering/utils/pok.dart';
-import 'package:water_metering/view_model/data_post_requests.dart';
 
 import '../../../bloc/dashboardBloc/dashboardBloc.dart';
 import '../../../main.dart';
 import '../../../theme/theme2.dart';
 import '../../../utils/alert_message.dart';
 import '../../../utils/new_loader.dart';
-import '../../../view_model/loginPostRequests.dart';
 import '../../table/fields/ChamferedTextWidget.dart';
 import 'customButton.dart';
 
@@ -23,6 +22,15 @@ class BillingFormula extends StatefulWidget {
 }
 
 class _BillingFormulaState extends State<BillingFormula> {
+  late DashboardBloc dashboardBloc;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Initialize the dashboardBloc here
+    dashboardBloc = BlocProvider.of<DashboardBloc>(context);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Material(
@@ -33,9 +41,8 @@ class _BillingFormulaState extends State<BillingFormula> {
             .splashColor,
         splashFactory: InkRipple.splashFactory,
         onTap: () async {
-          String? billingFormula = BlocProvider.of<DashboardBloc>(context)
-              .filterData
-              ?.summaryFormattedtext;
+          String? billingFormula =
+              dashboardBloc.filterData?.summaryFormattedtext;
 
           if (billingFormula == null) {
             CustomAlert.showCustomScaffoldMessenger(
@@ -46,37 +53,16 @@ class _BillingFormulaState extends State<BillingFormula> {
             return;
           }
 
-          // Show the dialog and get the new formula
-          String? newFormula = await showDialog(
-            context: context,
+          // Use parent context to show the dialog
+          await showDialog(
             barrierDismissible: false,
             builder: (BuildContext dialogContext) {
-              return BillingFormulaDialog(billingFormula: billingFormula);
+              return BillingFormulaDialog(
+                  billingFormula: billingFormula,
+                  context: context); // pass the parent context
             },
+            context: context,
           );
-
-          // If the new formula is null, return early
-          if (newFormula == null) return;
-
-          // Show loader and set the new billing formula
-          LoaderUtility.showLoader(
-            context,
-            BlocProvider.of<DashboardBloc>(context)
-                .setBillingFormula(newFormula),
-          ).then((s) {
-            // Show success message
-            CustomAlert.showCustomScaffoldMessenger(
-              context,
-              "Billing formula set successfully",
-              AlertType.success,
-            );
-          }).catchError((error) {
-            CustomAlert.showCustomScaffoldMessenger(
-              mainNavigatorKey.currentContext!,
-              error.toString(),
-              AlertType.error,
-            );
-          });
         },
         child: Container(
           decoration: BoxDecoration(
@@ -122,12 +108,11 @@ class _BillingFormulaState extends State<BillingFormula> {
 }
 
 class BillingFormulaDialog extends StatefulWidget {
-  const BillingFormulaDialog({
-    super.key,
-    required this.billingFormula,
-  });
+  const BillingFormulaDialog(
+      {super.key, required this.billingFormula, required this.context});
 
   final String billingFormula;
+  final BuildContext context;
 
   @override
   State<BillingFormulaDialog> createState() => _BillingFormulaDialogState();
@@ -137,9 +122,12 @@ class _BillingFormulaDialogState extends State<BillingFormulaDialog> {
   late List<String> tiers;
   late List<TextEditingController> amountControllers;
 
+  late DashboardBloc dashboardBloc;
+
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    dashboardBloc = BlocProvider.of<DashboardBloc>(widget.context);
     _parseBillingFormula();
   }
 
@@ -250,10 +238,49 @@ class _BillingFormulaDialogState extends State<BillingFormulaDialog> {
                   CustomButton(
                     text: "SUBMIT",
                     onPressed: () {
-                      if (mounted)
-                        Navigator.of(context).pop(_buildBillingFormula());
+                      String newFormula = _buildBillingFormula();
+                      LoaderUtility.showLoader(
+                        context,
+                        dashboardBloc.setBillingFormula(newFormula),
+                      ).then((s) {
+                        if (mounted) {
+                          // Show the success message before popping the dialog
+                          CustomAlert.showCustomScaffoldMessenger(
+                            mainNavigatorKey.currentContext!,
+                            "Billing formula set successfully",
+                            AlertType.success,
+                          );
+
+                          // Delay the pop to ensure ScaffoldMessenger has time to display the snack bar
+                          Future.microtask(() {
+                            if (mounted) {
+                              Navigator.of(context).pop();
+                            }
+                          });
+                        }
+                      }).catchError((error) {
+                        print("Error setting billing formula");
+                        print(error);
+                        if (mounted) {
+                          // Show the error message before popping the dialog
+                          CustomAlert.showCustomScaffoldMessenger(
+                            mainNavigatorKey.currentContext!,
+                            error.toString(),
+                            AlertType.error,
+                          );
+
+                          // Delay the pop to ensure ScaffoldMessenger has time to display the snack bar
+                          Future.microtask(() {
+                            if (mounted) {
+                              Navigator.of(context).pop();
+                            }
+                          });
+                        }
+                      });
                     },
                   ),
+
+
                 ],
               ),
               SizedBox(height: 20.h),
@@ -266,7 +293,7 @@ class _BillingFormulaDialogState extends State<BillingFormulaDialog> {
 
   Widget _buildTable(BuildContext context) {
     return Table(
-      columnWidths: {
+      columnWidths: const {
         0: FlexColumnWidth(1),
         1: FlexColumnWidth(2),
       },
@@ -297,19 +324,10 @@ class _BillingFormulaDialogState extends State<BillingFormulaDialog> {
   Widget _buildTableHeaderCell(String text) {
     return Container(
       padding: EdgeInsets.symmetric(vertical: 8.h),
-      decoration: BoxDecoration(
-        border: Border(
-          right: BorderSide(
-            color:
-                Provider.of<ThemeNotifier>(context).currentTheme.gridLineColor,
-            width: 1,
-          ),
-        ),
-      ),
       child: Center(
         child: Text(
           text,
-          style: GoogleFonts.roboto(
+          style: GoogleFonts.robotoMono(
             fontSize: ThemeNotifier.medium.minSp,
             fontWeight: FontWeight.bold,
             color: Provider.of<ThemeNotifier>(context)
@@ -324,19 +342,10 @@ class _BillingFormulaDialogState extends State<BillingFormulaDialog> {
   Widget _buildTableCell(String text) {
     return Container(
       padding: EdgeInsets.symmetric(vertical: 8.h),
-      decoration: BoxDecoration(
-        border: Border(
-          right: BorderSide(
-            color:
-                Provider.of<ThemeNotifier>(context).currentTheme.gridLineColor,
-            width: 1,
-          ),
-        ),
-      ),
       child: Center(
         child: Text(
           text,
-          style: GoogleFonts.roboto(
+          style: GoogleFonts.robotoMono(
             fontSize: ThemeNotifier.medium.minSp,
             color: Provider.of<ThemeNotifier>(context)
                 .currentTheme
@@ -351,7 +360,14 @@ class _BillingFormulaDialogState extends State<BillingFormulaDialog> {
     return Center(
       child: TextField(
         controller: controller,
-        style: GoogleFonts.roboto(
+        inputFormatters: [
+          FilteringTextInputFormatter.allow(RegExp(r'[0-9]')),
+        ],
+        cursorColor: Provider.of<ThemeNotifier>(context)
+            .currentTheme
+            .textfieldCursorColor,
+        cursorHeight: 30.minSp,
+        style: GoogleFonts.robotoMono(
           fontSize: ThemeNotifier.medium.minSp,
           color: Provider.of<ThemeNotifier>(context)
               .currentTheme
@@ -361,7 +377,24 @@ class _BillingFormulaDialogState extends State<BillingFormulaDialog> {
         textAlign: TextAlign.center,
         decoration: InputDecoration(
           isDense: true,
-          border: InputBorder.none,
+          // This ensures consistent height
+          contentPadding: EdgeInsets.symmetric(vertical: 8.h),
+          // border: OutlineInputBorder(
+          //   borderSide: BorderSide(
+          //     color: Provider.of<ThemeNotifier>(context).currentTheme.gridLineColor,
+          //   ),
+          // ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(0),
+            borderSide: BorderSide(
+              color: CommonColors.blue,
+            ),
+          ),
+          // enabledBorder: OutlineInputBorder(
+          //   borderSide: BorderSide(
+          //     color: Provider.of<ThemeNotifier>(context).currentTheme.gridLineColor,
+          //   ),
+          // ),
         ),
       ),
     );

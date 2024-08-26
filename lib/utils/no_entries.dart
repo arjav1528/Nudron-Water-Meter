@@ -7,7 +7,7 @@ import 'package:water_metering/utils/pok.dart';
 
 import '../theme/theme2.dart';
 class NoEntries extends StatelessWidget {
-  const NoEntries({Key? key}) : super(key: key);
+  const NoEntries({super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -115,7 +115,6 @@ class DataPostRequests {
 
   static Future<dynamic> getBillingData(
       {required String project, required int monthNumber}) async {
-    print("Getting billing data");
     String body = "02$project|$monthNumber";
     final response = await getDummyBillingData();
     // final response =

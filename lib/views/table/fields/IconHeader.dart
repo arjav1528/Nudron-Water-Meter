@@ -1,4 +1,3 @@
-import 'dart:ffi';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -13,7 +12,7 @@ import '../../../theme/theme2.dart';
 class HeaderWidget extends StatelessWidget {
   final String title;
 
-  HeaderWidget({required this.title});
+  const HeaderWidget({super.key, required this.title});
 
   @override
   Widget build(BuildContext context) {
@@ -90,7 +89,8 @@ class CustomIconButton extends StatelessWidget {
             ),
             child: SvgPicture.asset(
               iconAsset,
-              width: 19.minSp,
+              width: 25.minSp,
+              height: 25.minSp,
               // fit: BoxFit.contain,
               // height: 16.minSp,
               color: Provider.of<ThemeNotifier>(context, listen: false)
@@ -109,11 +109,39 @@ class CustomIconButton extends StatelessWidget {
     final renderBox = context.findRenderObject() as RenderBox;
     final position = renderBox.localToGlobal(Offset.zero);
 
+    // Calculate the width of the tooltip text
+    final textPainter = TextPainter(
+      text: TextSpan(
+        text: tooltipMessage,
+        style: GoogleFonts.robotoMono(
+          fontSize: ThemeNotifier.medium.minSp,
+          color: Provider.of<ThemeNotifier>(context,listen: false).currentTheme.gridHeadingColor,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+
+    final tooltipWidth = textPainter.width;
+    final screenWidth = MediaQuery.of(context).size.width;
+
+    // Calculate the horizontal offset for the tooltip
+    double halfTooltipWidth = tooltipWidth / 2;
+    double fullTooltipWidth = tooltipWidth;
+
+    // Calculate the start point for the tooltip
+    double leftOffset = position.dx - halfTooltipWidth;
+    leftOffset = leftOffset < 0 ? 8.0 : leftOffset;  // Ensure it doesn't go off the left edge
+
+    // Adjust if it goes beyond the screen width
+    if (leftOffset + fullTooltipWidth+25.minSp > screenWidth) {
+      leftOffset = screenWidth - fullTooltipWidth-25.minSp;
+    }
+
     final overlay = Overlay.of(context);
     final overlayEntry = OverlayEntry(
       builder: (context) => Positioned(
-        top: position.dy + 40.h, // Adjust these values as needed
-        left: position.dx, // Adjust these values as needed
+        top: position.dy + 40.h, // Adjust this value as needed
+        left: leftOffset,
         child: Material(
           color: Colors.transparent,
           child: Container(
@@ -124,7 +152,10 @@ class CustomIconButton extends StatelessWidget {
             ),
             child: Text(
               tooltipMessage,
-              style: const TextStyle(color: Colors.white),
+              style: GoogleFonts.robotoMono(
+                fontSize: ThemeNotifier.medium.minSp,
+                color: Provider.of<ThemeNotifier>(context).currentTheme.gridHeadingColor,
+              ),
             ),
           ),
         ),
@@ -137,4 +168,6 @@ class CustomIconButton extends StatelessWidget {
       overlayEntry.remove();
     });
   }
+
+
 }

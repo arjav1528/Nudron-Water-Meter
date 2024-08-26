@@ -1,4 +1,3 @@
-import 'package:clipboard/clipboard.dart';
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';

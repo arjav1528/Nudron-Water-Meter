@@ -9,10 +9,9 @@ import '../../../bloc/dashboardBloc/dashboardBloc.dart';
 import '../../../theme/theme2.dart';
 import '../../../utils/alert_message.dart';
 import '../../../utils/new_loader.dart';
-import 'CustomDropDown.dart';
 
 class CustomMonthDropdown extends StatefulWidget {
-  CustomMonthDropdown({Key? key}) : super(key: key);
+  const CustomMonthDropdown({super.key});
 
   @override
   _CustomMonthDropdownState createState() => _CustomMonthDropdownState();
@@ -81,7 +80,7 @@ class _CustomMonthDropdownState extends State<CustomMonthDropdown>
               children: [
                 Expanded(
                   child: Text(
-                    "${BlocProvider.of<DashboardBloc>(context).convertMonthNumberToText(selectedMonth)}",
+                    BlocProvider.of<DashboardBloc>(context).convertMonthNumberToText(selectedMonth),
                     style: GoogleFonts.roboto(
                       fontSize: ThemeNotifier.large.minSp,
                       fontWeight: FontWeight.w500,
@@ -115,7 +114,7 @@ class _CustomMonthDropdownState extends State<CustomMonthDropdown>
   }
 
   void _openDropdown() {
-    final overlay = Overlay.of(context)!;
+    final overlay = Overlay.of(context);
     _overlayEntry = _createOverlayEntry();
     overlay.insert(_overlayEntry!);
     _animationController.forward();
@@ -221,7 +220,7 @@ class DropdownContent extends StatelessWidget {
   final BuildContext context;
   final VoidCallback onClose;
 
-  DropdownContent({
+  const DropdownContent({super.key, 
     required this.onMonthSelected,
     required this.context,
     required this.onClose,

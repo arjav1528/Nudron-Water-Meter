@@ -1,14 +1,11 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:water_metering/utils/pok.dart';
 import 'package:water_metering/views/dashboards/SummaryTable.dart';
-import 'package:water_metering/views/dashboards/TrendsTable.dart';
 
 import '../../bloc/dashboardBloc/dashboardState.dart';
 import '../../bloc/dashboardBloc/dashboardBloc.dart';
@@ -129,7 +126,6 @@ class _DashboardPageState extends State<DashboardPage> {
             }
             return false;
           }, builder: (context, state) {
-            print("DashboardPage rebuild");
             if (state is DashboardPageLoaded) {
               return GestureDetector(
                 onTap: () => FocusScope.of(context).unfocus(),

@@ -40,7 +40,7 @@ class ExcelHelper {
         ..writeAsBytesSync(fileBytes);
 
       // Open the file
-      OpenFile.open(filePath);
+      OpenFile.open(filePath,linuxUseGio: false, linuxByProcess: true);
 
       return filePath;
     }

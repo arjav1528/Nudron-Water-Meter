@@ -15,7 +15,7 @@ import 'CustomDropDown.dart';
 import 'customButton.dart';
 
 class CustomMultipleSelectorHorizontal extends StatefulWidget {
-  CustomMultipleSelectorHorizontal({Key? key}) : super(key: key);
+  const CustomMultipleSelectorHorizontal({super.key});
 
   @override
   _CustomMultipleSelectorHorizontalState createState() =>
@@ -148,7 +148,7 @@ class _CustomMultipleSelectorHorizontalState
   }
 
   void _openDropdown() {
-    final overlay = Overlay.of(context)!;
+    final overlay = Overlay.of(context);
     _overlayEntry = _createOverlayEntry();
     overlay.insert(_overlayEntry!);
     _animationController.forward();
@@ -210,10 +210,10 @@ class _CustomMultipleSelectorHorizontalState
                     child: GestureDetector(
                       onTap: () {},
                       child: DropdownContent(
+                        context: context,
                         onProjectSelected: (project, filters) {
                           // Handle selection
                         },
-                        context: context,
                         onClose: _closeDropdown,
                       ),
                     ),
@@ -271,13 +271,14 @@ class _CustomMultipleSelectorHorizontalState
 
 class DropdownContent extends StatefulWidget {
   final Function(String?, List<String?>) onProjectSelected;
-  final BuildContext context;
   final VoidCallback onClose;
+  final BuildContext context;
 
-  DropdownContent({
+  const DropdownContent({
+    super.key,
     required this.onProjectSelected,
-    required this.context,
     required this.onClose,
+    required this.context,
   });
 
   @override
@@ -289,14 +290,19 @@ class _DropdownContentState extends State<DropdownContent> {
   List<String> levels = [];
   FilterAndSummaryForProject? filterData;
 
+  late DashboardBloc dashboardBloc;
+
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Initialize the dashboardBloc here
+    dashboardBloc = BlocProvider.of<DashboardBloc>(widget.context);
+
+    // Initialize data
     _initializeData();
   }
 
   void _initializeData() {
-    final dashboardBloc = BlocProvider.of<DashboardBloc>(widget.context);
     levels = ['Project', ...?dashboardBloc.filterData?.levels];
     selectedFilters = List.filled(levels.length, null);
     selectedFilters[0] = dashboardBloc.currentFilters.firstOrNull;
@@ -308,11 +314,7 @@ class _DropdownContentState extends State<DropdownContent> {
 
   @override
   Widget build(BuildContext context) {
-    final dashboardBloc = BlocProvider.of<DashboardBloc>(widget.context);
     final projects = dashboardBloc.projects;
-    print(
-        "Rebuilding, levels: $levels, selectedFilters: $selectedFilters filterData");
-    filterData?.printData();
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -350,7 +352,6 @@ class _DropdownContentState extends State<DropdownContent> {
   }
 
   void _onFilterChanged(int index, String? value) async {
-    final dashboardBloc = BlocProvider.of<DashboardBloc>(widget.context);
 
     // Update the selected filters synchronously
 
@@ -392,7 +393,6 @@ class _DropdownContentState extends State<DropdownContent> {
   }
 
   void _onConfirm() {
-    final dashboardBloc = BlocProvider.of<DashboardBloc>(widget.context);
 
     widget.onProjectSelected(selectedFilters.first, selectedFilters);
     LoaderUtility.showLoader(
@@ -412,9 +412,7 @@ class _DropdownContentState extends State<DropdownContent> {
   }
 
   List<String> _getItemsForLevel(int level, List<String> projects) {
-    print("Level: $level");
     if (level == 0) {
-      print("Projects: $projects");
       return projects;
     } else {
       var items = _getFilterItems(level);
@@ -426,7 +424,6 @@ class _DropdownContentState extends State<DropdownContent> {
   }
 
   List<String> _getFilterItems(int level) {
-    filterData?.printData();
 
     if (selectedFilters[0] == null || filterData == null) {
       return [];

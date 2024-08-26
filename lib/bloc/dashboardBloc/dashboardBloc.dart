@@ -126,7 +126,8 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
             project: "$project>Water Metering"));
   }
 
-  exportTrendsDataToExcel() async {
+
+  exportDataToExcel(var data) async {
     // try {
     //   await DataPostRequests.exportDataToExcel(
     //       data: trendsData, fileName: "TrendsData");
@@ -136,7 +137,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     // }
     CustomAlert.showCustomScaffoldMessenger(mainNavigatorKey.currentContext!,
         "Preparing data for export...", AlertType.info);
-    String? path = await ExcelHelper.exportToExcel(trendsData);
+    String? path = await ExcelHelper.exportToExcel(data);
     if (path != null) {
       CustomAlert.showCustomScaffoldMessenger(mainNavigatorKey.currentContext!,
           "Data exported successfully to $path", AlertType.success);
@@ -146,16 +147,8 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   updateSelectedFilters(
       List<String?> filters, FilterAndSummaryForProject? filterData) async {
     bool toRefreshSummaryPage = false;
-    print("HUUU");
-    print(currentFilters.firstOrNull);
-    print(filters.firstOrNull);
     if (currentFilters.firstOrNull != filters.firstOrNull) {
-      print("Update summary");
       toRefreshSummaryPage = true;
-    } else {
-      print("nope..Current");
-      print(currentFilters.firstOrNull);
-      print(filters.firstOrNull);
     }
 
     currentFilters.clear();
@@ -165,8 +158,13 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
       }
     }
     this.filterData = filterData;
-    //TODO: PUT IT BACK
-    await loadTrendsData(currentFilters.firstOrNull);
+    try {
+      await loadTrendsData(currentFilters.firstOrNull);
+    } catch (e) {
+      CustomAlert.showCustomScaffoldMessenger(mainNavigatorKey.currentContext!,
+          "Error in loading trends data : ${e.toString()}", AlertType.error);
+      return;
+    }
 
     try {
       if (toRefreshSummaryPage) {
@@ -175,6 +173,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     } catch (e) {
       CustomAlert.showCustomScaffoldMessenger(mainNavigatorKey.currentContext!,
           "Error in loading summary data : ${e.toString()}", AlertType.error);
+      return;
     }
     refreshDashboard();
   }

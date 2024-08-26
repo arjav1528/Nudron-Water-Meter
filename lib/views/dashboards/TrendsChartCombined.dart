@@ -4,7 +4,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:water_metering/utils/pok.dart';
-import 'package:water_metering/views/widgets/containers/customButton.dart';
 
 import '../../bloc/dashboardBloc/dashboardBloc.dart';
 import '../../bloc/dashboardBloc/dashboardState.dart';
@@ -26,7 +25,7 @@ class _TrendsChartCombinedState extends State<TrendsChartCombined> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Row(
+        const Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Flexible(
@@ -51,11 +50,11 @@ class _TrendsChartCombinedState extends State<TrendsChartCombined> {
             }
             return false;
           }, builder: (context, state) {
-            // return TrendsChart(
-            //   key: UniqueKey(),
-            // );
+            return TrendsChart(
+              key: UniqueKey(),
+            );
 
-            return Container();
+            // return Container();
           }),
         ),
         Container(
