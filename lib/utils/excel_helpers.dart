@@ -3,7 +3,17 @@ import 'package:excel/excel.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:open_file/open_file.dart';
 
+import '../view_model/data_post_requests.dart';
+
 class ExcelHelper {
+  static String getActualTitle(String title) {
+    return title[0] == '!'
+        ? ((title[1] == 'A')
+            ? DataPostRequests.getIconNamesForAlerts(int.parse(title[3]))
+            : DataPostRequests.getIconNamesForStatus(int.parse(title[3])))
+        : title;
+  }
+
   static Future<String?> exportToExcel(List<dynamic> data) async {
     // Create a new Excel document
     var excel = Excel.createExcel();
@@ -15,7 +25,7 @@ class ExcelHelper {
     // Add column names (first row)
     List<dynamic> columnNames = data[0];
     List<TextCellValue> textColumnNames = columnNames
-        .map((e) => TextCellValue(e.toString()))
+        .map((e) => TextCellValue(getActualTitle(e.toString())))
         .toList();
     sheetObject.insertRowIterables(textColumnNames, 0);
 
@@ -40,7 +50,7 @@ class ExcelHelper {
         ..writeAsBytesSync(fileBytes);
 
       // Open the file
-      OpenFile.open(filePath,linuxUseGio: false, linuxByProcess: true);
+      OpenFile.open(filePath, linuxUseGio: false, linuxByProcess: true);
 
       return filePath;
     }

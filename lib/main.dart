@@ -63,6 +63,7 @@ class _MyAppState extends State<MyApp> {
           // print("Splash color: ");
           // print(Theme.of(context).splashColor);
           return MaterialApp(
+            // showPerformanceOverlay: true,
             home: child,
           );
         },

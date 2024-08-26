@@ -147,7 +147,7 @@ class CustomIconButton extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.all(8.0),
             decoration: BoxDecoration(
-              color: Colors.black,
+              color: Provider.of<ThemeNotifier>(context).currentTheme.dialogBG,
               borderRadius: BorderRadius.circular(4.0),
             ),
             child: Text(

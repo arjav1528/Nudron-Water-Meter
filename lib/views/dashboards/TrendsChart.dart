@@ -1,6 +1,4 @@
 import 'dart:typed_data';
-import 'dart:ui';
-import 'dart:ui';
 import 'dart:ui' as ui;
 import 'package:flutter/cupertino.dart';
 import 'package:open_file/open_file.dart';
@@ -8,12 +6,10 @@ import 'package:path_provider/path_provider.dart';
 import 'package:flutter/rendering.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 
 import 'package:syncfusion_flutter_charts/charts.dart';
@@ -173,10 +169,12 @@ class _TrendsChartState extends State<TrendsChart> {
     allEntries.forEach((year, entries) {
       series.add(ColumnSeries<Entries, String>(
         animationDuration: 200,
-        onPointDoubleTap: (ChartPointDetails details) {
+        onPointDoubleTap: (ChartPointDetails details) async {
           isDaily = true;
           indexMonth = details.pointIndex! + 1;
+          allSeriesForConvenience.clear();
           getSeriesDaily(dataMap);
+          await Future.delayed(Duration(milliseconds: 200));
           setState(() {});
         },
         dataSource: entries,
@@ -386,10 +384,9 @@ class _TrendsChartState extends State<TrendsChart> {
                                   Provider.of<ThemeNotifier>(context)
                                       .currentTheme
                                       .basicAdvanceTextColor,
-                              axisLineColor:
-                                  Provider.of<ThemeNotifier>(context)
-                                      .currentTheme
-                                      .basicAdvanceTextColor,
+                              axisLineColor: Provider.of<ThemeNotifier>(context)
+                                  .currentTheme
+                                  .basicAdvanceTextColor,
                               majorTickLineColor: Colors.transparent,
                               minorTickLineColor: Colors.transparent,
                               majorGridLineColor: Colors.transparent,
@@ -404,7 +401,8 @@ class _TrendsChartState extends State<TrendsChart> {
                             return SingleChildScrollView(
                               scrollDirection: Axis.horizontal,
                               child: SizedBox(
-                                width: constraints.maxWidth * 1.5,
+                                width: constraints.maxWidth *
+                                    (widget.isFullScreen ? 1 : 1.5),
                                 // Makes the chart 50% wider
                                 child: Column(
                                   children: [
@@ -418,30 +416,28 @@ class _TrendsChartState extends State<TrendsChart> {
                                             "Usage",
                                             style: TextStyle(
                                                 fontSize: 18.minSp,
-                                                color: Provider.of<
-                                                            ThemeNotifier>(
-                                                        context)
-                                                    .currentTheme
-                                                    .basicAdvanceTextColor,
+                                                color:
+                                                    Provider.of<ThemeNotifier>(
+                                                            context)
+                                                        .currentTheme
+                                                        .basicAdvanceTextColor,
                                                 fontWeight: FontWeight.w500),
                                           ),
                                           Row(
                                             children: [
                                               isDaily
                                                   ? Padding(
-                                                      padding:
-                                                          EdgeInsets.only(
-                                                              right: 5.w),
+                                                      padding: EdgeInsets.only(
+                                                          right: 5.w),
                                                       child: GestureDetector(
                                                         onTap: () async {
                                                           isDaily = false;
                                                           allSeriesForConvenience
                                                               .clear();
-                                                          getSeriesMonthly(
-                                                              BlocProvider.of<
-                                                                          DashboardBloc>(
+                                                          getSeriesMonthly(BlocProvider
+                                                                  .of<DashboardBloc>(
                                                                       context)
-                                                                  .nudronChartData!);
+                                                              .nudronChartData!);
                                                           await Future.delayed(
                                                               Duration(
                                                                   milliseconds:
@@ -481,11 +477,11 @@ class _TrendsChartState extends State<TrendsChart> {
                                             "Alerts",
                                             style: TextStyle(
                                                 fontSize: 18.minSp,
-                                                color: Provider.of<
-                                                            ThemeNotifier>(
-                                                        context)
-                                                    .currentTheme
-                                                    .basicAdvanceTextColor,
+                                                color:
+                                                    Provider.of<ThemeNotifier>(
+                                                            context)
+                                                        .currentTheme
+                                                        .basicAdvanceTextColor,
                                                 fontWeight: FontWeight.w500),
                                           )
                                         ],
@@ -508,8 +504,9 @@ class _TrendsChartState extends State<TrendsChart> {
                                                 dynamic point,
                                                 int index) {
                                               return Padding(
-                                                padding: const EdgeInsets
-                                                    .symmetric(horizontal: 5),
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        horizontal: 5),
                                                 child: SizedBox(
                                                   height: 15,
                                                   child: Row(
@@ -521,12 +518,11 @@ class _TrendsChartState extends State<TrendsChart> {
                                                         height: 10,
                                                         color: series.color,
                                                       ),
-                                                      const SizedBox(
-                                                          width: 2),
+                                                      const SizedBox(width: 2),
                                                       Text(
                                                         name,
-                                                        style: GoogleFonts
-                                                            .roboto(
+                                                        style:
+                                                            GoogleFonts.roboto(
                                                           fontSize: 10,
                                                           color: Provider.of<
                                                                       ThemeNotifier>(
@@ -542,8 +538,7 @@ class _TrendsChartState extends State<TrendsChart> {
                                             }),
                                         tooltipBehavior:
                                             _createCustomTooltipBehavior(
-                                                BlocProvider.of<
-                                                            DashboardBloc>(
+                                                BlocProvider.of<DashboardBloc>(
                                                         context)
                                                     .nudronChartData),
                                         zoomPanBehavior: ZoomPanBehavior(
@@ -565,13 +560,11 @@ class _TrendsChartState extends State<TrendsChart> {
                                           interval: 1,
                                         ),
                                         primaryYAxis: NumericAxis(
-                                            axisLine:
-                                                const AxisLine(width: 0),
+                                            axisLine: const AxisLine(width: 0),
                                             numberFormat:
                                                 NumberFormat.compact(),
                                             majorGridLines:
-                                                const MajorGridLines(
-                                                    width: 0),
+                                                const MajorGridLines(width: 0),
                                             opposedPosition: false,
                                             name: 'waterUsage',
                                             minimum: 0,

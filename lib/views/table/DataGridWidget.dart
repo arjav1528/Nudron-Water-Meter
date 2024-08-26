@@ -16,7 +16,7 @@ import 'fields/IconHeader.dart';
 class DataGridWidget extends StatelessWidget {
   final Color bgColor;
   final String title;
-   List<dynamic>? data;
+  List<dynamic>? data;
 
   DataGridWidget(
       {super.key,
@@ -100,12 +100,8 @@ class DataGridWidget extends StatelessWidget {
     });
   }
 
-
-
   @override
   Widget build(BuildContext context) {
-    //TODO: UNDO
-    data=null;
     calculateColumnWidths();
 
     syncScrollControllers(
