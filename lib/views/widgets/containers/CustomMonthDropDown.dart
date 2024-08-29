@@ -50,54 +50,62 @@ class _CustomMonthDropdownState extends State<CustomMonthDropdown>
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: _toggleDropdown,
-      child: CompositedTransformTarget(
-        link: _layerLink,
-        child: Container(
-          decoration: BoxDecoration(
-              color: Provider.of<ThemeNotifier>(context)
-                  .currentTheme
-                  .dropDownColor,
-              border: Border(
+    return Material(
+      color: Colors.transparent,
+      child: Ink(
+        color: Provider.of<ThemeNotifier>(context).currentTheme.dropDownColor,
+        child: InkWell(
+          onTap: _toggleDropdown,
+          splashFactory: InkRipple.splashFactory,
+          splashColor: Provider.of<ThemeNotifier>(context, listen: false)
+              .currentTheme
+              .splashColor,
+          child: CompositedTransformTarget(
+            link: _layerLink,
+            child: Container(
+              decoration: BoxDecoration(
+                  border: Border(
                 left: BorderSide(
                   color: CommonColors.green,
                   width: 12.minSp,
                 ),
               )
-              // borderRadius: BorderRadius.circular(8),
-              // boxShadow: const [
-              //   BoxShadow(
-              //     color: CommonColors.yellow,
-              //     blurRadius: 5,
-              //     offset: Offset(0, 2),
-              //   ),
-              // ],
-              ),
-          child: Padding(
-            padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 12.w),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    BlocProvider.of<DashboardBloc>(context).convertMonthNumberToText(selectedMonth),
-                    style: GoogleFonts.roboto(
-                      fontSize: ThemeNotifier.large.minSp,
-                      fontWeight: FontWeight.w500,
+                  // borderRadius: BorderRadius.circular(8),
+                  // boxShadow: const [
+                  //   BoxShadow(
+                  //     color: CommonColors.yellow,
+                  //     blurRadius: 5,
+                  //     offset: Offset(0, 2),
+                  //   ),
+                  // ],
+                  ),
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 12.w),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        BlocProvider.of<DashboardBloc>(context)
+                            .convertMonthNumberToText(selectedMonth),
+                        style: GoogleFonts.roboto(
+                          fontSize: ThemeNotifier.large.minSp,
+                          fontWeight: FontWeight.w500,
+                          color: Provider.of<ThemeNotifier>(context)
+                              .currentTheme
+                              .basicAdvanceTextColor,
+                        ),
+                      ),
+                    ),
+                    Icon(
+                      Icons.arrow_drop_down,
                       color: Provider.of<ThemeNotifier>(context)
                           .currentTheme
                           .basicAdvanceTextColor,
+                      size: 30.minSp,
                     ),
-                  ),
+                  ],
                 ),
-                Icon(
-                  Icons.arrow_drop_down,
-                  color: Provider.of<ThemeNotifier>(context)
-                      .currentTheme
-                      .basicAdvanceTextColor,
-                  size: 30.minSp,
-                ),
-              ],
+              ),
             ),
           ),
         ),
@@ -220,7 +228,8 @@ class DropdownContent extends StatelessWidget {
   final BuildContext context;
   final VoidCallback onClose;
 
-  const DropdownContent({super.key, 
+  const DropdownContent({
+    super.key,
     required this.onMonthSelected,
     required this.context,
     required this.onClose,
@@ -259,14 +268,14 @@ class DropdownContent extends StatelessWidget {
                     color: Provider.of<ThemeNotifier>(context)
                         .currentTheme
                         .gridLineColor,
-                    width: 1,
+                    width: 3.minSp,
                   ),
                   right: index % 2 == 0
                       ? BorderSide(
                           color: Provider.of<ThemeNotifier>(context)
                               .currentTheme
                               .gridLineColor,
-                          width: 1,
+                          width: 3.minSp,
                         )
                       : BorderSide.none,
                 ),

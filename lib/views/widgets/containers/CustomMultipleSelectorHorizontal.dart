@@ -52,40 +52,14 @@ class _CustomMultipleSelectorHorizontalState
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: _toggleDropdown,
-      child: Container(
-        decoration: BoxDecoration(
-            color:
-                Provider.of<ThemeNotifier>(context).currentTheme.dropDownColor,
-            border: Border(
-              left: BorderSide(
-                color: CommonColors.yellow,
-                width: 0.minSp,
-              ),
-            )
-            // borderRadius: BorderRadius.circular(8),
-            // boxShadow: const [
-            //   BoxShadow(
-            //     color: CommonColors.yellow,
-            //     blurRadius: 5,
-            //     offset: Offset(0, 2),
-            //   ),
-            // ],
-            ),
-        child: CompositedTransformTarget(
-          link: _layerLink,
+    return Material(
+      color: Colors.transparent,
+      child: Ink(
+        color: Provider.of<ThemeNotifier>(context).currentTheme.dropDownColor,
+        child: InkWell(
+          onTap: _toggleDropdown,
           child: Container(
-            decoration: BoxDecoration(
-                color: Provider.of<ThemeNotifier>(context)
-                    .currentTheme
-                    .dropDownColor,
-                border: Border(
-                  left: BorderSide(
-                    color: CommonColors.yellow,
-                    width: 12.minSp,
-                  ),
-                )
+            decoration: BoxDecoration(border: Border()
                 // borderRadius: BorderRadius.circular(8),
                 // boxShadow: const [
                 //   BoxShadow(
@@ -95,41 +69,63 @@ class _CustomMultipleSelectorHorizontalState
                 //   ),
                 // ],
                 ),
-            child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 12.w),
+            child: CompositedTransformTarget(
+              link: _layerLink,
               child: Container(
-                color: Colors.transparent,
-                child: Row(
-                  children: [
-                    // Container(
-                    //   width: 12.minSp,
-                    //
-                    //   color: CommonColors.yellow,
-                    // ),
-                    Expanded(
-                      child: BreadCrumb(
-                        items: _buildBreadcrumbItems(
-                            context, BlocProvider.of<DashboardBloc>(context)),
-                        divider: Icon(
-                          Icons.chevron_right,
+                decoration: BoxDecoration(
+                    border: Border(
+                  left: BorderSide(
+                    color: CommonColors.yellow,
+                    width: 12.minSp,
+                  ),
+                )
+                    // borderRadius: BorderRadius.circular(8),
+                    // boxShadow: const [
+                    //   BoxShadow(
+                    //     color: CommonColors.yellow,
+                    //     blurRadius: 5,
+                    //     offset: Offset(0, 2),
+                    //   ),
+                    // ],
+                    ),
+                child: Padding(
+                  padding:
+                      EdgeInsets.symmetric(vertical: 8.h, horizontal: 12.w),
+                  child: Container(
+                    color: Colors.transparent,
+                    child: Row(
+                      children: [
+                        // Container(
+                        //   width: 12.minSp,
+                        //
+                        //   color: CommonColors.yellow,
+                        // ),
+                        Expanded(
+                          child: BreadCrumb(
+                            items: _buildBreadcrumbItems(context,
+                                BlocProvider.of<DashboardBloc>(context)),
+                            divider: Icon(
+                              Icons.chevron_right,
+                              color: Provider.of<ThemeNotifier>(context)
+                                  .currentTheme
+                                  .basicAdvanceTextColor,
+                            ),
+                            overflow: const WrapOverflow(
+                              keepLastDivider: false,
+                              direction: Axis.horizontal,
+                            ),
+                          ),
+                        ),
+                        Icon(
+                          Icons.arrow_drop_down,
                           color: Provider.of<ThemeNotifier>(context)
                               .currentTheme
                               .basicAdvanceTextColor,
-                        ),
-                        overflow: const WrapOverflow(
-                          keepLastDivider: false,
-                          direction: Axis.horizontal,
-                        ),
-                      ),
+                          size: 30.minSp,
+                        )
+                      ],
                     ),
-                    Icon(
-                      Icons.arrow_drop_down,
-                      color: Provider.of<ThemeNotifier>(context)
-                          .currentTheme
-                          .basicAdvanceTextColor,
-                      size: 30.minSp,
-                    )
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -352,7 +348,6 @@ class _DropdownContentState extends State<DropdownContent> {
   }
 
   void _onFilterChanged(int index, String? value) async {
-
     // Update the selected filters synchronously
 
     // If the first filter (project) changes, load the new project data asynchronously
@@ -393,7 +388,6 @@ class _DropdownContentState extends State<DropdownContent> {
   }
 
   void _onConfirm() {
-
     widget.onProjectSelected(selectedFilters.first, selectedFilters);
     LoaderUtility.showLoader(
       context,
@@ -424,7 +418,6 @@ class _DropdownContentState extends State<DropdownContent> {
   }
 
   List<String> _getFilterItems(int level) {
-
     if (selectedFilters[0] == null || filterData == null) {
       return [];
     }

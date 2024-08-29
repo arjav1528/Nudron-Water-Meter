@@ -604,7 +604,7 @@ class _TrendsChartState extends State<TrendsChart> {
                               return ConfirmationDialog(
                                 heading: "Export image",
                                 message:
-                                    "Do you want to save this chart as an image?",
+                                    "Do you want to save this chart as an image?".toUpperCase(),
                               );
                             },
                           );

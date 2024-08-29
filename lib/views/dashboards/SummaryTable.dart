@@ -49,8 +49,6 @@ class _SummaryTableState extends State<SummaryTable> {
               return Center(
                 child: DataGridWidget(
                   data: data,
-                  title: "Summary Table",
-                  bgColor: CommonColors.yellow,
                   key: UniqueKey(),
                 ),
               );

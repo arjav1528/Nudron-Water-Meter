@@ -35,70 +35,70 @@ class _BillingFormulaState extends State<BillingFormula> {
   Widget build(BuildContext context) {
     return Material(
       color: Colors.transparent,
-      child: InkWell(
-        splashColor: Provider.of<ThemeNotifier>(context, listen: false)
-            .currentTheme
-            .splashColor,
-        splashFactory: InkRipple.splashFactory,
-        onTap: () async {
-          String? billingFormula =
-              dashboardBloc.filterData?.summaryFormattedtext;
+      child: Ink(
+        color: Provider.of<ThemeNotifier>(context).currentTheme.dropDownColor,
+        child: InkWell(
+          splashColor: Provider.of<ThemeNotifier>(context, listen: false)
+              .currentTheme
+              .splashColor,
+          splashFactory: InkRipple.splashFactory,
+          onTap: () async {
+            String? billingFormula =
+                dashboardBloc.filterData?.summaryFormattedtext;
 
-          if (billingFormula == null) {
-            CustomAlert.showCustomScaffoldMessenger(
-              context,
-              "Please select a project in the TRENDS page first.",
-              AlertType.error,
+            if (billingFormula == null) {
+              CustomAlert.showCustomScaffoldMessenger(
+                context,
+                "Please select a project in the TRENDS page first.",
+                AlertType.error,
+              );
+              return;
+            }
+
+            // Use parent context to show the dialog
+            await showDialog(
+              barrierDismissible: false,
+              builder: (BuildContext dialogContext) {
+                return BillingFormulaDialog(
+                    billingFormula: billingFormula,
+                    context: context); // pass the parent context
+              },
+              context: context,
             );
-            return;
-          }
-
-          // Use parent context to show the dialog
-          await showDialog(
-            barrierDismissible: false,
-            builder: (BuildContext dialogContext) {
-              return BillingFormulaDialog(
-                  billingFormula: billingFormula,
-                  context: context); // pass the parent context
-            },
-            context: context,
-          );
-        },
-        child: Container(
-          decoration: BoxDecoration(
-              color: Provider.of<ThemeNotifier>(context)
-                  .currentTheme
-                  .dropDownColor,
-              border: Border(
-                left: BorderSide(
-                  color: CommonColors.green,
-                  width: 12.minSp,
-                ),
-              )),
-          child: Padding(
-            padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 12.w),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    "Set Billing Formula",
-                    style: GoogleFonts.roboto(
-                      fontSize: ThemeNotifier.large.minSp,
-                      fontWeight: FontWeight.w500,
-                      color: Provider.of<ThemeNotifier>(context)
-                          .currentTheme
-                          .basicAdvanceTextColor,
+          },
+          child: Container(
+            decoration: BoxDecoration(
+                border: Border(
+              left: BorderSide(
+                color: CommonColors.green,
+                width: 12.minSp,
+              ),
+            )),
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 12.w),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      "Set Billing Formula",
+                      style: GoogleFonts.roboto(
+                        fontSize: ThemeNotifier.large.minSp,
+                        fontWeight: FontWeight.w500,
+                        color: Provider.of<ThemeNotifier>(context)
+                            .currentTheme
+                            .basicAdvanceTextColor,
+                      ),
                     ),
                   ),
-                ),
-                Icon(
-                  Icons.edit,
-                  color: Provider.of<ThemeNotifier>(context)
-                      .currentTheme
-                      .basicAdvanceTextColor,
-                  size: 30.minSp,
-                ),
-              ],
+                  Icon(
+                    Icons.edit,
+                    color: Provider.of<ThemeNotifier>(context)
+                        .currentTheme
+                        .basicAdvanceTextColor,
+                    size: 30.minSp,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -279,8 +279,6 @@ class _BillingFormulaDialogState extends State<BillingFormulaDialog> {
                       });
                     },
                   ),
-
-
                 ],
               ),
               SizedBox(height: 20.h),

@@ -21,8 +21,7 @@ class TrendsTable extends StatelessWidget {
       child: Center(
         child: DataGridWidget(
           data: BlocProvider.of<DashboardBloc>(context).trendsData,
-          title: "Trends Table",
-          bgColor: CommonColors.yellow,
+
           key: UniqueKey(),
         ),
       ),

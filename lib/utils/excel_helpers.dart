@@ -22,7 +22,7 @@ class ExcelHelper {
     String sheetName = "Sheet1";
     Sheet sheetObject = excel[sheetName];
 
-    // Add column names (first row)
+    // Add column names (first row) and apply formatting
     List<dynamic> columnNames = data[0];
     List<TextCellValue> textColumnNames = columnNames
         .map((e) => TextCellValue(getActualTitle(e.toString())))
@@ -39,6 +39,28 @@ class ExcelHelper {
       sheetObject.insertRowIterables(row, i + 1);
     }
 
+    // Apply formatting
+    for (var i = 0; i < columnNames.length; i++) {
+      var cell = sheetObject.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 0));
+      cell.cellStyle = CellStyle(
+        bold: true,
+        horizontalAlign: HorizontalAlign.Center,
+      );
+      sheetObject..setColumnAutoFit(i);
+    }
+
+    for (var i = 1; i <= rows.length; i++) {
+      for (var j = 0; j < rows[0].length; j++) {
+        var cell = sheetObject.cell(CellIndex.indexByColumnRow(columnIndex: j, rowIndex: i));
+        cell.cellStyle = CellStyle(
+          horizontalAlign: HorizontalAlign.Center,
+        );
+      }
+    }
+
+    // Freeze the first row and first column
+    // sheetObject.(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: 1));
+
     // Save the file
     var fileBytes = excel.save();
     if (fileBytes != null) {
@@ -50,10 +72,11 @@ class ExcelHelper {
         ..writeAsBytesSync(fileBytes);
 
       // Open the file
-      OpenFile.open(filePath,  linuxByProcess: true);
+      OpenFile.open(filePath, linuxByProcess: true);
 
       return filePath;
     }
     return null;
   }
 }
+

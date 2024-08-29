@@ -1,5 +1,7 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:water_metering/utils/scrollConfig.dart';
 import '../theme/theme2.dart';
 import '../views/pages/DashboardPage2.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -78,7 +80,6 @@ class _MyAppState extends State<MyApp> {
               }
               // print("Is logged in: ${LoginPostRequests.isLoggedIn}");
               if (LoginPostRequests.isLoggedIn) {
-
                 return const DashboardPage();
               } else {
                 return const LoginPage();
