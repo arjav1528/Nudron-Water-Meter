@@ -50,11 +50,11 @@ class _TrendsChartCombinedState extends State<TrendsChartCombined> {
             }
             return false;
           }, builder: (context, state) {
-            return TrendsChart(
-              key: UniqueKey(),
-            );
+            // return TrendsChart(
+            //   key: UniqueKey(),
+            // );
 
-            // return Container();
+            return Container();
           }),
         ),
         Container(

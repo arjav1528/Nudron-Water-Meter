@@ -1,15 +1,14 @@
 import 'dart:math';
 
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import 'package:water_metering/utils/no_entries.dart';
 import 'package:water_metering/utils/pok.dart';
 import '../../bloc/dashboardBloc/dashboardBloc.dart';
 import '../../theme/theme2.dart';
+import '../../utils/no_entries.dart';
 import '../widgets/containers/exportToExcel.dart';
 import 'fields/IconHeader.dart';
 
@@ -18,11 +17,12 @@ class DataGridWidget extends StatelessWidget {
   final String title;
   List<dynamic>? data;
 
-  DataGridWidget(
-      {super.key,
-      this.bgColor = CommonColors.green,
-      required this.title,
-      required this.data});
+  DataGridWidget({
+    super.key,
+    this.bgColor = CommonColors.green,
+    required this.title,
+    required this.data,
+  });
 
   final ScrollController _verticalScrollController1 = ScrollController();
   final ScrollController _verticalScrollController2 = ScrollController();
@@ -39,16 +39,13 @@ class DataGridWidget extends StatelessWidget {
             ? GoogleFonts.robotoMono(
                 fontSize: ThemeNotifier.medium.minSp,
                 fontWeight: FontWeight.bold,
-
-                height: 1.5, // Adjusting line height for consistency
-                letterSpacing:
-                    0.5, // Ensure this matches any spacing used in your Text widget
+                height: 1.2, // Reduced line height
+                letterSpacing: 0.5, // Matching spacing with the Text widget
               )
             : GoogleFonts.robotoMono(
                 fontSize: ThemeNotifier.medium.minSp,
-                height: 1.5,
+                height: 1.2,
                 fontWeight: FontWeight.normal,
-                // Ensure height consistency
                 letterSpacing: 0.5,
               ),
       ),
@@ -56,8 +53,9 @@ class DataGridWidget extends StatelessWidget {
       textDirection: TextDirection.ltr,
     )..layout(minWidth: 0, maxWidth: double.infinity);
 
-    // Adjust the width based on observed discrepancy
-    return textPainter.width * 1.6 + 22.w; // Adjust multiplier as needed
+    // No longer multiplying the width excessively
+    return textPainter.width +
+        22+3.minSp; // Add small padding to account for edges
   }
 
   void calculateColumnWidths() {
@@ -66,7 +64,8 @@ class DataGridWidget extends StatelessWidget {
       var rows = data![1];
 
       columnWidths = List.generate(headers.length, (index) {
-        double headerWidth = calculateTextWidth(headers[index].toString());
+        double headerWidth =
+            calculateTextWidth(headers[index].toString(), isHeader: true);
         double maxDataWidth = rows.fold<double>(
           0.0,
           (prev, row) {
@@ -127,7 +126,7 @@ class DataGridWidget extends StatelessWidget {
                       children: [
                         Container(
                           height: 41.h,
-                          width: columnWidths[0].w,
+                          width: columnWidths[0],
                           decoration: BoxDecoration(
                             color: Provider.of<ThemeNotifier>(context)
                                 .currentTheme
@@ -148,7 +147,7 @@ class DataGridWidget extends StatelessWidget {
                             ),
                           ),
                           alignment: Alignment.center,
-                          padding: EdgeInsets.symmetric(horizontal: 11.w),
+                          padding: EdgeInsets.symmetric(horizontal: 11),
                           child: HeaderWidget(
                             title: data![0][0].toString(),
                           ),
@@ -162,7 +161,7 @@ class DataGridWidget extends StatelessWidget {
                                 data![0].length - 1,
                                 (index) => Container(
                                   height: 41.h,
-                                  width: columnWidths[index + 1].w,
+                                  width: columnWidths[index + 1],
                                   decoration: BoxDecoration(
                                     color: Provider.of<ThemeNotifier>(context)
                                         .currentTheme
@@ -188,7 +187,7 @@ class DataGridWidget extends StatelessWidget {
                                   ),
                                   alignment: Alignment.center,
                                   padding:
-                                      EdgeInsets.symmetric(horizontal: 11.w),
+                                      EdgeInsets.symmetric(horizontal: 11),
                                   child: HeaderWidget(
                                     title: data![0][index + 1].toString(),
                                   ),
@@ -213,7 +212,7 @@ class DataGridWidget extends StatelessWidget {
                               children: List.generate(data![1].length, (index) {
                                 return Container(
                                   height: 41.h,
-                                  width: columnWidths[0].w,
+                                  width: columnWidths[0],
                                   decoration: BoxDecoration(
                                     color: index % 2 == 1
                                         ? Provider.of<ThemeNotifier>(context)
@@ -244,18 +243,16 @@ class DataGridWidget extends StatelessWidget {
                                   ),
                                   alignment: Alignment.center,
                                   padding:
-                                      EdgeInsets.symmetric(horizontal: 11.w),
+                                      EdgeInsets.symmetric(horizontal: 11),
                                   child: Text(
                                     data![1][index][0].toString(),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: GoogleFonts.robotoMono(
                                       fontSize: ThemeNotifier.medium.minSp,
-                                      height: 1.5,
+                                      height: 1.2,
                                       fontWeight: FontWeight.normal,
-                                      // Ensure height consistency
                                       letterSpacing: 0.5,
-                                      // Ensure consistency with the Text widget
                                       color: Provider.of<ThemeNotifier>(context)
                                           .currentTheme
                                           .tableText,
@@ -282,7 +279,7 @@ class DataGridWidget extends StatelessWidget {
                                           data![1][index].length - 1, (index2) {
                                         return Container(
                                           height: 41.h,
-                                          width: columnWidths[index2 + 1].w,
+                                          width: columnWidths[index2 + 1],
                                           decoration: BoxDecoration(
                                             color: index % 2 == 1
                                                 ? Provider.of<ThemeNotifier>(
@@ -321,7 +318,7 @@ class DataGridWidget extends StatelessWidget {
                                           ),
                                           alignment: Alignment.center,
                                           padding: EdgeInsets.symmetric(
-                                              horizontal: 11.w),
+                                              horizontal: 11),
                                           child: Text(
                                             data![1][index][index2 + 1]
                                                 .toString(),
@@ -330,11 +327,9 @@ class DataGridWidget extends StatelessWidget {
                                             style: GoogleFonts.robotoMono(
                                               fontSize:
                                                   ThemeNotifier.medium.minSp,
-                                              height: 1.5,
+                                              height: 1.2,
                                               fontWeight: FontWeight.normal,
-                                              // Ensure height consistency
                                               letterSpacing: 0.5,
-                                              // Ensure consistency with the Text widget
                                               color: Provider.of<ThemeNotifier>(
                                                       context)
                                                   .currentTheme
@@ -377,9 +372,6 @@ class DataGridWidget extends StatelessWidget {
                             .withOpacity(0.8),
                       ),
                     ),
-                    // color: Provider.of<ThemeNotifier>(context)
-                    //     .currentTheme
-                    //     .basicAdvanceTextColor.withOpacity(0.8),
                     onTap: () async {
                       bool confirm = await showDialog(
                         context: context,

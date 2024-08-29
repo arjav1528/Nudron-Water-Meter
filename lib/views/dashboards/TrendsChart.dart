@@ -25,85 +25,42 @@ import '../widgets/containers/exportToExcel.dart';
 class TrendsChart extends StatefulWidget {
   TrendsChart({super.key, this.isFullScreen = false});
 
-  bool isFullScreen;
+  final bool isFullScreen;
 
   @override
-  _TrendsChartState createState() {
-    return _TrendsChartState();
-  }
+  _TrendsChartState createState() => _TrendsChartState();
 }
 
 class _TrendsChartState extends State<TrendsChart> {
   final GlobalKey chartKey = GlobalKey();
-
-  Future<void> _saveChartAsImage() async {
-    try {
-      RenderRepaintBoundary boundary =
-          chartKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
-      ui.Image image = await boundary.toImage();
-      ByteData? byteData =
-          await image.toByteData(format: ui.ImageByteFormat.png);
-      Uint8List pngBytes = byteData!.buffer.asUint8List();
-
-      // Get the external storage directory
-      Directory? directory = await getExternalStorageDirectory();
-      String filePath = "${directory?.path}/chart.png";
-
-      // Save the image file in the external storage directory
-      File imgFile = File(filePath)
-        ..createSync(recursive: true)
-        ..writeAsBytesSync(pngBytes);
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Chart saved to $filePath')),
-      );
-
-      // Open the saved image file
-      await OpenFile.open(imgFile.path,
-          linuxUseGio: false, linuxByProcess: true);
-    } catch (e) {
-      print(e);
-    }
-  }
-
+  List<CartesianSeries<Entries, String>> monthlySeries = [];
+  List<CartesianSeries<Entries, String>> dailySeries = [];
   bool isDaily = false;
   double usageMaximum = 535.7;
   double alertMaximum = 144;
+  int indexMonth = 0;
 
-  getAlertScale() {
-    if (isDaily) {
-      return 3.0;
-    }
-    return 3.0;
+  @override
+  void initState() {
+    super.initState();
+    isDaily = false;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        if (BlocProvider.of<DashboardBloc>(context).nudronChartData != null) {
+          _getSeriesMonthly(
+              BlocProvider.of<DashboardBloc>(context).nudronChartData!);
+        }
+      }
+    });
   }
 
-  int indexMonth = 0;
-  late GlobalKey<State> globalKey;
-  List<Color> listOfLineColor = [
-    const Color(0xff45b4d9),
-    const Color(0xffe3b039),
-    const Color(0xff00bc8a),
-  ];
-
-  // List<Color> listOfLineColorsForLineChart = [
-  //   const Color(0xff00bc8a),
-  //   const Color(0xffe3b039),
-  //   const Color(0xff45b4d9),
-  // ];
   List<Color> listOfBarColor = [
     const Color(0xffa31420),
     const Color(0xffe42030),
     const Color(0xffec646f),
   ];
 
-  // List<Color> listOfBarColorsForBarChart = [
-  //   // Color(0xff000000),
-  //   const Color(0xffec646f),
-  //   const Color(0xffe42030),
-  //   const Color(0xffa31420),
-  // ];
-
-  //  monthly x axis labels
   var xLabelsMonthly = [
     "Jan",
     "Feb",
@@ -118,24 +75,14 @@ class _TrendsChartState extends State<TrendsChart> {
     "Nov",
     "Dec"
   ];
+  List<Color> listOfLineColor = [
+    const Color(0xff45b4d9),
+    const Color(0xffe3b039),
+    const Color(0xff00bc8a),
+  ];
+  double animationDuration = 200;
 
-  @override
-  void initState() {
-    super.initState();
-    isDaily = false;
-    if (BlocProvider.of<DashboardBloc>(context).nudronChartData != null) {
-      getSeriesMonthly(
-          BlocProvider.of<DashboardBloc>(context).nudronChartData!);
-    }
-
-    globalKey = GlobalKey<State>();
-  }
-
-  List<CartesianSeries<Entries, String>> allSeriesForConvenience = [];
-
-  void getSeriesMonthly(NudronChartMap? dataMap) {
-    if (dataMap == null) return;
-
+  void _getSeriesMonthly(NudronChartMap dataMap) {
     List<CartesianSeries<Entries, String>> series = [];
     String currentMonth = DateFormat('MM').format(DateTime.now());
 
@@ -162,20 +109,15 @@ class _TrendsChartState extends State<TrendsChart> {
       allEntries[year] = monthlyEntries;
     }
 
-    alertMaximum = maxAlerts.toDouble() * getAlertScale();
+    alertMaximum = maxAlerts.toDouble() * _getAlertScale();
     usageMaximum = maxUsages.toDouble() * 1.1;
 
     int colorIndex = 0;
     allEntries.forEach((year, entries) {
       series.add(ColumnSeries<Entries, String>(
-        animationDuration: 200,
+        animationDuration: animationDuration,
         onPointDoubleTap: (ChartPointDetails details) async {
-          isDaily = true;
-          indexMonth = details.pointIndex! + 1;
-          allSeriesForConvenience.clear();
-          getSeriesDaily(dataMap);
-          await Future.delayed(Duration(milliseconds: 200));
-          setState(() {});
+          switchToDaily(details.pointIndex! + 1, dataMap);
         },
         dataSource: entries,
         xValueMapper: (Entries data, _) => data.x,
@@ -185,12 +127,9 @@ class _TrendsChartState extends State<TrendsChart> {
         color: listOfBarColor[colorIndex % listOfBarColor.length],
       ));
       series.add(LineSeries<Entries, String>(
-        animationDuration: 200,
+        animationDuration: animationDuration,
         onPointDoubleTap: (ChartPointDetails details) {
-          isDaily = true;
-          indexMonth = details.pointIndex! + 1;
-          getSeriesDaily(dataMap);
-          setState(() {});
+          switchToDaily(details.pointIndex! + 1, dataMap);
         },
         dataSource: entries,
         xValueMapper: (Entries data, _) => data.x,
@@ -202,10 +141,12 @@ class _TrendsChartState extends State<TrendsChart> {
       colorIndex++;
     });
 
-    allSeriesForConvenience = series;
+    setState(() {
+      monthlySeries = series;
+    });
   }
 
-  void getSeriesDaily(NudronChartMap dataMap) {
+  void _getSeriesDaily(NudronChartMap dataMap) {
     List<CartesianSeries<Entries, String>> series = [];
     Map<int, List<Entries>> allEntries = {}; // Keyed by year
 
@@ -233,7 +174,7 @@ class _TrendsChartState extends State<TrendsChart> {
         allEntries[year] = yearEntries;
       }
     }
-    alertMaximum = maxAlerts.toDouble() * getAlertScale();
+    alertMaximum = maxAlerts.toDouble() * _getAlertScale();
     usageMaximum = maxUsages.toDouble() * 1.1;
 
     // Generating series for each year
@@ -241,7 +182,7 @@ class _TrendsChartState extends State<TrendsChart> {
     allEntries.forEach((year, entries) {
       // Column series for alerts
       series.add(ColumnSeries<Entries, String>(
-        animationDuration: 200,
+        animationDuration: animationDuration,
         dataSource: entries,
         xValueMapper: (Entries data, _) => data.x,
         yValueMapper: (Entries data, _) => data.alerts,
@@ -252,7 +193,7 @@ class _TrendsChartState extends State<TrendsChart> {
 
       // Line series for usages
       series.add(LineSeries<Entries, String>(
-        animationDuration: 200,
+        animationDuration: animationDuration,
         dataSource: entries,
         xValueMapper: (Entries data, _) => data.x,
         yValueMapper: (Entries data, _) => data.usages,
@@ -262,22 +203,47 @@ class _TrendsChartState extends State<TrendsChart> {
       ));
       seriesIndex++;
     });
-    allSeriesForConvenience = series;
+
+    setState(() {
+      dailySeries = series;
+    });
+  }
+
+  double _getAlertScale() {
+    return 3;
+  }
+
+  Future<void> _saveChartAsImage() async {
+    try {
+      RenderRepaintBoundary boundary =
+          chartKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
+      ui.Image image = await boundary.toImage();
+      ByteData? byteData =
+          await image.toByteData(format: ui.ImageByteFormat.png);
+      Uint8List pngBytes = byteData!.buffer.asUint8List();
+
+      // Get the external storage directory
+      Directory? directory = await getExternalStorageDirectory();
+      String filePath = "${directory?.path}/chart.png";
+
+      // Save the image file in the external storage directory
+      File imgFile = File(filePath)
+        ..createSync(recursive: true)
+        ..writeAsBytesSync(pngBytes);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Chart saved to $filePath')),
+      );
+
+      // Open the saved image file
+      await OpenFile.open(imgFile.path,
+           linuxByProcess: true);
+    } catch (e) {
+      print(e);
+    }
   }
 
   TooltipBehavior _createCustomTooltipBehavior(NudronChartMap? dataMap) {
-    if (dataMap == null) {
-      return TooltipBehavior(
-        tooltipPosition: TooltipPosition.pointer,
-        activationMode: ActivationMode.singleTap,
-        shouldAlwaysShow: false,
-        enable: true,
-        builder: (dynamic data, dynamic point, dynamic series, int pointIndex,
-            int seriesIndex) {
-          return Container();
-        },
-      );
-    }
     return TooltipBehavior(
       tooltipPosition: TooltipPosition.pointer,
       activationMode: ActivationMode.singleTap,
@@ -285,24 +251,24 @@ class _TrendsChartState extends State<TrendsChart> {
       shouldAlwaysShow: false,
       builder: (dynamic data, dynamic point, dynamic series, int pointIndex,
           int seriesIndex) {
+        if (dataMap == null) return Container();
+
         List<String> tooltipContent = [];
         DateFormat monthFormatter = DateFormat('MMM');
-        String x =
-            data.x; // Day of the month or Month (as a number or abbreviation)
+        String x = data.x;
         int xNumeric;
+
         if (isDaily) {
-          xNumeric = int.parse(
-              x); // This is safe because x represents a day as a number
+          xNumeric = int.parse(x); // Parse day as integer
         } else {
-          xNumeric = monthFormatter
-              .parse(x)
-              .month; // Parse the month name to get the month number
+          // Convert month abbreviation to month number
+          xNumeric = monthFormatter.parse(x.replaceAll('*', '')).month;
         }
+
         List<int> yearKeys = dataMap.getYearKeys();
         for (int year in yearKeys) {
           NudronChartData2? yearData;
           if (isDaily) {
-            // Assuming you have a way to get the month for daily data
             int month = indexMonth;
             yearData = dataMap.getDayData(year, month, xNumeric);
           } else {
@@ -310,16 +276,13 @@ class _TrendsChartState extends State<TrendsChart> {
           }
 
           if (yearData != null) {
-            // Add usage and alerts data to tooltip content list
             tooltipContent.add("Usage $year: ${yearData.usage}");
             tooltipContent.add("Alerts $year: ${yearData.alerts}");
           }
         }
 
-        // Sort tooltip content list alphabetically
         tooltipContent.sort();
 
-        // Return a column with flexible height containing sorted tooltip content
         return Padding(
           padding: const EdgeInsets.all(4.0),
           child: Column(
@@ -340,15 +303,24 @@ class _TrendsChartState extends State<TrendsChart> {
     );
   }
 
-  @override
-  void dispose() {
-    super.dispose();
+  switchToDaily(int indexMonthNew, NudronChartMap dataMap) {
+    setState(() {
+      isDaily = true;
+      indexMonth = indexMonthNew;
+      _getSeriesDaily(dataMap);
+    });
+  }
+
+  switchBackToMonthly() {
+    setState(() {
+      isDaily = false;
+      _getSeriesMonthly(
+          BlocProvider.of<DashboardBloc>(context).nudronChartData!);
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    //                   child:
-
     return Container(
       decoration: BoxDecoration(
         border: Border.all(
@@ -403,7 +375,6 @@ class _TrendsChartState extends State<TrendsChart> {
                               child: SizedBox(
                                 width: constraints.maxWidth *
                                     (widget.isFullScreen ? 1 : 1.5),
-                                // Makes the chart 50% wider
                                 child: Column(
                                   children: [
                                     SizedBox(
@@ -425,38 +396,25 @@ class _TrendsChartState extends State<TrendsChart> {
                                           ),
                                           Row(
                                             children: [
-                                              isDaily
-                                                  ? Padding(
-                                                      padding: EdgeInsets.only(
-                                                          right: 5.w),
-                                                      child: GestureDetector(
-                                                        onTap: () async {
-                                                          isDaily = false;
-                                                          allSeriesForConvenience
-                                                              .clear();
-                                                          getSeriesMonthly(BlocProvider
-                                                                  .of<DashboardBloc>(
-                                                                      context)
-                                                              .nudronChartData!);
-                                                          await Future.delayed(
-                                                              Duration(
-                                                                  milliseconds:
-                                                                      200));
-                                                          setState(() {});
-                                                        },
-                                                        child: Icon(
-                                                          Icons
-                                                              .arrow_back_sharp,
-                                                          color: Provider.of<
-                                                                      ThemeNotifier>(
-                                                                  context)
-                                                              .currentTheme
-                                                              .basicAdvanceTextColor,
-                                                          size: 18.minSp,
-                                                        ),
-                                                      ),
-                                                    )
-                                                  : Container(),
+                                              if (isDaily)
+                                                Padding(
+                                                  padding: EdgeInsets.only(
+                                                      right: 5.w),
+                                                  child: GestureDetector(
+                                                    onTap: () async {
+                                                      switchBackToMonthly();
+                                                    },
+                                                    child: Icon(
+                                                      Icons.arrow_back_sharp,
+                                                      color: Provider.of<
+                                                                  ThemeNotifier>(
+                                                              context)
+                                                          .currentTheme
+                                                          .basicAdvanceTextColor,
+                                                      size: 18.minSp,
+                                                    ),
+                                                  ),
+                                                ),
                                               Text(
                                                 !isDaily
                                                     ? "Monthly Trend"
@@ -536,15 +494,14 @@ class _TrendsChartState extends State<TrendsChart> {
                                                 ),
                                               );
                                             }),
-                                        tooltipBehavior:
-                                            _createCustomTooltipBehavior(
-                                                BlocProvider.of<DashboardBloc>(
-                                                        context)
-                                                    .nudronChartData),
+                                        // tooltipBehavior:
+                                        // _createCustomTooltipBehavior(
+                                        //     BlocProvider.of<DashboardBloc>(
+                                        //         context)
+                                        //         .nudronChartData),
                                         zoomPanBehavior: ZoomPanBehavior(
                                           enablePanning: true,
                                           enablePinching: true,
-                                          // enableDoubleTapZooming: false,
                                           zoomMode: ZoomMode.x,
                                         ),
                                         primaryXAxis: CategoryAxis(
@@ -602,7 +559,9 @@ class _TrendsChartState extends State<TrendsChart> {
                                                     fontSize: 12,
                                                   ))),
                                         ],
-                                        series: allSeriesForConvenience,
+                                        series: isDaily
+                                            ? dailySeries
+                                            : monthlySeries,
                                       ),
                                     ),
                                   ],
@@ -638,9 +597,6 @@ class _TrendsChartState extends State<TrendsChart> {
                                 .withOpacity(0.8),
                           ),
                         ),
-                        // color: Provider.of<ThemeNotifier>(context)
-                        //     .currentTheme
-                        //     .basicAdvanceTextColor.withOpacity(0.8),
                         onTap: () async {
                           bool confirm = await showDialog(
                             context: context,
@@ -654,75 +610,65 @@ class _TrendsChartState extends State<TrendsChart> {
                           );
 
                           if (confirm == true) {
-                            _saveChartAsImage(); // BlocProvider.of<DashboardBloc>(context)
-                            //     .exportDataToExcel(data!);
+                            _saveChartAsImage();
                           }
                         },
                       ),
-                      widget.isFullScreen
-                          ? Container()
-                          : InkWell(
-                              splashColor: Provider.of<ThemeNotifier>(context)
+                      if (!widget.isFullScreen)
+                        InkWell(
+                          splashColor: Provider.of<ThemeNotifier>(context)
+                              .currentTheme
+                              .splashColor,
+                          splashFactory: InkRipple.splashFactory,
+                          radius: 20.minSp,
+                          child: Container(
+                            height: 41.minSp,
+                            width: 41.minSp,
+                            child: Icon(
+                              Icons.zoom_out_map,
+                              size: 30.minSp,
+                              color: Provider.of<ThemeNotifier>(context)
                                   .currentTheme
-                                  .splashColor,
-                              splashFactory: InkRipple.splashFactory,
-                              radius: 20.minSp,
-                              child: Container(
-                                height: 41.minSp,
-                                width: 41.minSp,
-                                child: Icon(
-                                  Icons.zoom_out_map,
-                                  size: 30.minSp,
-                                  color: Provider.of<ThemeNotifier>(context)
-                                      .currentTheme
-                                      .basicAdvanceTextColor
-                                      .withOpacity(0.8),
-                                ),
-                              ),
-                              // color: Provider.of<ThemeNotifier>(context)
-                              //     .currentTheme
-                              //     .basicAdvanceTextColor.withOpacity(0.8),
-                              onTap: () async {
-                                Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context2) => BlocProvider.value(
-                                        value: BlocProvider.of<DashboardBloc>(
-                                            context),
-                                        child: Scaffold(
-                                          backgroundColor:
-                                              Provider.of<ThemeNotifier>(
+                                  .basicAdvanceTextColor
+                                  .withOpacity(0.8),
+                            ),
+                          ),
+                          onTap: () async {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context2) => BlocProvider.value(
+                                  value:
+                                      BlocProvider.of<DashboardBloc>(context),
+                                  child: Scaffold(
+                                    backgroundColor:
+                                        Provider.of<ThemeNotifier>(context)
+                                            .currentTheme
+                                            .bgColor,
+                                    appBar: AppBar(
+                                      backgroundColor:
+                                          Provider.of<ThemeNotifier>(context)
+                                              .currentTheme
+                                              .bgColor,
+                                      title: Text('Fullscreen Chart',
+                                          style: TextStyle(
+                                              color: Provider.of<ThemeNotifier>(
                                                       context)
                                                   .currentTheme
-                                                  .bgColor,
-                                          appBar: AppBar(
-                                            backgroundColor:
-                                                Provider.of<ThemeNotifier>(
-                                                        context)
-                                                    .currentTheme
-                                                    .bgColor,
-                                            title: Text('Fullscreen Chart',
-                                                style: TextStyle(
-                                                    color: Provider.of<
-                                                                ThemeNotifier>(
-                                                            context)
-                                                        .currentTheme
-                                                        .basicAdvanceTextColor)),
-                                          ),
-                                          body: Center(
-                                            child: RotatedBox(
-                                              quarterTurns:
-                                                  1, // Rotate 90 degrees
-                                              child: TrendsChart(
-                                                  isFullScreen:
-                                                      true), // Use the same chart widget here
-                                            ),
-                                          ),
-                                        ),
+                                                  .basicAdvanceTextColor)),
+                                    ),
+                                    body: Center(
+                                      child: RotatedBox(
+                                        quarterTurns: 1, // Rotate 90 degrees
+                                        child: TrendsChart(isFullScreen: true),
                                       ),
-                                    ));
-                              },
-                            ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
                     ],
                   ),
                 ),
