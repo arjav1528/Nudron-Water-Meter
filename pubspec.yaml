@@ -60,8 +60,8 @@ dependencies:
   open_file: ^3.3.2
   syncfusion_flutter_charts: ^26.2.10
   equatable: any
-  path_provider: any
   syncfusion_flutter_core: any
+  path_provider: any
 dev_dependencies:
   flutter_test:
     sdk: flutter

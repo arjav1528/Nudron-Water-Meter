@@ -9,7 +9,7 @@ import connectivity_plus
 import device_info_plus
 import flutter_secure_storage_macos
 import local_auth_darwin
-import open_file
+import open_file_mac
 import path_provider_foundation
 import url_launcher_macos
 

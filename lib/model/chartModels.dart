@@ -1,65 +1,63 @@
-import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 
 class NudronChartMap {
   final Map<int, Map<int, Map<int, NudronChartData2>>> _dataMap = {};
 
-  NudronChartMap(List<NudronChartData> chartData) {
+  NudronChartMap(List<List<dynamic>> chartData) {
     _initializeDataMap(chartData);
-  }
-
-  isDataMapEmpty() {
-    return _dataMap.isEmpty;
-  }
-
-  DateTime _parseDate(String dateString) {
-    try {
-      return DateFormat('d-M-yyyy').parse(dateString);
-    } catch (e) {
-      throw FormatException('Invalid date format: $dateString');
-    }
-  }
-
-  void _initializeDataMap(List<NudronChartData> chartData) {
-    // Pre-initialize the structure with zeros for all possible dates
-    for (var entry in chartData) {
-      DateTime date = _parseDate(entry.day);
-      int year = date.year;
-
-      if (!_dataMap.containsKey(year)) {
-        _dataMap[year] = {};
-        for (int month = 1; month <= 12; month++) {
-          _dataMap[year]![month] = {};
-          int daysInMonth = DateTime(year, month + 1, 0).day;
-          for (int day = 1; day <= daysInMonth; day++) {
-            _dataMap[year]![month]![day] =
-                const NudronChartData2(usage: 0, alerts: 0);
-          }
-        }
-      }
-      int month = date.month;
-      int day = date.day;
-      // Update the map with actual data
-      _dataMap[year]![month]![day] =
-          NudronChartData2(usage: entry.usage, alerts: entry.alerts);
-    }
   }
 
   List<int> getYearKeys() {
     return _dataMap.keys.toList();
   }
 
-  // Method to get the data for a specific day
+  String getMonthName(int month) {
+    DateTime date = DateTime(2020, month, 1);
+    return DateFormat.MMM().format(date);
+  }
+
+  void _initializeDataMap(List<List<dynamic>> chartData) {
+    // Step 1: Pre-initialize the data structure for the provided years and months
+    final years = chartData.map((entry) => _parseDate(entry[0]).year).toSet();
+    for (var year in years) {
+      if (!_dataMap.containsKey(year)) {
+        _dataMap[year] = {};
+        for (int month = 1; month <= 12; month++) {
+          final daysInMonth = DateTime(year, month + 1, 0).day;
+          _dataMap[year]![month] = {
+            for (int day = 1; day <= daysInMonth; day++)
+              day: const NudronChartData2(usage: 0, alerts: 0)
+          };
+        }
+      }
+    }
+
+    // Step 2: Update the data structure with actual data
+    for (var entry in chartData) {
+      final date = _parseDate(entry[0]);
+      final year = date.year;
+      final month = date.month;
+      final day = date.day;
+
+      _dataMap[year]![month]![day] = NudronChartData2(
+        usage: entry[1].toInt(),
+        alerts: entry[2],
+      );
+    }
+  }
+
+  // Method to retrieve data for a specific day
   NudronChartData2? getDayData(int year, int month, int day) {
     return _dataMap[year]?[month]?[day];
   }
 
+  // Example method to get aggregated data for a month
   NudronChartData2 getMonthData(int year, int month) {
     int totalUsage = 0;
     int totalAlerts = 0;
 
-    Map<int, NudronChartData2>? monthData = _dataMap[year]?[month];
+    final monthData = _dataMap[year]?[month];
     if (monthData != null) {
       for (var dayData in monthData.values) {
         totalUsage += dayData.usage;
@@ -69,11 +67,12 @@ class NudronChartMap {
     return NudronChartData2(usage: totalUsage, alerts: totalAlerts);
   }
 
-  String getMonthName(int month) {
-    // Create a date with the first day of the given month (the year doesn't matter here)
-    DateTime date = DateTime(2020, month, 1);
-    // Format the month as a three-letter string (e.g., Jan, Feb, Mar, etc.)
-    return DateFormat.MMM().format(date);
+  DateTime _parseDate(String dateString) {
+    try {
+      return DateFormat('d-M-yyyy').parse(dateString);
+    } catch (e) {
+      throw FormatException('Invalid date format: $dateString');
+    }
   }
 
   printClass() {
@@ -97,32 +96,6 @@ class NudronChartData2 {
   final int alerts;
 
   const NudronChartData2({required this.usage, required this.alerts});
-}
-
-class NudronChartData extends Equatable {
-  final String day;
-  final int usage;
-  final int alerts;
-
-  const NudronChartData(
-      {required this.day, required this.usage, required this.alerts});
-
-  factory NudronChartData.fromList(List<dynamic> data) {
-    return NudronChartData(
-      day: data[0],
-      usage: data[1].toInt(),
-      alerts: data[2],
-    );
-  }
-
-  printClass() {
-    if (kDebugMode) {
-      print('NudronChartData: day: $day, usage: $usage, alerts: $alerts');
-    }
-  }
-
-  @override
-  List<Object?> get props => [day, usage, alerts];
 }
 
 class Entries {

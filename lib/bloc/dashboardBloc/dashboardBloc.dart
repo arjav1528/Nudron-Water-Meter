@@ -126,8 +126,6 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
             project: "$project>Water Metering"));
   }
 
-
-
   exportDataToExcel(var data) async {
     // try {
     //   await DataPostRequests.exportDataToExcel(
@@ -211,7 +209,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
             trendsData[1].isEmpty)
         ? []
         : trendsData[1]
-            .map<NudronChartData>((item) => NudronChartData.fromList(item))
+            .map<List<dynamic>>((item) => [item[0], item[1].toInt(), item[2]])
             .toList());
   }
 
