@@ -162,12 +162,12 @@ class _CustomMonthDropdownState extends State<CustomMonthDropdown>
             child: CompositedTransformFollower(
               link: _layerLink,
               showWhenUnlinked: false,
-              offset: Offset(0, size.height + 5),
+              offset: Offset(0, size.height+3.minSp ),
               child: FadeTransition(
                 opacity: _fadeAnimation,
                 child: Material(
                   elevation: 4,
-                  borderRadius: BorderRadius.circular(8),
+                  // borderRadius: BorderRadius.circular(8),
                   child: Container(
                     constraints: BoxConstraints(
                       minHeight: 100.h,
@@ -177,7 +177,7 @@ class _CustomMonthDropdownState extends State<CustomMonthDropdown>
                       color: Provider.of<ThemeNotifier>(context)
                           .currentTheme
                           .dropDownColor,
-                      borderRadius: BorderRadius.circular(8),
+                      // borderRadius: BorderRadius.circular(8),
                     ),
                     child: DropdownContent(
                       onMonthSelected: _onMonthSelected,
