@@ -165,7 +165,6 @@ class _CustomMultipleSelectorHorizontalState
   OverlayEntry _createOverlayEntry() {
     final RenderBox renderBox = context.findRenderObject() as RenderBox;
     final size = renderBox.size;
-    final offset = renderBox.localToGlobal(Offset.zero);
 
     return OverlayEntry(
       builder: (context2) => Stack(
@@ -232,13 +231,13 @@ class _CustomMultipleSelectorHorizontalState
       breadcrumbItems.add(
         BreadCrumbItem(
           content: Text(
-            "Select Project",
-            style: GoogleFonts.roboto(
-              fontSize: ThemeNotifier.large.minSp,
-              fontWeight: FontWeight.w500,
+            "SELECT PROJECT",
+            style: GoogleFonts.robotoMono(
+              fontSize: ThemeNotifier.small.minSp,
               color: Provider.of<ThemeNotifier>(context)
                   .currentTheme
                   .basicAdvanceTextColor,
+              fontWeight: FontWeight.bold,
             ),
           ),
         ),
@@ -248,13 +247,13 @@ class _CustomMultipleSelectorHorizontalState
       breadcrumbItems.add(
         BreadCrumbItem(
           content: Text(
-            selectedFilters[index],
-            style: GoogleFonts.roboto(
-              fontSize: ThemeNotifier.large.minSp,
-              fontWeight: FontWeight.w500,
+            selectedFilters[index].toUpperCase(),
+            style: GoogleFonts.robotoMono(
+              fontSize: ThemeNotifier.small.minSp,
               color: Provider.of<ThemeNotifier>(context)
                   .currentTheme
                   .basicAdvanceTextColor,
+              // fontWeight: FontWeight.bold,
             ),
           ),
         ),

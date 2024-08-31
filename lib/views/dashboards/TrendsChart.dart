@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/widgets.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:open_file/open_file.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter/rendering.dart';
@@ -13,6 +14,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import 'package:syncfusion_flutter_charts/charts.dart';
+import 'package:water_metering/utils/no_entries.dart';
 import 'package:water_metering/utils/pok.dart';
 
 import '../../bloc/dashboardBloc/dashboardBloc.dart';
@@ -41,6 +43,8 @@ var xLabelsMonthly = [
   "Dec"
 ];
 
+ValueNotifier<int> selectedMonth = ValueNotifier(-1);
+
 List<Color> listOfLineColor = [
   const Color(0xff45b4d9),
   const Color(0xffe3b039),
@@ -54,6 +58,7 @@ TooltipBehavior createCustomTooltipBehavior({
   required BuildContext context,
 }) {
   return TooltipBehavior(
+    color: Provider.of<ThemeNotifier>(context).currentTheme.dialogBG,
     tooltipPosition: TooltipPosition.pointer,
     activationMode: ActivationMode.singleTap,
     enable: true,
@@ -98,16 +103,13 @@ TooltipBehavior createCustomTooltipBehavior({
           mainAxisSize: MainAxisSize.min,
           children: [
             for (String content in tooltipContent)
-              Text(
-                content,
-                style: TextStyle(
-                  fontFamily: "Roboto",
-                  fontSize: 10,
-                  color: Provider.of<ThemeNotifier>(context)
-                      .currentTheme
-                      .basicAdvanceTextColor,
-                ),
-              ),
+              Text(content,
+                  style: GoogleFonts.roboto(
+                    fontSize: ThemeNotifier.small.minSp,
+                    color: Provider.of<ThemeNotifier>(context)
+                        .currentTheme
+                        .basicAdvanceTextColor,
+                  )),
           ],
         ),
       );
@@ -221,13 +223,14 @@ class _MonthlyChartState extends State<MonthlyChart> {
       ),
 
       middleWidget: Text(
-        "Monthly Trend",
-        style: TextStyle(
-            fontSize: 18.minSp,
-            color: Provider.of<ThemeNotifier>(context)
-                .currentTheme
-                .basicAdvanceTextColor,
-            fontWeight: FontWeight.w500),
+        "MONTHLY TREND",
+        style: GoogleFonts.robotoMono(
+          fontSize: ThemeNotifier.small.minSp,
+          color: Provider.of<ThemeNotifier>(context)
+              .currentTheme
+              .basicAdvanceTextColor,
+          fontWeight: FontWeight.bold,
+        ),
       ),
       // No specific month, for monthly view
       isDaily: false,
@@ -236,8 +239,7 @@ class _MonthlyChartState extends State<MonthlyChart> {
 }
 
 class DailyChart extends StatefulWidget {
-  DailyChart({Key? key, required this.monthNotifier}) : super(key: key);
-  ValueNotifier<int> monthNotifier;
+  DailyChart({Key? key}) : super(key: key);
 
   @override
   _DailyChartState createState() => _DailyChartState();
@@ -251,16 +253,22 @@ class _DailyChartState extends State<DailyChart> {
   @override
   void initState() {
     super.initState();
-    widget.monthNotifier.addListener(() {
-      _handleMonthChange(widget.monthNotifier.value);
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _getSeriesDaily(selectedMonth.value);
+      }
+    });
+
+    selectedMonth.addListener(() {
+      if (mounted) {
+        _getSeriesDaily(selectedMonth.value);
+      }
     });
   }
 
   @override
   void dispose() {
-    // Remove the listener when the widget is disposed
-    widget.monthNotifier
-        .removeListener(() => _handleMonthChange(widget.monthNotifier.value));
     clearData(); // Clear the series when the widget is disposed
     super.dispose();
   }
@@ -270,6 +278,8 @@ class _DailyChartState extends State<DailyChart> {
     dailySeries =
         []; // This helps to ensure that the list is completely dereferenced
   }
+
+  bool isShowingState = false;
 
   clearDailySeries() {
     clearData();
@@ -283,16 +293,24 @@ class _DailyChartState extends State<DailyChart> {
   //   super.dispose();
   // }
 
-  void _handleMonthChange(int month) {
-    if (month != -1)
-      _getSeriesDaily(month);
-    else
-      clearDailySeries();
-  }
+  // void _handleMonthChange(int month) {
+  //   if (month != -1)
+  //     _getSeriesDaily(month);
+  //   else
+  //     clearDailySeries();
+  // }
 
   void _getSeriesDaily(int indexMonth) async {
+    if (indexMonth == -1) {
+      isShowingState = false;
+      clearDailySeries();
+      return;
+    }
+
     final dataMap = BlocProvider.of<DashboardBloc>(context).nudronChartData;
     if (dataMap == null) return;
+
+    dataMap.printClass();
 
     List<CartesianSeries<Entries, String>> series = [];
     Map<int, List<Entries>> allEntries = {}; // Keyed by year
@@ -352,64 +370,68 @@ class _DailyChartState extends State<DailyChart> {
     });
 
     setState(() {
+      isShowingState = true;
+
       dailySeries = series;
     });
   }
 
   void switchBackToMonthly() {
-    print("Switching back to monthly");
-    widget.monthNotifier.value = -1;
+    selectedMonth.value = -1;
   }
 
   @override
   Widget build(BuildContext context) {
-    // Ensure selectedMonth is updated correctly before build
-
-    return dailySeries.isEmpty
-        ? Container() // Placeholder before data is loaded
-        : BasicChart(
-            key: UniqueKey(),
-            middleWidget: Builder(
-              builder: (context) {
-                final themeNotifier = Provider.of<ThemeNotifier>(context);
-                return Row(
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.only(right: 5.w),
-                      child: GestureDetector(
-                        onTap: () async {
-                          switchBackToMonthly();
-                        },
-                        child: Icon(
-                          Icons.arrow_back_sharp,
-                          color:
-                              themeNotifier.currentTheme.basicAdvanceTextColor,
-                          size: 18.minSp,
+    return !isShowingState
+        ? Container()
+        : dailySeries.isEmpty
+            ? NoEntries() // Placeholder before data is loaded
+            : BasicChart(
+                key: UniqueKey(),
+                middleWidget: Builder(
+                  builder: (context) {
+                    final themeNotifier = Provider.of<ThemeNotifier>(context);
+                    return Row(
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.only(right: 5.w),
+                          child: GestureDetector(
+                            onTap: () async {
+                              switchBackToMonthly();
+                            },
+                            child: Icon(
+                              Icons.arrow_back_sharp,
+                              color: themeNotifier
+                                  .currentTheme.basicAdvanceTextColor,
+                              size: 18.minSp,
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                    Text(
-                      "${xLabelsMonthly[widget.monthNotifier.value - 1]} Trend",
-                      style: TextStyle(
-                        fontSize: 18.minSp,
-                        color: themeNotifier.currentTheme.basicAdvanceTextColor,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
-            series: dailySeries,
-            usageMaximum: usageMaximum,
-            alertMaximum: alertMaximum,
-            tooltipBehavior: createCustomTooltipBehavior(
-              dataMap: BlocProvider.of<DashboardBloc>(context).nudronChartData,
-              indexMonth: widget.monthNotifier.value,
-              context: context,
-            ),
-            isDaily: true,
-          );
+                        Text(
+                          "${xLabelsMonthly[selectedMonth.value - 1]} Trend",
+                          style: GoogleFonts.robotoMono(
+                            fontSize: ThemeNotifier.small.minSp,
+                            color: Provider.of<ThemeNotifier>(context)
+                                .currentTheme
+                                .basicAdvanceTextColor,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+                series: dailySeries,
+                usageMaximum: usageMaximum,
+                alertMaximum: alertMaximum,
+                tooltipBehavior: createCustomTooltipBehavior(
+                  dataMap:
+                      BlocProvider.of<DashboardBloc>(context).nudronChartData,
+                  indexMonth: selectedMonth.value,
+                  context: context,
+                ),
+                isDaily: true,
+              );
   }
 }
 
@@ -454,10 +476,28 @@ class _TrendsChartState extends State<TrendsChart> {
     }
   }
 
-  ValueNotifier<int> monthNotifier = ValueNotifier(-1);
+  void showCustomDialog(
+      BuildContext context, double width, double height, Widget content) {
+    print("Showing dialog");
+    showDialog(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return Dialog(
+          insetPadding: EdgeInsets.zero,
+          // Removes the default padding around the dialog
+          child: SizedBox(
+            width: width,
+            height: height,
+            child: content,
+          ),
+        );
+      },
+    );
+  }
 
   void switchToDaily(int month) {
-    monthNotifier.value = month;
+    print("Switching to daily chart for month $month");
+    selectedMonth.value = month;
   }
 
   @override
@@ -476,7 +516,7 @@ class _TrendsChartState extends State<TrendsChart> {
                   child: Stack(
                     children: [
                       MonthlyChart(onMonthSelected: switchToDaily),
-                      DailyChart(monthNotifier: monthNotifier),
+                      DailyChart(),
                     ],
                   ),
                 ),
@@ -487,7 +527,7 @@ class _TrendsChartState extends State<TrendsChart> {
         Positioned(
           bottom: 0.h,
           left: 0.w,
-          child: Row(
+          child: Column(
             children: [
               InkWell(
                 splashColor: Provider.of<ThemeNotifier>(context)
@@ -605,109 +645,154 @@ class BasicChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, constriants) {
-      return Container(
-        color: Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-        child: Column(
-          children: [
-            SizedBox(
-              height: 25.h,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      return series.isEmpty
+          ? NoEntries()
+          : Container(
+              color: Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+              child: Column(
                 children: [
-                  Text(
-                    "Usage",
-                    style: TextStyle(
-                        fontSize: 18.minSp,
-                        color: Provider.of<ThemeNotifier>(context)
-                            .currentTheme
-                            .basicAdvanceTextColor,
-                        fontWeight: FontWeight.w500),
-                  ),
-                  middleWidget,
-                  Text(
-                    "Alerts",
-                    style: TextStyle(
-                        fontSize: 18.minSp,
-                        color: Provider.of<ThemeNotifier>(context)
-                            .currentTheme
-                            .basicAdvanceTextColor,
-                        fontWeight: FontWeight.w500),
-                  )
-                ],
-              ),
-            ),
-            Expanded(
-              // height: constriants.maxHeight -25,
-              child: SfCartesianChart(
-                plotAreaBorderWidth: 0,
-                margin: const EdgeInsets.only(top: 8),
-                legend: Legend(
-                  isVisible: true,
-                  position: LegendPosition.bottom,
-                  itemPadding: 10,
-                  orientation: LegendItemOrientation.horizontal,
-                  overflowMode: LegendItemOverflowMode.none,
-                ),
-                zoomPanBehavior: ZoomPanBehavior(
-                  enablePanning: true,
-                  enablePinching: true,
-                  zoomMode: ZoomMode.x,
-                ),
-                primaryXAxis: CategoryAxis(
-                  placeLabelsNearAxisLine: true,
-                  axisLine: const AxisLine(width: 0),
-                  minimum: -0.5,
-                  maximum: isDaily ? 31 : 11,
-                  // Adjusted for daily or monthly
-                  interval: 1,
-                ),
-                primaryYAxis: NumericAxis(
-                  axisLine: const AxisLine(width: 0),
-                  numberFormat: NumberFormat.compact(),
-                  majorGridLines: const MajorGridLines(width: 0),
-                  opposedPosition: false,
-                  name: 'waterUsage',
-                  minimum: 0,
-                  maximum: usageMaximum,
-                  title: AxisTitle(
-                    text: '',
-                    textStyle: TextStyle(
-                      color: Provider.of<ThemeNotifier>(context)
-                          .currentTheme
-                          .basicAdvanceTextColor,
-                      fontFamily: 'Roboto',
-                      fontSize: 12,
+                  SizedBox(
+                    height: 25.h,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          "USAGE",
+                          style: GoogleFonts.robotoMono(
+                            fontSize: ThemeNotifier.small.minSp,
+                            color: Provider.of<ThemeNotifier>(context)
+                                .currentTheme
+                                .basicAdvanceTextColor,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        middleWidget,
+                        Text(
+                          "ALERTS",
+                          style: GoogleFonts.robotoMono(
+                            fontSize: ThemeNotifier.small.minSp,
+                            color: Provider.of<ThemeNotifier>(context)
+                                .currentTheme
+                                .basicAdvanceTextColor,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        )
+                      ],
                     ),
                   ),
-                ),
-                axes: <ChartAxis>[
-                  NumericAxis(
-                    axisLine: const AxisLine(width: 0),
-                    numberFormat: NumberFormat.compact(),
-                    opposedPosition: true,
-                    name: 'alert',
-                    minimum: 0,
-                    maximum: alertMaximum,
-                    title: AxisTitle(
-                      text: '',
-                      textStyle: TextStyle(
-                        color: Provider.of<ThemeNotifier>(context)
-                            .currentTheme
-                            .basicAdvanceTextColor,
-                        fontFamily: 'Roboto',
-                        fontSize: 12,
+                  Expanded(
+                    // height: constriants.maxHeight -25,
+                    child: SfCartesianChart(
+                      plotAreaBorderWidth: 0,
+                      margin: const EdgeInsets.only(top: 8),
+                      legend: Legend(
+                        isVisible: true,
+                        textStyle: GoogleFonts.roboto(
+                          fontSize: ThemeNotifier.small.minSp,
+                          color: Provider.of<ThemeNotifier>(context)
+                              .currentTheme
+                              .basicAdvanceTextColor,
+                        ),
+                        position: LegendPosition.bottom,
+                        itemPadding: 10.w,
+                        orientation: LegendItemOrientation.horizontal,
+                        overflowMode: LegendItemOverflowMode.wrap,
                       ),
+                      zoomPanBehavior: ZoomPanBehavior(
+                        enablePanning: true,
+                        enablePinching: true,
+                        zoomMode: ZoomMode.x,
+                        enableMouseWheelZooming: true,
+                        enableDoubleTapZooming: true,
+                        enableSelectionZooming: true,
+                      ),
+                      primaryXAxis: CategoryAxis(
+                        placeLabelsNearAxisLine: true,
+                        axisLine: const AxisLine(width: 0),
+                        labelStyle: GoogleFonts.roboto(
+                          fontSize: ThemeNotifier.small.minSp,
+                          color: Provider.of<ThemeNotifier>(context)
+                              .currentTheme
+                              .basicAdvanceTextColor,
+                        ),
+                        majorGridLines: MajorGridLines(
+                            width: 1.w,
+                            color: Provider.of<ThemeNotifier>(context)
+                                .currentTheme
+                                .gridLineColor),
+                        minimum: -0.5,
+                        maximum: isDaily ? 31 : 11,
+                        // Adjusted for daily or monthly
+                        interval: 1,
+                      ),
+                      primaryYAxis: NumericAxis(
+                        axisLine: const AxisLine(width: 0),
+                        numberFormat: NumberFormat.compact(),
+                        majorGridLines: MajorGridLines(
+                            width: 1.w,
+                            color: Provider.of<ThemeNotifier>(context)
+                                .currentTheme
+                                .gridLineColor),
+                        labelStyle: GoogleFonts.roboto(
+                          fontSize: ThemeNotifier.small.minSp,
+                          color: Provider.of<ThemeNotifier>(context)
+                              .currentTheme
+                              .basicAdvanceTextColor,
+                        ),
+                        opposedPosition: false,
+                        name: 'waterUsage',
+                        minimum: 0,
+                        maximum: usageMaximum,
+                        title: AxisTitle(
+                          text: '',
+                          textStyle: TextStyle(
+                            color: Provider.of<ThemeNotifier>(context)
+                                .currentTheme
+                                .basicAdvanceTextColor,
+                            fontFamily: 'Roboto',
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                      axes: <ChartAxis>[
+                        NumericAxis(
+                          axisLine: const AxisLine(width: 0),
+                          numberFormat: NumberFormat.compact(),
+                          opposedPosition: true,
+                          name: 'alert',
+                          minimum: 0,
+                          maximum: alertMaximum,
+                          majorGridLines: MajorGridLines(
+                              width: 0.w,
+                              color: Provider.of<ThemeNotifier>(context)
+                                  .currentTheme
+                                  .gridLineColor),
+                          labelStyle: GoogleFonts.roboto(
+                            fontSize: ThemeNotifier.small.minSp,
+                            color: Provider.of<ThemeNotifier>(context)
+                                .currentTheme
+                                .basicAdvanceTextColor,
+                          ),
+                          title: AxisTitle(
+                            text: '',
+                            textStyle: TextStyle(
+                              color: Provider.of<ThemeNotifier>(context)
+                                  .currentTheme
+                                  .basicAdvanceTextColor,
+                              fontFamily: 'Roboto',
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      ],
+                      tooltipBehavior: tooltipBehavior,
+                      series: series,
                     ),
                   ),
                 ],
-                // tooltipBehavior: tooltipBehavior,
-                series: series,
               ),
-            ),
-          ],
-        ),
-      );
+            );
     });
   }
 }
