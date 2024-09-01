@@ -117,6 +117,22 @@ TooltipBehavior createCustomTooltipBehavior({
   );
 }
 
+getLabelName(int year, bool isAlerts, bool isFullScreen) {
+  if (isFullScreen) {
+    if (isAlerts) {
+      return "Alerts $year";
+    } else {
+      return "Usage $year";
+    }
+  } else {
+    if (isAlerts) {
+      return "Al' ${year.toString().substring(2)}";
+    } else {
+      return "Us' ${year.toString().substring(2)}";
+    }
+  }
+}
+
 class MonthlyChart extends StatefulWidget {
   final Function(int month) onMonthSelected;
   final Function onSaveChart;
@@ -192,7 +208,7 @@ class _MonthlyChartState extends State<MonthlyChart> {
         dataSource: entries,
         xValueMapper: (Entries data, _) => data.x,
         yValueMapper: (Entries data, _) => data.alerts,
-        name: "Alerts $year",
+        name: getLabelName(year, true, widget.isFullScreen),
         yAxisName: 'alert',
         color: listOfBarColor[colorIndex % listOfBarColor.length],
       ));
@@ -205,7 +221,7 @@ class _MonthlyChartState extends State<MonthlyChart> {
         xValueMapper: (Entries data, _) => data.x,
         yValueMapper: (Entries data, _) => data.usages,
         yAxisName: 'waterUsage',
-        name: "Usages $year",
+        name: getLabelName(year, false, widget.isFullScreen),
         color: listOfLineColor[colorIndex % listOfLineColor.length],
       ));
       colorIndex++;
@@ -364,7 +380,7 @@ class _DailyChartState extends State<DailyChart> {
         yValueMapper: (Entries data, _) => data.alerts,
         color: listOfBarColor[seriesIndex % listOfBarColor.length],
         yAxisName: 'alert',
-        name: 'Alerts $year',
+        name: getLabelName(year, true, widget.isFullScreen),
       ));
 
       // Line series for usages
@@ -375,7 +391,7 @@ class _DailyChartState extends State<DailyChart> {
         yValueMapper: (Entries data, _) => data.usages,
         color: listOfLineColor[seriesIndex % listOfLineColor.length],
         yAxisName: 'waterUsage',
-        name: 'Usages $year',
+        name: getLabelName(year, false, widget.isFullScreen),
       ));
       seriesIndex++;
     });
@@ -820,123 +836,124 @@ class BasicChart extends StatelessWidget {
                       ],
                     ),
                   ),
+                  // width: isFullScreen
+                  //     ? constriants.maxWidth
+                  //     : constriants.maxWidth * 1.5,
                   Expanded(
                     // height: constriants.maxHeight -25,
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: SizedBox(
-                        width: isFullScreen
-                            ? constriants.maxWidth
-                            : constriants.maxWidth * 1.5,
-                        child: SfCartesianChart(
-                          plotAreaBorderWidth: 0,
-                          margin: const EdgeInsets.only(top: 8),
-                          legend: Legend(
-                            isVisible: true,
-                            textStyle: GoogleFonts.roboto(
-                              fontSize: ThemeNotifier.small.minSp,
-                              color: Provider.of<ThemeNotifier>(context)
-                                  .currentTheme
-                                  .basicAdvanceTextColor,
-                            ),
-                            position: LegendPosition.bottom,
-                            itemPadding: 10.w,
-                            orientation: LegendItemOrientation.horizontal,
-                            overflowMode: LegendItemOverflowMode.wrap,
+                    child: SfCartesianChart(
+                      plotAreaBorderWidth: 0,
+                      margin: const EdgeInsets.only(top: 8),
+                      legend: Legend(
+                        isVisible: true,
+                        textStyle: GoogleFonts.roboto(
+                          fontSize: ThemeNotifier.small.minSp,
+                          color: Provider.of<ThemeNotifier>(context)
+                              .currentTheme
+                              .basicAdvanceTextColor,
+                        ),
+                        position: LegendPosition.bottom,
+                        itemPadding: 10.w,
+                        orientation: LegendItemOrientation.horizontal,
+                        overflowMode: LegendItemOverflowMode.wrap,
+                      ),
+                      zoomPanBehavior: ZoomPanBehavior(
+                        enablePanning: true,
+                        enablePinching: true,
+                        zoomMode: ZoomMode.x,
+                        enableMouseWheelZooming: true,
+                        enableDoubleTapZooming: false,
+                        enableSelectionZooming: false,
+                      ),
+                      primaryXAxis: CategoryAxis(
+                        placeLabelsNearAxisLine: true,
+                        initialVisibleMinimum: isFullScreen ? null : 0,
+                        initialVisibleMaximum: isFullScreen
+                            ? null
+                            : isDaily
+                                ? 24
+                                : 7,
+                        axisLine: const AxisLine(width: 0),
+                        labelStyle: GoogleFonts.roboto(
+                          fontSize: ThemeNotifier.small.minSp,
+                          color: Provider.of<ThemeNotifier>(context)
+                              .currentTheme
+                              .basicAdvanceTextColor,
+                        ),
+                        majorGridLines: MajorGridLines(
+                            width: 1.w,
+                            color: Provider.of<ThemeNotifier>(context)
+                                .currentTheme
+                                .gridLineColor),
+                        minimum: 0,
+                        maximum: isDaily ? 31 : 11,
+                        // Adjusted for daily or monthly
+                        interval: 1,
+                      ),
+                      primaryYAxis: NumericAxis(
+                        axisLine: const AxisLine(width: 0),
+                        numberFormat: NumberFormat.compact(),
+                        majorGridLines: MajorGridLines(
+                            width: 1.w,
+                            color: Provider.of<ThemeNotifier>(context)
+                                .currentTheme
+                                .gridLineColor),
+                        labelStyle: GoogleFonts.roboto(
+                          fontSize: ThemeNotifier.small.minSp,
+                          color: Provider.of<ThemeNotifier>(context)
+                              .currentTheme
+                              .basicAdvanceTextColor,
+                        ),
+                        opposedPosition: false,
+                        name: 'waterUsage',
+                        minimum: 0,
+                        maximum: usageMaximum,
+                        title: AxisTitle(
+                          text: '',
+                          textStyle: TextStyle(
+                            color: Provider.of<ThemeNotifier>(context)
+                                .currentTheme
+                                .basicAdvanceTextColor,
+                            fontFamily: 'Roboto',
+                            fontSize: 12,
                           ),
-                          zoomPanBehavior: ZoomPanBehavior(
-                            enablePanning: true,
-                            enablePinching: true,
-                            zoomMode: ZoomMode.x,
-                            enableMouseWheelZooming: true,
-                            enableDoubleTapZooming: true,
-                            enableSelectionZooming: true,
-                          ),
-                          primaryXAxis: CategoryAxis(
-                            placeLabelsNearAxisLine: true,
-                            axisLine: const AxisLine(width: 0),
-                            labelStyle: GoogleFonts.roboto(
-                              fontSize: ThemeNotifier.small.minSp,
-                              color: Provider.of<ThemeNotifier>(context)
-                                  .currentTheme
-                                  .basicAdvanceTextColor,
-                            ),
-                            majorGridLines: MajorGridLines(
-                                width: 1.w,
-                                color: Provider.of<ThemeNotifier>(context)
-                                    .currentTheme
-                                    .gridLineColor),
-                            minimum: -0,
-                            maximum: isDaily ? 31 : 11,
-                            // Adjusted for daily or monthly
-                            interval: 1,
-                          ),
-                          primaryYAxis: NumericAxis(
-                            axisLine: const AxisLine(width: 0),
-                            numberFormat: NumberFormat.compact(),
-                            majorGridLines: MajorGridLines(
-                                width: 1.w,
-                                color: Provider.of<ThemeNotifier>(context)
-                                    .currentTheme
-                                    .gridLineColor),
-                            labelStyle: GoogleFonts.roboto(
-                              fontSize: ThemeNotifier.small.minSp,
-                              color: Provider.of<ThemeNotifier>(context)
-                                  .currentTheme
-                                  .basicAdvanceTextColor,
-                            ),
-                            opposedPosition: false,
-                            name: 'waterUsage',
-                            minimum: 0,
-                            maximum: usageMaximum,
-                            title: AxisTitle(
-                              text: '',
-                              textStyle: TextStyle(
-                                color: Provider.of<ThemeNotifier>(context)
-                                    .currentTheme
-                                    .basicAdvanceTextColor,
-                                fontFamily: 'Roboto',
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
-                          axes: <ChartAxis>[
-                            NumericAxis(
-                              axisLine: const AxisLine(width: 0),
-                              numberFormat: NumberFormat.compact(),
-                              opposedPosition: true,
-                              // labelAlignment: LabelAlignment.end,
-                              name: 'alert',
-                              autoScrollingMode: AutoScrollingMode.start,
-                              minimum: 0,
-                              maximum: alertMaximum,
-                              majorGridLines: MajorGridLines(
-                                  width: 0.w,
-                                  color: Provider.of<ThemeNotifier>(context)
-                                      .currentTheme
-                                      .gridLineColor),
-                              labelStyle: GoogleFonts.roboto(
-                                fontSize: ThemeNotifier.small.minSp,
-                                color: Provider.of<ThemeNotifier>(context)
-                                    .currentTheme
-                                    .basicAdvanceTextColor,
-                              ),
-                              title: AxisTitle(
-                                text: '',
-                                textStyle: TextStyle(
-                                  color: Provider.of<ThemeNotifier>(context)
-                                      .currentTheme
-                                      .basicAdvanceTextColor,
-                                  fontFamily: 'Roboto',
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ),
-                          ],
-                          tooltipBehavior: tooltipBehavior,
-                          series: series,
                         ),
                       ),
+                      axes: <ChartAxis>[
+                        NumericAxis(
+                          axisLine: const AxisLine(width: 0),
+                          numberFormat: NumberFormat.compact(),
+                          opposedPosition: true,
+                          // labelAlignment: LabelAlignment.end,
+                          name: 'alert',
+                          autoScrollingMode: AutoScrollingMode.start,
+                          minimum: 0,
+                          maximum: alertMaximum,
+                          majorGridLines: MajorGridLines(
+                              width: 0.w,
+                              color: Provider.of<ThemeNotifier>(context)
+                                  .currentTheme
+                                  .gridLineColor),
+                          labelStyle: GoogleFonts.roboto(
+                            fontSize: ThemeNotifier.small.minSp,
+                            color: Provider.of<ThemeNotifier>(context)
+                                .currentTheme
+                                .basicAdvanceTextColor,
+                          ),
+                          title: AxisTitle(
+                            text: '',
+                            textStyle: TextStyle(
+                              color: Provider.of<ThemeNotifier>(context)
+                                  .currentTheme
+                                  .basicAdvanceTextColor,
+                              fontFamily: 'Roboto',
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      ],
+                      tooltipBehavior: tooltipBehavior,
+                      series: series,
                     ),
                   ),
                 ],
