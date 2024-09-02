@@ -40,6 +40,14 @@ class CustomTextField extends StatefulWidget {
 
 class _CustomTextFieldState extends State<CustomTextField> {
   bool isLargerTextField = ConfigurationCustom.isLargerTextField;
+  FocusNode _focusNode = FocusNode();
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    super.dispose();
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -62,6 +70,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
         padding: const EdgeInsets.symmetric(vertical: 0),
         child: TextField(
           controller: widget.controller,
+          focusNode: _focusNode,
           //how to disable copy paste
           enableInteractiveSelection: widget.enableInteractiveSelection,
           keyboardType: widget.keyboardType,

@@ -220,6 +220,7 @@ class _SigninPageState extends State<SigninPage> {
           Padding(
               padding: EdgeInsets.only(left: 35.w, right: 35.w),
               child: CustomTextField(
+                key: UniqueKey(),
                 controller: emailController,
                 iconPath: 'assets/icons/mail.svg',
                 hintText: 'Enter Email',

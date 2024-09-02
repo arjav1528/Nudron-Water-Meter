@@ -74,7 +74,7 @@ class _DashboardPageState extends State<DashboardPage> {
     CommonColors.blue
   ];
 
-  List<String> bottomNavTabs = ['TRENDS', 'SUMMARY','PROFILE'];
+  List<String> bottomNavTabs = ['TRENDS', 'SUMMARY', 'PROFILE'];
 
   @override
   Widget build(BuildContext context) {
@@ -108,7 +108,7 @@ class _DashboardPageState extends State<DashboardPage> {
     List<Widget> list = [
       TrendsChartCombined(key: UniqueKey()),
       SummaryTable(key: UniqueKey()),
-      ProfileDrawer(key: UniqueKey())
+      ProfileDrawer()
       //trends and summary
       // ReadCombined(),
       // WriteTab(),
@@ -122,10 +122,13 @@ class _DashboardPageState extends State<DashboardPage> {
       ],
       child: SafeArea(
         child: Scaffold(
+          resizeToAvoidBottomInset: false,
+
           body: BlocBuilder<DashboardBloc, DashboardState>(
               buildWhen: (previous, current) {
-            if (current is DashboardPageError ||
-                current is DashboardPageLoaded) {
+            if ((current is DashboardPageError ||
+                    current is DashboardPageLoaded) &&
+                current != previous) {
               return true;
             }
             return false;
@@ -199,7 +202,6 @@ class _DashboardPageState extends State<DashboardPage> {
                         )),
                   ),
                   drawerEnableOpenDragGesture: false,
-                  resizeToAvoidBottomInset: false,
                   key: _scaffoldKey,
                   backgroundColor:
                       Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
@@ -213,7 +215,6 @@ class _DashboardPageState extends State<DashboardPage> {
                     children: [
                       LayoutBuilder(builder:
                           (BuildContext context, BoxConstraints constraints) {
-
                         return SizedBox(
                           height: constraints.maxHeight,
                           width: width,
@@ -225,20 +226,20 @@ class _DashboardPageState extends State<DashboardPage> {
                                 height: constraints.maxHeight,
                                 // child: a[currentPositionOfLeftCarousel]
                                 //     [currentPositionOfCarousel],
-                                child: BlocBuilder<DashboardBloc,
-                                        DashboardState>(
-                                    buildWhen: (previous, current) =>
-                                        current is ChangeDashBoardNav,
-                                    builder: (context, state) {
-                                      int bottomNavPos =
-                                          BlocProvider.of<DashboardBloc>(
-                                                  context)
-                                              .bottomNavPos;
-                                      return IndexedStack(
-                                        index: bottomNavPos,
-                                        children: list,
-                                      );
-                                    }),
+                                child:
+                                    BlocBuilder<DashboardBloc, DashboardState>(
+                                        buildWhen: (previous, current) =>
+                                            current is ChangeDashBoardNav,
+                                        builder: (context, state) {
+                                          int bottomNavPos =
+                                              BlocProvider.of<DashboardBloc>(
+                                                      context)
+                                                  .bottomNavPos;
+                                          return IndexedStack(
+                                            index: bottomNavPos,
+                                            children: list,
+                                          );
+                                        }),
                               ),
                             ],
                           ),

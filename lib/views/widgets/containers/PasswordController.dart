@@ -7,7 +7,10 @@ import 'customTextField.dart';
 
 class PasswordTextField extends StatefulWidget {
   const PasswordTextField(
-      {super.key, required this.controller, this.hint = 'Enter Password'});
+      {super.key,
+      required this.controller,
+      this.hint = 'Enter Password',
+      });
 
   final ObscuringTextEditingController controller;
   final String hint;
@@ -33,8 +36,6 @@ class _PasswordTextFieldState extends State<PasswordTextField> {
   @override
   Widget build(BuildContext context) {
     return CustomTextField(
-      // enableInteractiveSelection: false,
-      key: UniqueKey(),
       controller: widget.controller,
       iconPath: 'assets/icons/pwd.svg',
       hintText: widget.hint,

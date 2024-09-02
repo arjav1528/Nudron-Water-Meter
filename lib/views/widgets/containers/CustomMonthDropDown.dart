@@ -4,11 +4,11 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:water_metering/utils/pok.dart';
-
 import '../../../bloc/dashboardBloc/dashboardBloc.dart';
 import '../../../theme/theme2.dart';
 import '../../../utils/alert_message.dart';
 import '../../../utils/new_loader.dart';
+import 'customButton.dart';
 
 class CustomMonthDropdown extends StatefulWidget {
   const CustomMonthDropdown({super.key});
@@ -64,21 +64,13 @@ class _CustomMonthDropdownState extends State<CustomMonthDropdown>
             link: _layerLink,
             child: Container(
               decoration: BoxDecoration(
-                  border: Border(
-                left: BorderSide(
-                  color: CommonColors.green,
-                  width: 12.minSp,
-                ),
-              )
-                  // borderRadius: BorderRadius.circular(8),
-                  // boxShadow: const [
-                  //   BoxShadow(
-                  //     color: CommonColors.yellow,
-                  //     blurRadius: 5,
-                  //     offset: Offset(0, 2),
-                  //   ),
-                  // ],
+                border: Border(
+                  left: BorderSide(
+                    color: CommonColors.green,
+                    width: 12.minSp,
                   ),
+                ),
+              ),
               child: Padding(
                 padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 12.w),
                 child: Row(
@@ -86,10 +78,10 @@ class _CustomMonthDropdownState extends State<CustomMonthDropdown>
                     Expanded(
                       child: Text(
                         BlocProvider.of<DashboardBloc>(context)
-                            .convertMonthNumberToText(selectedMonth).toUpperCase(),
+                            .convertMonthNumberToText(selectedMonth)
+                            .toUpperCase(),
                         style: GoogleFonts.robotoMono(
                           fontSize: ThemeNotifier.small.minSp,
-                          // fontWeight: FontWeight.w500,
                           color: Provider.of<ThemeNotifier>(context)
                               .currentTheme
                               .basicAdvanceTextColor,
@@ -123,7 +115,7 @@ class _CustomMonthDropdownState extends State<CustomMonthDropdown>
 
   void _openDropdown() {
     final overlay = Overlay.of(context);
-    _overlayEntry = _createOverlayEntry();
+    _overlayEntry = _createOverlayEntry(context);
     overlay.insert(_overlayEntry!);
     _animationController.forward();
     setState(() {
@@ -140,7 +132,7 @@ class _CustomMonthDropdownState extends State<CustomMonthDropdown>
     });
   }
 
-  OverlayEntry _createOverlayEntry() {
+  OverlayEntry _createOverlayEntry(BuildContext context) {
     final RenderBox renderBox = context.findRenderObject() as RenderBox;
     final size = renderBox.size;
     final offset = renderBox.localToGlobal(Offset.zero);
@@ -162,12 +154,11 @@ class _CustomMonthDropdownState extends State<CustomMonthDropdown>
             child: CompositedTransformFollower(
               link: _layerLink,
               showWhenUnlinked: false,
-              offset: Offset(0, size.height+3.minSp ),
+              offset: Offset(0, size.height + 3.minSp),
               child: FadeTransition(
                 opacity: _fadeAnimation,
                 child: Material(
                   elevation: 4,
-                  // borderRadius: BorderRadius.circular(8),
                   child: Container(
                     constraints: BoxConstraints(
                       minHeight: 100.h,
@@ -177,11 +168,12 @@ class _CustomMonthDropdownState extends State<CustomMonthDropdown>
                       color: Provider.of<ThemeNotifier>(context)
                           .currentTheme
                           .dropDownColor,
-                      // borderRadius: BorderRadius.circular(8),
                     ),
-                    child: DropdownContent(
-                      onMonthSelected: _onMonthSelected,
+                    child: StringSelectorOverlay(
                       context: context,
+                      values: BlocProvider.of<DashboardBloc>(context).getMonthNumbers(),
+                      initialValue: selectedMonth,
+                      onValueSelected: _onMonthSelected,
                       onClose: _closeDropdown,
                     ),
                   ),
@@ -194,8 +186,8 @@ class _CustomMonthDropdownState extends State<CustomMonthDropdown>
     );
   }
 
-  void _onMonthSelected(String? newValue) async {
-    if (newValue != null && newValue != selectedMonth) {
+  void _onMonthSelected(String newValue) async {
+    if (newValue != selectedMonth) {
       final dashboardBloc = BlocProvider.of<DashboardBloc>(context);
       int? monthNumber = int.tryParse(newValue);
       if (monthNumber == null) {
@@ -223,79 +215,129 @@ class _CustomMonthDropdownState extends State<CustomMonthDropdown>
   }
 }
 
-class DropdownContent extends StatelessWidget {
-  final Function(String?) onMonthSelected;
-  final BuildContext context;
+class StringSelectorOverlay extends StatefulWidget {
+  final List<String> values;
+  final String initialValue;
+  final ValueChanged<String> onValueSelected;
   final VoidCallback onClose;
+  final BuildContext context;
 
-  const DropdownContent({
-    super.key,
-    required this.onMonthSelected,
-    required this.context,
+  StringSelectorOverlay({
+    required this.values,
+    required this.initialValue,
+    required this.onValueSelected,
     required this.onClose,
+    required this.context,
+  });
+
+  @override
+  _StringSelectorOverlayState createState() => _StringSelectorOverlayState();
+}
+
+class _StringSelectorOverlayState extends State<StringSelectorOverlay> {
+  late String _currentValue;
+  late FixedExtentScrollController _scrollController;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentValue = widget.initialValue;
+
+    int initialIndex = widget.values.indexOf(_currentValue);
+    if (initialIndex == -1) {
+      initialIndex = 0;
+      _currentValue = widget.values[0];
+    }
+    _scrollController = FixedExtentScrollController(initialItem: initialIndex);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dashboardBloc = BlocProvider.of<DashboardBloc>(widget.context);
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          height: 200.h,
+          child: ListWheelScrollView.useDelegate(
+            controller: _scrollController,
+            itemExtent: 60,
+            perspective: 0.005,
+            diameterRatio: 1.6,
+            physics: FixedExtentScrollPhysics(),
+            onSelectedItemChanged: (index) {
+              setState(() {
+                _currentValue = widget.values[index];
+              });
+            },
+            childDelegate: ListWheelChildBuilderDelegate(
+              childCount: widget.values.length,
+              builder: (context, index) {
+                final monthText = dashboardBloc.convertMonthNumberToText(widget.values[index]);
+                return StringItem(
+                  value: monthText,
+                  isSelected: _currentValue == widget.values[index],
+                );
+              },
+            ),
+          ),
+        ),
+        SizedBox(height: 20.h),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            CustomButton(
+              text: "CANCEL",
+              onPressed: widget.onClose,
+              isRed: true,
+            ),
+            CustomButton(
+              text: "CONFIRM",
+              onPressed: () {
+                widget.onValueSelected(_currentValue);
+              },
+            ),
+          ],
+        ),
+        SizedBox(height: 20.h),
+      ],
+    );
+  }
+}
+
+class StringItem extends StatelessWidget {
+  final String value;
+  final bool isSelected;
+
+  StringItem({
+    required this.value,
+    required this.isSelected,
   });
 
   @override
   Widget build(BuildContext context) {
-    final dashboardBloc = BlocProvider.of<DashboardBloc>(this.context);
-    final months = dashboardBloc.getMonthNumbers();
-
-    return GridView.builder(
-      shrinkWrap: true,
-      padding: EdgeInsets.zero,
-      // Remove any default padding
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2, // Two columns
-        mainAxisSpacing: 0, // Space between rows
-        crossAxisSpacing: 0, // Space between columns
-        childAspectRatio: 3, // Adjust to make tiles more rectangular
-      ),
-      itemCount: months.length,
-      itemBuilder: (context, index) {
-        final month = months[index];
-        return Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: () => onMonthSelected(month),
-            splashFactory: InkRipple.splashFactory,
-            splashColor: Provider.of<ThemeNotifier>(context, listen: false)
-                .currentTheme
-                .splashColor,
-            child: Container(
-              decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(
-                    color: Provider.of<ThemeNotifier>(context)
-                        .currentTheme
-                        .gridLineColor,
-                    width: 3.minSp,
-                  ),
-                  right: index % 2 == 0
-                      ? BorderSide(
-                          color: Provider.of<ThemeNotifier>(context)
-                              .currentTheme
-                              .gridLineColor,
-                          width: 3.minSp,
-                        )
-                      : BorderSide.none,
-                ),
-              ),
-              child: Center(
-                child: Text(
-                  dashboardBloc.convertMonthNumberToText(month),
-                  style: GoogleFonts.roboto(
-                    fontSize: ThemeNotifier.large.minSp,
-                    fontWeight: FontWeight.w500,
-                    color: Provider.of<ThemeNotifier>(context)
-                        .currentTheme
-                        .basicAdvanceTextColor,
-                  ),
-                ),
-              ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5.0),
+      child: Container(
+        width: 311.w,
+        decoration: BoxDecoration(
+          color: isSelected
+              ? Provider.of<ThemeNotifier>(context).currentTheme.numberWheelSelectedBG
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Center(
+          child: Text(
+            value.toUpperCase(),
+            style: GoogleFonts.robotoMono(
+              textStyle: TextStyle(
+                  fontSize: 30.sp,
+                  color: Provider.of<ThemeNotifier>(context).currentTheme.gridLineColor),
             ),
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }

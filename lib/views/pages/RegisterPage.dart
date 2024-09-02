@@ -78,6 +78,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   padding:
                       EdgeInsets.only(left: 35.w, right: 35.w, bottom: 22.h),
                   child: CustomTextField(
+                    key: UniqueKey(),
                     controller: nameController,
                     iconPath: 'assets/icons/profile.svg',
                     hintText: 'Enter Full Name',
@@ -88,6 +89,8 @@ class _RegisterPageState extends State<RegisterPage> {
                       EdgeInsets.only(left: 35.w, right: 35.w, bottom: 22.h),
                   child: CustomTextField(
                     controller: emailController,
+                    key: UniqueKey(),
+
                     iconPath: 'assets/icons/mail.svg',
                     hintText: 'Enter Email',
                     keyboardType: TextInputType.emailAddress,
@@ -97,6 +100,8 @@ class _RegisterPageState extends State<RegisterPage> {
                       EdgeInsets.only(left: 35.w, right: 35.w, bottom: 22.h),
                   child: CustomTextField(
                     controller: _phoneController,
+                    key: UniqueKey(),
+
                     hintText: 'Enter Phone number',
                     keyboardType: TextInputType.phone,
                     inputFormatters: [
@@ -141,6 +146,8 @@ class _RegisterPageState extends State<RegisterPage> {
                   padding: EdgeInsets.only(left: 35.w, right: 35.w),
                   child: CustomTextField(
                     controller: activationCodeController,
+                    key: UniqueKey(),
+
                     // iconPath: 'assets/icons/mail.svg',
                     hintText: 'Enter Activation Code',
                     prefixIcon: Padding(

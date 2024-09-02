@@ -65,7 +65,6 @@ class _SummaryTableState extends State<SummaryTable> {
           ),
         ),
 
-        // BillingFormula at the bottom
         Container(
           height: 3.h,
           color: CommonColors.green,
