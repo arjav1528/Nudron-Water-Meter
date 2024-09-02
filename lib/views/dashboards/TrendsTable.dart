@@ -21,7 +21,9 @@ class TrendsTable extends StatelessWidget {
       child: Center(
         child: DataGridWidget(
           data: BlocProvider.of<DashboardBloc>(context).trendsData,
-
+          columnsToTakeHeaderWidthAndExtraPadding: {
+            0: 20,
+          },
           key: UniqueKey(),
         ),
       ),

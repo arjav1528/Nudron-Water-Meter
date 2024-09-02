@@ -15,10 +15,14 @@ import 'fields/IconHeader.dart';
 
 class DataGridWidget extends StatelessWidget {
   List<dynamic>? data;
+  final int frozenColumns;
+  Map<int,int> columnsToTakeHeaderWidthAndExtraPadding;
 
   DataGridWidget({
     super.key,
     required this.data,
+    this.frozenColumns = 1,
+    this.columnsToTakeHeaderWidthAndExtraPadding = const {},
   });
 
   final ScrollController _verticalScrollController1 = ScrollController();
@@ -28,7 +32,8 @@ class DataGridWidget extends StatelessWidget {
 
   List<double> columnWidths = [];
 
-  double calculateTextWidth(String text, {bool isHeader = false}) {
+  double calculateTextWidth(String text,
+      {bool isHeader = false, bool hasDownloadButton = false}) {
     final TextPainter textPainter = TextPainter(
       text: TextSpan(
         text: text,
@@ -52,8 +57,11 @@ class DataGridWidget extends StatelessWidget {
 
     // No longer multiplying the width excessively
     return textPainter.width +
-        22 +
-        3.minSp; // Add small padding to account for edges
+        8 +
+        3.minSp +
+        (hasDownloadButton
+            ? 41.h
+            : 0.0); // Add small padding to account for edges
   }
 
   void calculateColumnWidths() {
@@ -62,8 +70,12 @@ class DataGridWidget extends StatelessWidget {
       var rows = data![1];
 
       columnWidths = List.generate(headers.length, (index) {
-        double headerWidth =
-            calculateTextWidth(headers[index].toString(), isHeader: true);
+        double headerWidth = calculateTextWidth(headers[index].toString(),
+            isHeader: true, hasDownloadButton: index == 0);
+        if (columnsToTakeHeaderWidthAndExtraPadding.containsKey(index)) {
+          return headerWidth+columnsToTakeHeaderWidthAndExtraPadding[index]!.toDouble().w;
+        }
+
         double maxDataWidth = rows.fold<double>(
           0.0,
           (prev, row) {
@@ -97,6 +109,82 @@ class DataGridWidget extends StatelessWidget {
     });
   }
 
+  _getHeaderWidget(int index, BuildContext context) {
+    return Container(
+      height: 41.h,
+      width: columnWidths[index],
+      decoration: BoxDecoration(
+        color: Provider.of<ThemeNotifier>(context)
+            .currentTheme
+            .onSecondaryContainer,
+        border: Border(
+          right: BorderSide(
+            color:
+                Provider.of<ThemeNotifier>(context).currentTheme.gridLineColor,
+            width: index == columnWidths.length - 1 ? 0 : 3.minSp,
+          ),
+          bottom: BorderSide(
+            color:
+                Provider.of<ThemeNotifier>(context).currentTheme.gridLineColor,
+            width: 3.minSp,
+          ),
+        ),
+      ),
+      alignment: Alignment.center,
+      child: HeaderWidget(
+        title: data![0][index].toString(),
+      ),
+    );
+  }
+
+  _getNormalWidget(int index, int index2, BuildContext context) {
+    return Container(
+      width: columnWidths[index2],
+      height: 41.h,
+      alignment: Alignment.center,
+      padding: EdgeInsets.symmetric(horizontal: 4),
+      decoration: BoxDecoration(
+        color: index % 2 == 1
+            ? Provider.of<ThemeNotifier>(context)
+                .currentTheme
+                .onSecondaryContainer
+            : Provider.of<ThemeNotifier>(context).currentTheme.primaryContainer,
+        border: Border(
+          right: BorderSide(
+            color:
+                Provider.of<ThemeNotifier>(context).currentTheme.gridLineColor,
+            width: index2 == data![1][index].length - 1 ? 0 : 3.minSp,
+          ),
+          bottom: BorderSide(
+            color:
+                Provider.of<ThemeNotifier>(context).currentTheme.gridLineColor,
+            width: index == data![1]!.length - 1 ? 0 : 3.minSp,
+          ),
+        ),
+      ),
+      child: columnsToTakeHeaderWidthAndExtraPadding.containsKey(index2)
+          ? SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: _getNCNormalWidget(index, index2, context))
+          : _getNCNormalWidget(index, index2, context),
+    );
+  }
+
+  _getNCNormalWidget(int index, int index2, BuildContext context) {
+    return Text(
+      data![1][index][index2].toString(),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: GoogleFonts.robotoMono(
+        fontSize: ThemeNotifier.medium.minSp,
+        height: 1.2,
+        fontWeight: FontWeight.normal,
+        letterSpacing: 0.5,
+        color: Provider.of<ThemeNotifier>(context).currentTheme.tableText,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     calculateColumnWidths();
@@ -106,299 +194,177 @@ class DataGridWidget extends StatelessWidget {
     syncScrollControllers(
         _horizontalScrollController1, _horizontalScrollController2);
 
-    return data == null || data!.isEmpty
-        ? Center(
-            child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 50.h, horizontal: 20.w),
-              child: const NoEntries(),
-            ),
-          )
-        : ScrollConfiguration(
-            behavior: NoBounceScrollBehavior(),
-            child: Stack(
-              children: [
-                IntrinsicHeight(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+    if (data == null || data!.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: 50.h, horizontal: 20.w),
+          child: const NoEntries(),
+        ),
+      );
+    } else {
+      return ScrollConfiguration(
+        behavior: NoBounceScrollBehavior(),
+        child: Stack(
+          children: [
+            IntrinsicHeight(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Header Row including the top-left cell
+                  Row(
                     children: [
-                      // Header Row including the top-left cell
-                      Row(
-                        children: [
-                          Container(
-                            height: 41.h,
-                            width: columnWidths[0],
-                            decoration: BoxDecoration(
-                              color: Provider.of<ThemeNotifier>(context)
-                                  .currentTheme
-                                  .onSecondaryContainer,
-                              border: Border(
-                                right: BorderSide(
-                                  color: Provider.of<ThemeNotifier>(context)
-                                      .currentTheme
-                                      .gridLineColor,
-                                  width: 3.minSp,
-                                ),
-                                bottom: BorderSide(
-                                  color: Provider.of<ThemeNotifier>(context)
-                                      .currentTheme
-                                      .gridLineColor,
-                                  width: 3.minSp,
-                                ),
+                      if (frozenColumns > 0)
+                        Container(
+                          width: columnWidths[0],
+                          height: 41.h,
+                          decoration: BoxDecoration(
+                            color: Provider.of<ThemeNotifier>(context)
+                                .currentTheme
+                                .onSecondaryContainer,
+                            border: Border(
+                              right: BorderSide(
+                                color: Provider.of<ThemeNotifier>(context)
+                                    .currentTheme
+                                    .gridLineColor,
+                                width: 3.minSp,
+                              ),
+                              bottom: BorderSide(
+                                color: Provider.of<ThemeNotifier>(context)
+                                    .currentTheme
+                                    .gridLineColor,
+                                width: 3.minSp,
                               ),
                             ),
-                            alignment: Alignment.center,
-                            padding: EdgeInsets.symmetric(horizontal: 11),
-                            child: HeaderWidget(
-                              title: data![0][0].toString(),
-                            ),
                           ),
-                          Expanded(
-                            child: SingleChildScrollView(
-                              controller: _horizontalScrollController1,
-                              scrollDirection: Axis.horizontal,
-                              child: Row(
-                                children: List.generate(
-                                  data![0].length - 1,
-                                  (index) => Container(
-                                    height: 41.h,
-                                    width: columnWidths[index + 1],
-                                    decoration: BoxDecoration(
+                          child: Row(
+                            children: [
+                              Material(
+                                color: Colors.transparent,
+                                child: InkWell(
+                                  splashColor:
+                                      Provider.of<ThemeNotifier>(context)
+                                          .currentTheme
+                                          .splashColor,
+                                  splashFactory: InkRipple.splashFactory,
+                                  radius: 20.minSp,
+                                  child: Container(
+                                    // height: 41.h,
+                                    // width: 41.h,
+                                    child: Icon(
+                                      Icons.download,
+                                      size: 30.minSp,
                                       color: Provider.of<ThemeNotifier>(context)
                                           .currentTheme
-                                          .onSecondaryContainer,
-                                      border: Border(
-                                        right: BorderSide(
-                                          color: Provider.of<ThemeNotifier>(
-                                                  context)
-                                              .currentTheme
-                                              .gridLineColor,
-                                          width:
-                                              index == columnWidths.length - 2
-                                                  ? 0
-                                                  : 3.minSp,
-                                        ),
-                                        bottom: BorderSide(
-                                          color: Provider.of<ThemeNotifier>(
-                                                  context)
-                                              .currentTheme
-                                              .gridLineColor,
-                                          width: 3.minSp,
-                                        ),
-                                      ),
-                                    ),
-                                    alignment: Alignment.center,
-                                    padding:
-                                        EdgeInsets.symmetric(horizontal: 11),
-                                    child: HeaderWidget(
-                                      title: data![0][index + 1].toString(),
+                                          .basicAdvanceTextColor
+                                          .withOpacity(0.8),
                                     ),
                                   ),
+                                  onTap: () async {
+                                    bool confirm = await showDialog(
+                                      context: context,
+                                      builder: (context2) {
+                                        return ConfirmationDialog(
+                                          heading: "Export to Excel",
+                                          message: "Export table to excel?"
+                                              .toUpperCase(),
+                                        );
+                                      },
+                                    );
+
+                                    if (confirm == true) {
+                                      BlocProvider.of<DashboardBloc>(context)
+                                          .exportDataToExcel(data!);
+                                    }
+                                  },
                                 ),
                               ),
+                              Container(
+                                alignment: Alignment.center,
+                                padding: EdgeInsets.symmetric(horizontal: 4),
+                                child: HeaderWidget(
+                                  title: data![0][0].toString(),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      Row(
+                        children: List.generate(
+                          frozenColumns - 1,
+                          (index) => _getHeaderWidget(index + 1, context),
+                        ),
+                      ),
+                      Expanded(
+                        child: SingleChildScrollView(
+                          controller: _horizontalScrollController1,
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: List.generate(
+                              data![0].length - frozenColumns,
+                              (index) => _getHeaderWidget(
+                                  index + frozenColumns, context),
                             ),
                           ),
-                        ],
-                      ),
-                      // Main Grid Content with Scrollable Rows
-                      Expanded(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // First Column (Scrollable Vertically)
-                            SingleChildScrollView(
-                              controller: _verticalScrollController1,
-                              scrollDirection: Axis.vertical,
+                        ),
+                      )
+                    ],
+                  ),
+                  // Main Grid Content with Scrollable Rows
+                  Expanded(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // First Column (Scrollable Vertically)
+                        SingleChildScrollView(
+                          controller: _verticalScrollController1,
+                          scrollDirection: Axis.vertical,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: List.generate(data![1].length, (index) {
+                              return Row(
+                                children: List.generate(
+                                  frozenColumns,
+                                  (index2) =>
+                                      _getNormalWidget(index, index2, context),
+                                ),
+                              );
+                            }),
+                          ),
+                        ),
+                        // Main Grid Content (excluding first column)
+                        Expanded(
+                          child: SingleChildScrollView(
+                            controller: _verticalScrollController2,
+                            scrollDirection: Axis.vertical,
+                            child: SingleChildScrollView(
+                              controller: _horizontalScrollController2,
+                              scrollDirection: Axis.horizontal,
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children:
                                     List.generate(data![1].length, (index) {
-                                  return Container(
-                                    height: 41.h,
-                                    width: columnWidths[0],
-                                    decoration: BoxDecoration(
-                                      color: index % 2 == 1
-                                          ? Provider.of<ThemeNotifier>(context)
-                                              .currentTheme
-                                              .onSecondaryContainer
-                                          : Provider.of<ThemeNotifier>(context)
-                                              .currentTheme
-                                              .primaryContainer,
-                                      border: Border(
-                                        right: BorderSide(
-                                          color: Provider.of<ThemeNotifier>(
-                                                  context)
-                                              .currentTheme
-                                              .gridLineColor,
-                                          width: 3
-                                              .minSp, // Divider between first column and the rest
-                                        ),
-                                        bottom: BorderSide(
-                                          color: Provider.of<ThemeNotifier>(
-                                                  context)
-                                              .currentTheme
-                                              .gridLineColor,
-                                          width: index == data![1].length - 1
-                                              ? 0
-                                              : 3.minSp,
-                                        ),
-                                      ),
-                                    ),
-                                    alignment: Alignment.center,
-                                    padding:
-                                        EdgeInsets.symmetric(horizontal: 11),
-                                    child: Text(
-                                      data![1][index][0].toString(),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: GoogleFonts.robotoMono(
-                                        fontSize: ThemeNotifier.medium.minSp,
-                                        height: 1.2,
-                                        fontWeight: FontWeight.normal,
-                                        letterSpacing: 0.5,
-                                        color:
-                                            Provider.of<ThemeNotifier>(context)
-                                                .currentTheme
-                                                .tableText,
-                                      ),
-                                    ),
+                                  return Row(
+                                    children: List.generate(
+                                        data![1][index].length - frozenColumns,
+                                        (index2) {
+                                      return _getNormalWidget(index,
+                                          index2 + frozenColumns, context);
+                                    }),
                                   );
                                 }),
                               ),
                             ),
-                            // Main Grid Content (excluding first column)
-                            Expanded(
-                              child: SingleChildScrollView(
-                                controller: _verticalScrollController2,
-                                scrollDirection: Axis.vertical,
-                                child: SingleChildScrollView(
-                                  controller: _horizontalScrollController2,
-                                  scrollDirection: Axis.horizontal,
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children:
-                                        List.generate(data![1].length, (index) {
-                                      return Row(
-                                        children: List.generate(
-                                            data![1][index].length - 1,
-                                            (index2) {
-                                          return Container(
-                                            height: 41.h,
-                                            width: columnWidths[index2 + 1],
-                                            decoration: BoxDecoration(
-                                              color: index % 2 == 1
-                                                  ? Provider.of<ThemeNotifier>(
-                                                          context)
-                                                      .currentTheme
-                                                      .onSecondaryContainer
-                                                  : Provider.of<ThemeNotifier>(
-                                                          context)
-                                                      .currentTheme
-                                                      .primaryContainer,
-                                              border: Border(
-                                                right: BorderSide(
-                                                  color: Provider.of<
-                                                              ThemeNotifier>(
-                                                          context)
-                                                      .currentTheme
-                                                      .gridLineColor,
-                                                  width: index2 ==
-                                                          data![1][index]
-                                                                  .length -
-                                                              2
-                                                      ? 0
-                                                      : 3.minSp,
-                                                ),
-                                                bottom: BorderSide(
-                                                  color: Provider.of<
-                                                              ThemeNotifier>(
-                                                          context)
-                                                      .currentTheme
-                                                      .gridLineColor,
-                                                  width: index ==
-                                                          data![1].length - 1
-                                                      ? 0
-                                                      : 3.minSp,
-                                                ),
-                                              ),
-                                            ),
-                                            alignment: Alignment.center,
-                                            padding: EdgeInsets.symmetric(
-                                                horizontal: 11),
-                                            child: Text(
-                                              data![1][index][index2 + 1]
-                                                  .toString(),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: GoogleFonts.robotoMono(
-                                                fontSize:
-                                                    ThemeNotifier.medium.minSp,
-                                                height: 1.2,
-                                                fontWeight: FontWeight.normal,
-                                                letterSpacing: 0.5,
-                                                color:
-                                                    Provider.of<ThemeNotifier>(
-                                                            context)
-                                                        .currentTheme
-                                                        .tableText,
-                                              ),
-                                            ),
-                                          );
-                                        }),
-                                      );
-                                    }),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-                if (data != null && data!.isNotEmpty)
-                  Positioned(
-                    top: 0.h,
-                    left: 0.w,
-                    child: InkWell(
-                      splashColor: Provider.of<ThemeNotifier>(context)
-                          .currentTheme
-                          .splashColor,
-                      splashFactory: InkRipple.splashFactory,
-                      radius: 20.minSp,
-                      child: Container(
-                        height: 41.minSp,
-                        width: 41.minSp,
-                        child: Icon(
-                          Icons.download,
-                          size: 30.minSp,
-                          color: Provider.of<ThemeNotifier>(context)
-                              .currentTheme
-                              .basicAdvanceTextColor
-                              .withOpacity(0.8),
-                        ),
-                      ),
-                      onTap: () async {
-                        bool confirm = await showDialog(
-                          context: context,
-                          builder: (context2) {
-                            return ConfirmationDialog(
-                              heading: "Export to Excel",
-                              message: "Export table to excel?".toUpperCase(),
-                            );
-                          },
-                        );
-
-                        if (confirm == true) {
-                          BlocProvider.of<DashboardBloc>(context)
-                              .exportDataToExcel(data!);
-                        }
-                      },
+                      ],
                     ),
                   ),
-              ],
+                ],
+              ),
             ),
-          );
+          ],
+        ),
+      );
+    }
   }
 }

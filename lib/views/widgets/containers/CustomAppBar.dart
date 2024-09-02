@@ -22,7 +22,7 @@ class _CustomAppBarState extends State<CustomAppBar> {
   @override
   Widget build(BuildContext context) {
     return PreferredSize(
-        preferredSize: Size.fromHeight(51.h),
+        preferredSize: Size.fromHeight(49.h),
         child: Container(
           // color: Colors.green,
           child: Column(
@@ -106,119 +106,119 @@ class _CustomAppBarState extends State<CustomAppBar> {
                                 ),
                               ),
                             ),
-                            if (widget.choiceAction == null)
-                              Container(width: 5.w)
-                            else
-                              Container(
-                                color: Colors.transparent,
-                                child: Center(
-                                  child: Material(
-                                    color: Colors.transparent,
-                                    // borderRadius: BorderRadius.circular(5.r),
-                                    child: Theme(
-                                      data: Theme.of(context).copyWith(
-                                        splashColor:
-                                        Provider.of<ThemeNotifier>(context, listen: false)
-                                            .currentTheme
-                                            .splashColor,
-                                        splashFactory: InkRipple.splashFactory,
-                                        // Customize the splash color
-                                        highlightColor:
-                                        Provider.of<ThemeNotifier>(context, listen: false)
-                                            .currentTheme
-                                            .splashColor,
-                                      ),
-                                      child: PopupMenuButton(
-                                          // enableFeedback: true,
-                                          // shape: RoundedRectangleBorder(
-                                          //     borderRadius:
-                                          //         BorderRadius.circular(50)),
-                                          // splashRadius: 50,
-                                          offset: Offset(0, (51.h)),
-                                          padding: EdgeInsets.zero,
-                                          color: Provider.of<ThemeNotifier>(
-                                                  context)
-                                              .currentTheme
-                                              .dropDownColor,
-                                          onSelected: widget.choiceAction,
-                                          //rectangle border with color
-                                          shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(0),
-                                              side: BorderSide(
-                                                  width: 2.minSp,
-                                                  color: CommonColors.blue)),
-                                          itemBuilder: (context2) {
-                                            return <PopupMenuEntry>[
-                                              PopupMenuItem(
-                                                value: 0,
-                                                height: 0,
-                                                padding: EdgeInsets.only(
-                                                    top: 16.h - 8,
-                                                    right: 12,
-                                                    bottom: 10.5.h,
-                                                    left: 12),
-                                                child: Text('PROFILE',
-                                                    style:
-                                                        GoogleFonts.robotoMono(
-                                                      fontSize: ThemeNotifier
-                                                          .small.minSp,
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                      color: Provider.of<
-                                                                  ThemeNotifier>(
-                                                              context,
-                                                              listen: false)
-                                                          .currentTheme
-                                                          .tableText,
-                                                    )),
-                                              ),
-                                              PopupMenuItem(
-                                                value: 1,
-                                                height: 0,
-                                                padding: EdgeInsets.only(
-                                                    top: 10.5.h,
-                                                    right: 12,
-                                                    bottom: 5.h,
-                                                    left: 12),
-                                                child: Text('LOGOUT',
-                                                    style:
-                                                        GoogleFonts.robotoMono(
-                                                      fontSize: ThemeNotifier
-                                                          .small.minSp,
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                      color: Provider.of<
-                                                                  ThemeNotifier>(
-                                                              context,
-                                                              listen: false)
-                                                          .currentTheme
-                                                          .tableText,
-                                                    )),
-                                              ),
-                                            ];
-                                          },
-                                          child: Container(
-                                            padding: EdgeInsets.only(
-                                              right: 16.w,
-                                              left: 11.w,
-                                              top: (51.h - 28.minSp) / 2,
-                                              bottom: (51.h - 28.minSp) / 2,
-                                            ),
-                                            child: SvgPicture.asset(
-                                              "assets/icons/hamburger.svg",
-                                              width: 26.minSp,
-                                              height: 26.minSp,
-                                              color: Provider.of<ThemeNotifier>(
-                                                      context)
-                                                  .currentTheme
-                                                  .loginTitleColor,
-                                            ),
-                                          )),
-                                    ),
-                                  ),
-                                ),
-                              ),
+                            // if (widget.choiceAction == null)
+                            //   Container(width: 5.w)
+                            // else
+                            //   Container(
+                            //     color: Colors.transparent,
+                            //     child: Center(
+                            //       child: Material(
+                            //         color: Colors.transparent,
+                            //         // borderRadius: BorderRadius.circular(5.r),
+                            //         child: Theme(
+                            //           data: Theme.of(context).copyWith(
+                            //             splashColor:
+                            //             Provider.of<ThemeNotifier>(context, listen: false)
+                            //                 .currentTheme
+                            //                 .splashColor,
+                            //             splashFactory: InkRipple.splashFactory,
+                            //             // Customize the splash color
+                            //             highlightColor:
+                            //             Provider.of<ThemeNotifier>(context, listen: false)
+                            //                 .currentTheme
+                            //                 .splashColor,
+                            //           ),
+                            //           child: PopupMenuButton(
+                            //               // enableFeedback: true,
+                            //               // shape: RoundedRectangleBorder(
+                            //               //     borderRadius:
+                            //               //         BorderRadius.circular(50)),
+                            //               // splashRadius: 50,
+                            //               offset: Offset(0, (51.h)),
+                            //               padding: EdgeInsets.zero,
+                            //               color: Provider.of<ThemeNotifier>(
+                            //                       context)
+                            //                   .currentTheme
+                            //                   .dropDownColor,
+                            //               onSelected: widget.choiceAction,
+                            //               //rectangle border with color
+                            //               shape: RoundedRectangleBorder(
+                            //                   borderRadius:
+                            //                       BorderRadius.circular(0),
+                            //                   side: BorderSide(
+                            //                       width: 2.minSp,
+                            //                       color: CommonColors.blue)),
+                            //               itemBuilder: (context2) {
+                            //                 return <PopupMenuEntry>[
+                            //                   PopupMenuItem(
+                            //                     value: 0,
+                            //                     height: 0,
+                            //                     padding: EdgeInsets.only(
+                            //                         top: 16.h - 8,
+                            //                         right: 12,
+                            //                         bottom: 10.5.h,
+                            //                         left: 12),
+                            //                     child: Text('PROFILE',
+                            //                         style:
+                            //                             GoogleFonts.robotoMono(
+                            //                           fontSize: ThemeNotifier
+                            //                               .small.minSp,
+                            //                           fontWeight:
+                            //                               FontWeight.w500,
+                            //                           color: Provider.of<
+                            //                                       ThemeNotifier>(
+                            //                                   context,
+                            //                                   listen: false)
+                            //                               .currentTheme
+                            //                               .tableText,
+                            //                         )),
+                            //                   ),
+                            //                   PopupMenuItem(
+                            //                     value: 1,
+                            //                     height: 0,
+                            //                     padding: EdgeInsets.only(
+                            //                         top: 10.5.h,
+                            //                         right: 12,
+                            //                         bottom: 5.h,
+                            //                         left: 12),
+                            //                     child: Text('LOGOUT',
+                            //                         style:
+                            //                             GoogleFonts.robotoMono(
+                            //                           fontSize: ThemeNotifier
+                            //                               .small.minSp,
+                            //                           fontWeight:
+                            //                               FontWeight.w500,
+                            //                           color: Provider.of<
+                            //                                       ThemeNotifier>(
+                            //                                   context,
+                            //                                   listen: false)
+                            //                               .currentTheme
+                            //                               .tableText,
+                            //                         )),
+                            //                   ),
+                            //                 ];
+                            //               },
+                            //               child: Container(
+                            //                 padding: EdgeInsets.only(
+                            //                   right: 16.w,
+                            //                   left: 11.w,
+                            //                   top: (51.h - 28.minSp) / 2,
+                            //                   bottom: (51.h - 28.minSp) / 2,
+                            //                 ),
+                            //                 child: SvgPicture.asset(
+                            //                   "assets/icons/hamburger.svg",
+                            //                   width: 26.minSp,
+                            //                   height: 26.minSp,
+                            //                   color: Provider.of<ThemeNotifier>(
+                            //                           context)
+                            //                       .currentTheme
+                            //                       .loginTitleColor,
+                            //                 ),
+                            //               )),
+                            //         ),
+                            //       ),
+                            //     ),
+                            //   ),
                           ],
                         ),
                       )
@@ -227,13 +227,13 @@ class _CustomAppBarState extends State<CustomAppBar> {
                 ),
               ),
               //line
-              Padding(
-                padding: const EdgeInsets.all(0.0),
-                child: Container(
-                  height: 2.h,
-                  color: const Color(0xFFB3B3B3),
-                ),
-              ),
+              // Padding(
+              //   padding: const EdgeInsets.all(0.0),
+              //   child: Container(
+              //     height: 2.h,
+              //     color: const Color(0xFFB3B3B3),
+              //   ),
+              // ),
             ],
           ),
         ));

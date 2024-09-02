@@ -80,10 +80,10 @@ class _BillingFormulaState extends State<BillingFormula> {
                 children: [
                   Expanded(
                     child: Text(
-                      "Set Billing Formula",
-                      style: GoogleFonts.roboto(
-                        fontSize: ThemeNotifier.large.minSp,
-                        fontWeight: FontWeight.w500,
+                      "Set Billing Formula".toUpperCase(),
+                      style: GoogleFonts.robotoMono(
+                        fontSize: ThemeNotifier.small.minSp,
+                        // fontWeight: FontWeight.w500,
                         color: Provider.of<ThemeNotifier>(context)
                             .currentTheme
                             .basicAdvanceTextColor,
@@ -137,13 +137,16 @@ class _BillingFormulaDialogState extends State<BillingFormulaDialog> {
     tiers = ['Fixed'];
     amountControllers = [];
 
+    String prev="0";
+
     for (int i = 0; i < parts.length; i++) {
       if (i == 0) {
         amountControllers.add(TextEditingController(text: parts[i]));
       } else {
         List<String> subParts = parts[i].split(':');
+
         if (subParts.length == 2) {
-          tiers.add('0-${subParts[0]}');
+          tiers.add('0 to ${subParts[0]}');
           amountControllers.add(TextEditingController(text: subParts[1]));
         } else if (subParts.length == 1) {
           tiers.add('${tiers.last.split('-').last}+');
@@ -293,7 +296,7 @@ class _BillingFormulaDialogState extends State<BillingFormulaDialog> {
     return Table(
       columnWidths: const {
         0: FlexColumnWidth(1),
-        1: FlexColumnWidth(2),
+        1: FlexColumnWidth(1),
       },
       border: TableBorder.symmetric(
         inside: BorderSide(

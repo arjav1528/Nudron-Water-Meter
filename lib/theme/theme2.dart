@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-
 enum ThemeType {
   Light,
   Dark,
@@ -79,6 +78,10 @@ class CustomThemeData {
 }
 
 class CommonColors {
+  // const Color(0xff45b4d9),
+  // const Color(0xff00bc8a),
+  // const Color(0xffe3b039),
+
   static const Color blue = Color(0xFF145166);
   static const Color red = Color(0xFFFF5353);
   static const Color green = Color(0xFF00bc8a);
@@ -165,7 +168,8 @@ class ThemeNotifier with ChangeNotifier {
 
   storeThemeMode() {
     try {
-      const FlutterSecureStorage().write(key: 'themeMode', value: isDark.toString());
+      const FlutterSecureStorage()
+          .write(key: 'themeMode', value: isDark.toString());
     } catch (e) {
       print(e);
     }

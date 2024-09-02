@@ -228,7 +228,7 @@ class CustomDropdownButton2 extends StatefulWidget {
     required this.items,
     required this.onChanged,
     this.width1 = 80,
-    this.width2 = 150,
+    this.width2 = 273,
   });
 
   @override

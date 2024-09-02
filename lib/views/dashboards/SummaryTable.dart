@@ -22,8 +22,17 @@ class _SummaryTableState extends State<SummaryTable> {
   Widget build(BuildContext context) {
     return Column(
       children: [
+        Container(
+          height: 3.minSp,
+          color: CommonColors.green,
+        ),
         // CustomMonthDropdown at the top
         const CustomMonthDropdown(),
+        Container(
+          height: 3.minSp,
+          color: CommonColors.green,
+        ),
+        const BillingFormula(),
         Container(
           height: 3.minSp,
           color: CommonColors.green,
@@ -45,21 +54,21 @@ class _SummaryTableState extends State<SummaryTable> {
                 child: DataGridWidget(
                   data: data,
                   key: UniqueKey(),
+                  columnsToTakeHeaderWidthAndExtraPadding: {
+                    0: 0,
+                    1: 20,
+                  },
+                  frozenColumns: 2,
                 ),
               );
             },
           ),
         ),
 
-        Container(
-          height: 3.minSp,
-          color: CommonColors.green,
-        ),
         // BillingFormula at the bottom
-        const BillingFormula(),
         Container(
-          height: 2.h,
-          color: const Color(0xFFB3B3B3),
+          height: 3.h,
+          color: CommonColors.green,
         ),
       ],
     );

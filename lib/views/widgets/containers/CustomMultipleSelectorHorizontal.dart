@@ -55,42 +55,45 @@ class _CustomMultipleSelectorHorizontalState
     return Material(
       color: Colors.transparent,
       child: Ink(
-        color: Provider.of<ThemeNotifier>(context).currentTheme.dropDownColor,
+        color: Provider
+            .of<ThemeNotifier>(context)
+            .currentTheme
+            .dropDownColor,
         child: InkWell(
           onTap: _toggleDropdown,
           child: Container(
             decoration: BoxDecoration(border: Border()
-                // borderRadius: BorderRadius.circular(8),
-                // boxShadow: const [
-                //   BoxShadow(
-                //     color: CommonColors.yellow,
-                //     blurRadius: 5,
-                //     offset: Offset(0, 2),
-                //   ),
-                // ],
-                ),
+              // borderRadius: BorderRadius.circular(8),
+              // boxShadow: const [
+              //   BoxShadow(
+              //     color: CommonColors.yellow,
+              //     blurRadius: 5,
+              //     offset: Offset(0, 2),
+              //   ),
+              // ],
+            ),
             child: CompositedTransformTarget(
               link: _layerLink,
               child: Container(
                 decoration: BoxDecoration(
                     border: Border(
-                  left: BorderSide(
-                    color: CommonColors.yellow,
-                    width: 12.minSp,
-                  ),
-                )
-                    // borderRadius: BorderRadius.circular(8),
-                    // boxShadow: const [
-                    //   BoxShadow(
-                    //     color: CommonColors.yellow,
-                    //     blurRadius: 5,
-                    //     offset: Offset(0, 2),
-                    //   ),
-                    // ],
-                    ),
+                      left: BorderSide(
+                        color: CommonColors.yellow,
+                        width: 12.minSp,
+                      ),
+                    )
+                  // borderRadius: BorderRadius.circular(8),
+                  // boxShadow: const [
+                  //   BoxShadow(
+                  //     color: CommonColors.yellow,
+                  //     blurRadius: 5,
+                  //     offset: Offset(0, 2),
+                  //   ),
+                  // ],
+                ),
                 child: Padding(
                   padding:
-                      EdgeInsets.symmetric(vertical: 8.h, horizontal: 12.w),
+                  EdgeInsets.symmetric(vertical: 8.h, horizontal: 12.w),
                   child: Container(
                     color: Colors.transparent,
                     child: Row(
@@ -106,7 +109,8 @@ class _CustomMultipleSelectorHorizontalState
                                 BlocProvider.of<DashboardBloc>(context)),
                             divider: Icon(
                               Icons.chevron_right,
-                              color: Provider.of<ThemeNotifier>(context)
+                              color: Provider
+                                  .of<ThemeNotifier>(context)
                                   .currentTheme
                                   .basicAdvanceTextColor,
                             ),
@@ -118,7 +122,8 @@ class _CustomMultipleSelectorHorizontalState
                         ),
                         Icon(
                           Icons.arrow_drop_down,
-                          color: Provider.of<ThemeNotifier>(context)
+                          color: Provider
+                              .of<ThemeNotifier>(context)
                               .currentTheme
                               .basicAdvanceTextColor,
                           size: 30.minSp,
@@ -167,63 +172,69 @@ class _CustomMultipleSelectorHorizontalState
     final size = renderBox.size;
 
     return OverlayEntry(
-      builder: (context2) => Stack(
-        children: [
-          // This Positioned.fill widget will intercept taps outside of the dropdown
-          Positioned.fill(
-            child: GestureDetector(
-              onTap: _closeDropdown,
-              behavior: HitTestBehavior.opaque,
-              child: Container(
-                color: Colors.transparent, // This makes the container invisible
-              ),
-            ),
-          ),
-          // This Positioned widget will hold your dropdown content
-          Positioned(
-            width: size.width,
-            child: CompositedTransformFollower(
-              link: _layerLink,
-              showWhenUnlinked: false,
-              offset: Offset(0, size.height + 3.minSp),
-              child: FadeTransition(
-                opacity: _fadeAnimation,
-                child: Material(
-                  elevation: 4,
-                  // borderRadius: BorderRadius.circular(8),
+      builder: (context2) =>
+          Stack(
+            children: [
+              // This Positioned.fill widget will intercept taps outside of the dropdown
+              Positioned.fill(
+                child: GestureDetector(
+                  onTap: _closeDropdown,
+                  behavior: HitTestBehavior.opaque,
                   child: Container(
-                    constraints: BoxConstraints(
-                      minHeight: 100.h,
-                      maxHeight: MediaQuery.of(context).size.height * 0.7,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Provider.of<ThemeNotifier>(context)
-                          .currentTheme
-                          .dropDownColor,
+                    color: Colors
+                        .transparent, // This makes the container invisible
+                  ),
+                ),
+              ),
+              // This Positioned widget will hold your dropdown content
+              Positioned(
+                width: size.width,
+                child: CompositedTransformFollower(
+                  link: _layerLink,
+                  showWhenUnlinked: false,
+                  offset: Offset(0, size.height + 3.minSp),
+                  child: FadeTransition(
+                    opacity: _fadeAnimation,
+                    child: Material(
+                      elevation: 4,
                       // borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: GestureDetector(
-                      onTap: () {},
-                      child: DropdownContent(
-                        context: context,
-                        onProjectSelected: (project, filters) {
-                          // Handle selection
-                        },
-                        onClose: _closeDropdown,
+                      child: Container(
+                        constraints: BoxConstraints(
+                          minHeight: 100.h,
+                          maxHeight: MediaQuery
+                              .of(context)
+                              .size
+                              .height * 0.7,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Provider
+                              .of<ThemeNotifier>(context)
+                              .currentTheme
+                              .dropDownColor,
+                          // borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: GestureDetector(
+                          onTap: () {},
+                          child: DropdownContent(
+                            context: context,
+                            onProjectSelected: (project, filters) {
+                              // Handle selection
+                            },
+                            onClose: _closeDropdown,
+                          ),
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
+            ],
           ),
-        ],
-      ),
     );
   }
 
-  List<BreadCrumbItem> _buildBreadcrumbItems(
-      BuildContext context, DashboardBloc dashboardBloc) {
+  List<BreadCrumbItem> _buildBreadcrumbItems(BuildContext context,
+      DashboardBloc dashboardBloc) {
     List<BreadCrumbItem> breadcrumbItems = [];
 
     final selectedFilters = dashboardBloc.currentFilters;
@@ -234,10 +245,11 @@ class _CustomMultipleSelectorHorizontalState
             "SELECT PROJECT",
             style: GoogleFonts.robotoMono(
               fontSize: ThemeNotifier.small.minSp,
-              color: Provider.of<ThemeNotifier>(context)
+              color: Provider
+                  .of<ThemeNotifier>(context)
                   .currentTheme
                   .basicAdvanceTextColor,
-              fontWeight: FontWeight.bold,
+              // fontWeight: FontWeight.bold,
             ),
           ),
         ),
@@ -250,7 +262,8 @@ class _CustomMultipleSelectorHorizontalState
             selectedFilters[index].toUpperCase(),
             style: GoogleFonts.robotoMono(
               fontSize: ThemeNotifier.small.minSp,
-              color: Provider.of<ThemeNotifier>(context)
+              color: Provider
+                  .of<ThemeNotifier>(context)
                   .currentTheme
                   .basicAdvanceTextColor,
               // fontWeight: FontWeight.bold,

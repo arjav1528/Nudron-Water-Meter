@@ -18,28 +18,24 @@ class NudronChartMap {
   }
 
   void _initializeDataMap(List<List<dynamic>> chartData) {
-    // Step 1: Pre-initialize the data structure for the provided years and months
-    final years = chartData.map((entry) => _parseDate(entry[0]).year).toSet();
-    for (var year in years) {
-      if (!_dataMap.containsKey(year)) {
-        _dataMap[year] = {};
-        for (int month = 1; month <= 12; month++) {
-          final daysInMonth = DateTime(year, month + 1, 0).day;
-          _dataMap[year]![month] = {
-            for (int day = 1; day <= daysInMonth; day++)
-              day: const NudronChartData2(usage: 0, alerts: 0)
-          };
-        }
-      }
-    }
-
-    // Step 2: Update the data structure with actual data
+    // Step 1: Update the data structure with actual data
     for (var entry in chartData) {
       final date = _parseDate(entry[0]);
       final year = date.year;
       final month = date.month;
       final day = date.day;
 
+      // Check if the year key exists in the map
+      if (!_dataMap.containsKey(year)) {
+        _dataMap[year] = {};
+      }
+
+      // Check if the month key exists in the map
+      if (!_dataMap[year]!.containsKey(month)) {
+        _dataMap[year]![month] = {};
+      }
+
+      // Update only the existing day entries
       _dataMap[year]![month]![day] = NudronChartData2(
         usage: entry[1].toInt(),
         alerts: entry[2],
@@ -53,7 +49,7 @@ class NudronChartMap {
   }
 
   // Example method to get aggregated data for a month
-  NudronChartData2 getMonthData(int year, int month) {
+  NudronChartData2? getMonthData(int year, int month) {
     int totalUsage = 0;
     int totalAlerts = 0;
 
@@ -64,12 +60,15 @@ class NudronChartMap {
         totalAlerts += dayData.alerts;
       }
     }
+    else {
+      return null;
+    }
     return NudronChartData2(usage: totalUsage, alerts: totalAlerts);
   }
 
   DateTime _parseDate(String dateString) {
     try {
-      return DateFormat('d-M-yyyy').parse(dateString);
+      return DateFormat('dd-MMM-yy').parse(dateString);
     } catch (e) {
       throw FormatException('Invalid date format: $dateString');
     }

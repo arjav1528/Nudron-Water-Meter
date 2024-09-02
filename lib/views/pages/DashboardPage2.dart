@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:water_metering/utils/pok.dart';
 import 'package:water_metering/views/dashboards/SummaryTable.dart';
+import 'package:water_metering/views/widgets/drawers/profile/ProfileDrawer.dart';
 
 import '../../bloc/dashboardBloc/dashboardState.dart';
 import '../../bloc/dashboardBloc/dashboardBloc.dart';
@@ -64,14 +65,16 @@ class _DashboardPageState extends State<DashboardPage> {
   List<IconData> icons = [
     Icons.trending_up_sharp,
     Icons.summarize,
+    Icons.person,
   ];
 
   List<Color> selectedColor = [
     const Color(0xFFDFAC46),
     CommonColors.green,
+    CommonColors.blue
   ];
 
-  List<String> bottomNavTabs = ['TRENDS', 'SUMMARY'];
+  List<String> bottomNavTabs = ['TRENDS', 'SUMMARY','PROFILE'];
 
   @override
   Widget build(BuildContext context) {
@@ -104,7 +107,8 @@ class _DashboardPageState extends State<DashboardPage> {
 
     List<Widget> list = [
       TrendsChartCombined(key: UniqueKey()),
-      SummaryTable(key: UniqueKey())
+      SummaryTable(key: UniqueKey()),
+      ProfileDrawer(key: UniqueKey())
       //trends and summary
       // ReadCombined(),
       // WriteTab(),

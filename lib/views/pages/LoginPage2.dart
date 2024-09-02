@@ -68,6 +68,7 @@ class _LoginPageState extends State<LoginPage> {
           resizeToAvoidBottomInset: false,
           // Prevents resize when the keyboard appears
           body: SizedBox(
+            // color:Colors.green,
             height: 1.sh - 51.h,
             width: 1.sw,
             child: Stack(
@@ -79,7 +80,8 @@ class _LoginPageState extends State<LoginPage> {
                     angle: 0,
                     child: SvgPicture.asset(
                       'assets/icons/nfcicon.svg',
-                      fit: BoxFit.fitWidth,
+                      fit: BoxFit.cover,
+                      clipBehavior: Clip.hardEdge,
                       color: CommonColors.blue.withOpacity(0.25),
                       width: 450.minSp,
                     ),
@@ -104,15 +106,17 @@ class _LoginPageState extends State<LoginPage> {
                       SizedBox(height: 10.h),
                       Padding(
                         padding: EdgeInsets.symmetric(horizontal: 16.w),
-                        child: Container(
-                          child: Text(
-                              "Nudron's meter configuration app for device owners, system integrators and solution providers. Requires NFC in your phone to communicate with the meter",
-                              textAlign: TextAlign.center,
-                              style: GoogleFonts.roboto(
-                                  fontSize: 15.minSp,
-                                  color: Provider.of<ThemeNotifier>(context)
-                                      .currentTheme
-                                      .basicAdvanceTextColor)),
+                        child: Center(
+                          child: Container(
+                            child: Text(
+                                "Welcome to Nudron's Water Metering Dashboard",
+                                textAlign: TextAlign.center,
+                                style: GoogleFonts.roboto(
+                                    fontSize: ThemeNotifier.medium.minSp,
+                                    color: Provider.of<ThemeNotifier>(context)
+                                        .currentTheme
+                                        .basicAdvanceTextColor)),
+                          ),
                         ),
                       ),
                       SizedBox(height: 20.h),

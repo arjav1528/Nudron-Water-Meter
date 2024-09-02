@@ -205,501 +205,599 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
       }
       return false;
     }, builder: (context, state) {
-      return Container(
-        color: Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
-        child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 0),
-            child: Column(children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ChamferedTextWidget(
-                    text: "USER",
-                    fillColor: Provider.of<ThemeNotifier>(context)
-                        .currentTheme
-                        .bgColor,
-                    bgColor: Provider.of<ThemeNotifier>(context)
-                        .currentTheme
-                        .profileChamferColor,
-                    textColor: Provider.of<ThemeNotifier>(context)
-                        .currentTheme
-                        .drawerHeadingColor,
-                    // text: "EEFWEFEW",
-                    borderColor: Provider.of<ThemeNotifier>(context)
-                        .currentTheme
-                        .profileBorderColor,
-                  ),
-                  Container(
-                    padding:
-                        EdgeInsets.symmetric(horizontal: 11.w, vertical: 13.h),
-                    decoration: BoxDecoration(
-                        border: Border.all(
-                      color: Provider.of<ThemeNotifier>(context)
-                          .currentTheme
-                          .profileBorderColor,
-                      width: 3.minSp,
-                    )),
-                    child: Column(
-                      children: [
-                        CustomTextField(
-                          controller: _nameController,
-                          iconPath: 'assets/icons/profile.svg',
-                          hintText: 'Enter Full Name',
-                          keyboardType: TextInputType.name,
-                        ),
-                        SizedBox(height: 8.h),
-                        CustomTextField(
-                          controller: _emailController,
-                          iconPath: 'assets/icons/mail.svg',
-                          hintText: 'Enter Email',
-                          keyboardType: TextInputType.emailAddress,
-                        ),
-                        SizedBox(height: 8.h),
-                        CustomTextField(
-                          controller: _phoneController,
-                          hintText: 'Enter Phone number',
-                          keyboardType: TextInputType.phone,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                          ],
-                          prefixIcon: Container(
-                            // width: 60.w,
-                            padding: EdgeInsets.only(left: 16.w - 8),
-                            decoration: const BoxDecoration(
-                                borderRadius: BorderRadius.only(
-                                  topLeft: Radius.circular(10),
-                                  bottomLeft: Radius.circular(10),
-                                ),
-                                color: Colors.transparent),
-                            // width: 42.w,
-                            // height: 51.h,
-                            child: CountryCodePicker2(
-                              dropDownColor: Provider.of<ThemeNotifier>(context)
-                                  .currentTheme
-                                  .textFieldBGProfile,
-                              height: 30.78.h,
-                              decoration: const BoxDecoration(
-                                color: Colors.transparent,
-                                borderRadius: BorderRadius.only(
-                                  topLeft: Radius.circular(10),
-                                  bottomLeft: Radius.circular(10),
-                                ),
-                              ),
-                              onChanged: (CountryCode countryCode) {
-                                selectedCountryCode = countryCode;
-                              },
-                              getPhoneNumberWithoutCountryCode:
-                                  (String phoneNumber) async {
-                                await Future.delayed(
-                                    const Duration(milliseconds: 100));
-                                _phoneController.text = phoneNumber;
-                              },
-                              // isEditable: false,
-                              initialSelection: _phoneController.text,
-                              allowedCountryCodes: const ['IN', 'US'],
-                            ),
-                          ),
-                        ),
-                        SizedBox(height: 8.h),
-                        Container(
-                          height: 1.h,
-                          color: Provider.of<ThemeNotifier>(context)
-                              .currentTheme
-                              .profileBorderColor,
-                        ),
-                        SizedBox(height: 8.h),
-                        PasswordTextField(
-                          controller: oldPasswordController,
-                          hint: "Enter current password",
-                        ),
-                        SizedBox(height: 8.h),
-                        PasswordTextField(
-                          controller: newPasswordController,
-                          hint: "Enter new password",
-                        ),
-                        SizedBox(height: 8.h),
-                        PasswordTextField(
-                          controller: confirmNewPasswordController,
-                          hint: "Confirm new password",
-                        ),
-                        SizedBox(height: 16.h),
-                        CustomButton(
-                          text: "SUBMIT",
-                          onPressed: () async {
-                            try {
-                              if (kDebugMode) {
-                                print("Checking all text fields");
-                              }
-
-                              checkAllTextFields();
-                            } catch (e) {
-                              if (kDebugMode) {
-                                print("Error in checking all text fields $e");
-                              }
-                              CustomAlert.showCustomScaffoldMessenger(
-                                  context, e.toString(), AlertType.error);
-                              return;
-                            }
-                            LoaderUtility.showLoader(
-                                    context,
-                                    LoginPostRequests.updateInfo(
-                                        oldPasswordController.text,
-                                        _nameController.text,
-                                        emailChanged()
-                                            ? _emailController.text
-                                            : '',
-                                        phoneChanged()
-                                            ? getPhoneNumberFull()
-                                            : '',
-                                        newPasswordController.text))
-                                .then((s) async {
-                              oldPasswordController.clear();
-                              newPasswordController.clear();
-                              confirmNewPasswordController.clear();
-
-                              updateProfile(context);
-                            }).catchError((e) {
-                              CustomAlert.showCustomScaffoldMessenger(
-                                  context, e.toString(), AlertType.error);
-                            });
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+      return LayoutBuilder(
+        builder: (context,constraints) {
+          return Column(
+            children: [
+              Container(
+                height: 3.h,
+                color: CommonColors.blue,
               ),
-              const SizedBox(height: 16),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ChamferedTextWidget(
-                    text: "AUTHENTICATION",
-                    fillColor: Provider.of<ThemeNotifier>(context)
-                        .currentTheme
-                        .bgColor,
-                    bgColor: Provider.of<ThemeNotifier>(context)
-                        .currentTheme
-                        .profileChamferColor,
-                    textColor: Provider.of<ThemeNotifier>(context)
-                        .currentTheme
-                        .drawerHeadingColor,
-                    // text: "EEFWEFEW",
-                    borderColor: Provider.of<ThemeNotifier>(context)
-                        .currentTheme
-                        .profileBorderColor,
-                  ),
-                  Container(
-                      padding: EdgeInsets.symmetric(
-                          horizontal: 11.w, vertical: 13.h),
-                      decoration: BoxDecoration(
-                          border: Border.all(
-                        color: Provider.of<ThemeNotifier>(context)
-                            .currentTheme
-                            .profileBorderColor,
-                        width: 3.minSp,
-                      )),
-                      child: Column(
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Container(
+                height: constraints.maxHeight - 6.h,
+                child: SingleChildScrollView(
+                  child: Container(
+                    color: Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
+                    child: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 0),
+                        child: Column(children: [
+                          const SizedBox(height: 16),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Padding(
-                                padding: EdgeInsets.only(left: 8.w),
-                                child: Text(
-                                  "Two Factor Authentication",
-                                  style: GoogleFonts.roboto(
-                                    fontSize: ThemeNotifier.medium.minSp,
-                                    color: Provider.of<ThemeNotifier>(context)
-                                        .currentTheme
-                                        .basicAdvanceTextColor,
-                                  ),
-                                ),
+                              ChamferedTextWidget(
+                                text: "USER",
+                                fillColor: Provider.of<ThemeNotifier>(context)
+                                    .currentTheme
+                                    .bgColor,
+                                bgColor: Provider.of<ThemeNotifier>(context)
+                                    .currentTheme
+                                    .profileChamferColor,
+                                textColor: Provider.of<ThemeNotifier>(context)
+                                    .currentTheme
+                                    .drawerHeadingColor,
+                                // text: "EEFWEFEW",
+                                borderColor: Provider.of<ThemeNotifier>(context)
+                                    .currentTheme
+                                    .profileBorderColor,
                               ),
-                              ToggleButtonCustom(
-                                key: UniqueKey(),
-                                index: is2FAEnabled ? 1 : 0,
-                                dontChangeImmediately: true,
-                                tabs: const ["NO", "YES"],
-                                onTap: (int newIndex) {
-                                  if (newIndex == 1) {
-                                    if (!is2FAEnabled) {
-                                      setState(() {
-                                        showAuthenticationDialog = true;
-                                        showDisableConfirm = false;
-                                      });
-                                    }
-                                  } else {
-                                    if (is2FAEnabled) {
-                                      setState(() {
-                                        showDisableConfirm = true;
-                                        showAuthenticationDialog = false;
-                                      });
-                                    }
-                                  }
-                                },
-                                backgroundColor:
-                                    Provider.of<ThemeNotifier>(context)
-                                        .currentTheme
-                                        .toggleColor,
-                                selectedTextColor: Colors.white,
-                                unselectedTextColor:
-                                    Provider.of<ThemeNotifier>(context)
-                                        .currentTheme
-                                        .tableText,
-                                width: 112,
-                                height: 30,
-                                smallerHeight: 25,
-                                smallerWidth: 53,
-                                fontSize: ThemeNotifier.extrasmall,
-                                leftGap: 3,
-                                verticalGap: 2.5,
-                                tabColor: CommonColors.red,
-                                tabColor2: const Color(0xFF00BC8A),
+                              Container(
+                                padding:
+                                    EdgeInsets.symmetric(horizontal: 11.w, vertical: 13.h),
+                                decoration: BoxDecoration(
+                                    border: Border.all(
+                                  color: Provider.of<ThemeNotifier>(context)
+                                      .currentTheme
+                                      .profileBorderColor,
+                                  width: 3.minSp,
+                                )),
+                                child: Column(
+                                  children: [
+                                    CustomTextField(
+                                      controller: _nameController,
+                                      iconPath: 'assets/icons/profile.svg',
+                                      hintText: 'Enter Full Name',
+                                      keyboardType: TextInputType.name,
+                                    ),
+                                    SizedBox(height: 8.h),
+                                    CustomTextField(
+                                      controller: _emailController,
+                                      iconPath: 'assets/icons/mail.svg',
+                                      hintText: 'Enter Email',
+                                      keyboardType: TextInputType.emailAddress,
+                                    ),
+                                    SizedBox(height: 8.h),
+                                    CustomTextField(
+                                      controller: _phoneController,
+                                      hintText: 'Enter Phone number',
+                                      keyboardType: TextInputType.phone,
+                                      inputFormatters: [
+                                        FilteringTextInputFormatter.digitsOnly,
+                                      ],
+                                      prefixIcon: Container(
+                                        // width: 60.w,
+                                        padding: EdgeInsets.only(left: 16.w - 8),
+                                        decoration: const BoxDecoration(
+                                            borderRadius: BorderRadius.only(
+                                              topLeft: Radius.circular(10),
+                                              bottomLeft: Radius.circular(10),
+                                            ),
+                                            color: Colors.transparent),
+                                        // width: 42.w,
+                                        // height: 51.h,
+                                        child: CountryCodePicker2(
+                                          dropDownColor: Provider.of<ThemeNotifier>(context)
+                                              .currentTheme
+                                              .textFieldBGProfile,
+                                          height: 30.78.h,
+                                          decoration: const BoxDecoration(
+                                            color: Colors.transparent,
+                                            borderRadius: BorderRadius.only(
+                                              topLeft: Radius.circular(10),
+                                              bottomLeft: Radius.circular(10),
+                                            ),
+                                          ),
+                                          onChanged: (CountryCode countryCode) {
+                                            selectedCountryCode = countryCode;
+                                          },
+                                          getPhoneNumberWithoutCountryCode:
+                                              (String phoneNumber) async {
+                                            await Future.delayed(
+                                                const Duration(milliseconds: 100));
+                                            _phoneController.text = phoneNumber;
+                                          },
+                                          // isEditable: false,
+                                          initialSelection: _phoneController.text,
+                                          allowedCountryCodes: const ['IN', 'US'],
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(height: 8.h),
+                                    Container(
+                                      height: 1.h,
+                                      color: Provider.of<ThemeNotifier>(context)
+                                          .currentTheme
+                                          .profileBorderColor,
+                                    ),
+                                    SizedBox(height: 8.h),
+                                    PasswordTextField(
+                                      controller: oldPasswordController,
+                                      hint: "Enter current password",
+                                    ),
+                                    SizedBox(height: 8.h),
+                                    PasswordTextField(
+                                      controller: newPasswordController,
+                                      hint: "Enter new password",
+                                    ),
+                                    SizedBox(height: 8.h),
+                                    PasswordTextField(
+                                      controller: confirmNewPasswordController,
+                                      hint: "Confirm new password",
+                                    ),
+                                    SizedBox(height: 16.h),
+                                    CustomButton(
+                                      text: "SUBMIT",
+                                      onPressed: () async {
+                                        try {
+                                          if (kDebugMode) {
+                                            print("Checking all text fields");
+                                          }
+
+                                          checkAllTextFields();
+                                        } catch (e) {
+                                          if (kDebugMode) {
+                                            print("Error in checking all text fields $e");
+                                          }
+                                          CustomAlert.showCustomScaffoldMessenger(
+                                              context, e.toString(), AlertType.error);
+                                          return;
+                                        }
+                                        LoaderUtility.showLoader(
+                                                context,
+                                                LoginPostRequests.updateInfo(
+                                                    oldPasswordController.text,
+                                                    _nameController.text,
+                                                    emailChanged()
+                                                        ? _emailController.text
+                                                        : '',
+                                                    phoneChanged()
+                                                        ? getPhoneNumberFull()
+                                                        : '',
+                                                    newPasswordController.text))
+                                            .then((s) async {
+                                          oldPasswordController.clear();
+                                          newPasswordController.clear();
+                                          confirmNewPasswordController.clear();
+
+                                          updateProfile(context);
+                                        }).catchError((e) {
+                                          CustomAlert.showCustomScaffoldMessenger(
+                                              context, e.toString(), AlertType.error);
+                                        });
+                                      },
+                                    ),
+                                  ],
+                                ),
                               ),
                             ],
                           ),
-                          Visibility(
-                              visible: showDisableConfirm,
-                              child: Padding(
-                                padding: EdgeInsets.symmetric(vertical: 15.h),
-                                child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
+                          const SizedBox(height: 16),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              ChamferedTextWidget(
+                                text: "AUTHENTICATION",
+                                fillColor: Provider.of<ThemeNotifier>(context)
+                                    .currentTheme
+                                    .bgColor,
+                                bgColor: Provider.of<ThemeNotifier>(context)
+                                    .currentTheme
+                                    .profileChamferColor,
+                                textColor: Provider.of<ThemeNotifier>(context)
+                                    .currentTheme
+                                    .drawerHeadingColor,
+                                // text: "EEFWEFEW",
+                                borderColor: Provider.of<ThemeNotifier>(context)
+                                    .currentTheme
+                                    .profileBorderColor,
+                              ),
+                              Container(
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal: 11.w, vertical: 13.h),
+                                  decoration: BoxDecoration(
+                                      border: Border.all(
+                                    color: Provider.of<ThemeNotifier>(context)
+                                        .currentTheme
+                                        .profileBorderColor,
+                                    width: 3.minSp,
+                                  )),
+                                  child: Column(
                                     children: [
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Padding(
+                                            padding: EdgeInsets.only(left: 8.w),
+                                            child: Text(
+                                              "Two Factor Authentication",
+                                              style: GoogleFonts.roboto(
+                                                fontSize: ThemeNotifier.medium.minSp,
+                                                color: Provider.of<ThemeNotifier>(context)
+                                                    .currentTheme
+                                                    .basicAdvanceTextColor,
+                                              ),
+                                            ),
+                                          ),
+                                          ToggleButtonCustom(
+                                            key: UniqueKey(),
+                                            index: is2FAEnabled ? 1 : 0,
+                                            dontChangeImmediately: true,
+                                            tabs: const ["NO", "YES"],
+                                            onTap: (int newIndex) {
+                                              if (newIndex == 1) {
+                                                if (!is2FAEnabled) {
+                                                  setState(() {
+                                                    showAuthenticationDialog = true;
+                                                    showDisableConfirm = false;
+                                                  });
+                                                }
+                                              } else {
+                                                if (is2FAEnabled) {
+                                                  setState(() {
+                                                    showDisableConfirm = true;
+                                                    showAuthenticationDialog = false;
+                                                  });
+                                                }
+                                              }
+                                            },
+                                            backgroundColor:
+                                                Provider.of<ThemeNotifier>(context)
+                                                    .currentTheme
+                                                    .toggleColor,
+                                            selectedTextColor: Colors.white,
+                                            unselectedTextColor:
+                                                Provider.of<ThemeNotifier>(context)
+                                                    .currentTheme
+                                                    .tableText,
+                                            width: 112,
+                                            height: 30,
+                                            smallerHeight: 25,
+                                            smallerWidth: 53,
+                                            fontSize: ThemeNotifier.extrasmall,
+                                            leftGap: 3,
+                                            verticalGap: 2.5,
+                                            tabColor: CommonColors.red,
+                                            tabColor2: const Color(0xFF00BC8A),
+                                          ),
+                                        ],
+                                      ),
+                                      Visibility(
+                                          visible: showDisableConfirm,
+                                          child: Padding(
+                                            padding: EdgeInsets.symmetric(vertical: 15.h),
+                                            child: Row(
+                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                children: [
+                                                  CustomButton(
+                                                    text: "CANCEL",
+                                                    onPressed: () {
+                                                      setState(() {
+                                                        showDisableConfirm = false;
+                                                      });
+                                                    },
+                                                    isRed: true,
+                                                  ),
+                                                  SizedBox(width: 40.w),
+                                                  CustomButton(
+                                                    text: "CONFIRM",
+                                                    onPressed: () {
+                                                      if (NudronRandomStuff
+                                                          .isAuthEnabled.value) {
+                                                        LoaderUtility.showLoader(
+                                                                context,
+                                                                LoginPostRequests
+                                                                    .disableTwoFactorAuth())
+                                                            .then((s) {
+                                                          NudronRandomStuff
+                                                              .isAuthEnabled.value = false;
+                                                          setState(() {
+                                                            showDisableConfirm = false;
+                                                            is2FAEnabled = false;
+                                                          });
+                                                          CustomAlert
+                                                              .showCustomScaffoldMessenger(
+                                                                  context,
+                                                                  "Two Factor Authentication Disabled",
+                                                                  AlertType.success);
+                                                        }).catchError((e) {
+                                                          CustomAlert
+                                                              .showCustomScaffoldMessenger(
+                                                                  context,
+                                                                  e.toString(),
+                                                                  AlertType.error);
+                                                        });
+                                                      } else if (NudronRandomStuff
+                                                          .isBiometricEnabled.value) {
+                                                        disableBiometric()
+                                                            .then((value) {})
+                                                            .catchError((e) {
+                                                          CustomAlert
+                                                              .showCustomScaffoldMessenger(
+                                                                  context,
+                                                                  e.toString(),
+                                                                  AlertType.error);
+                                                        });
+                                                        showDisableConfirm = false;
+                                                      }
+                                                    },
+                                                  ),
+                                                ]),
+                                          )),
+                                      showAuthenticationDialog
+                                          ? TwoFADisabled(
+                                              closeFunction: () {
+                                                setState(() {
+                                                  showAuthenticationDialog = false;
+                                                });
+                                              },
+                                            )
+                                          : Container(),
+                                    ],
+                                  )),
+                            ],
+                          ),
+                          const SizedBox(
+                            height: 16,
+                          ),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              ChamferedTextWidget(
+                                text: "ADD PROJECT",
+                                fillColor: Provider.of<ThemeNotifier>(context)
+                                    .currentTheme
+                                    .bgColor,
+                                bgColor: Provider.of<ThemeNotifier>(context)
+                                    .currentTheme
+                                    .profileChamferColor,
+                                textColor: Provider.of<ThemeNotifier>(context)
+                                    .currentTheme
+                                    .drawerHeadingColor,
+                                // text: "EEFWEFEW",
+                                borderColor: Provider.of<ThemeNotifier>(context)
+                                    .currentTheme
+                                    .profileBorderColor,
+                              ),
+                              Container(
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal: 11.w, vertical: 13.h),
+                                  decoration: BoxDecoration(
+                                      border: Border.all(
+                                    color: Provider.of<ThemeNotifier>(context)
+                                        .currentTheme
+                                        .profileBorderColor,
+                                    width: 3.minSp,
+                                  )),
+                                  child: Column(
+                                    children: [
+                                      CustomTextField(
+                                        controller: _activationCodeController,
+                                        hintText: 'Enter activation code',
+                                        keyboardType: TextInputType.text,
+                                        prefixIcon: Padding(
+                                            padding: EdgeInsets.symmetric(horizontal: 16.w),
+                                            child: Icon(
+                                              Icons.key,
+                                              color: Provider.of<ThemeNotifier>(context)
+                                                  .currentTheme
+                                                  .textfieldHintColor,
+                                            )),
+                                        // suffixIcon: GestureDetector(
+                                        //   //clipboard paste
+                                        //     onTap: () {
+                                        //       FlutterClipboard.paste().then((value) {
+                                        //         String code = value.toString().split("=").last;
+                                        //         _activationCodeController.text = code;
+                                        //       });
+                                        //     },
+                                        //     child: Icon(
+                                        //       Icons.content_paste_go_outlined,
+                                        //       color: Provider.of<ThemeNotifier>(context)
+                                        //           .currentTheme
+                                        //           .textfieldHintColor,
+                                        //     )),
+                                      ),
+                                      SizedBox(height: 16.h),
                                       CustomButton(
-                                        text: "CANCEL",
-                                        onPressed: () {
-                                          setState(() {
-                                            showDisableConfirm = false;
+                                        text: "SUBMIT",
+                                        onPressed: () async {
+                                          if (_activationCodeController.text.isEmpty) {
+                                            CustomAlert.showCustomScaffoldMessenger(
+                                                context,
+                                                "Activation code cannot be empty",
+                                                AlertType.error);
+                                            return;
+                                          }
+
+                                          LoaderUtility.showLoader(
+                                                  context,
+                                                  LoginPostRequests.addProject(
+                                                      _activationCodeController.text))
+                                              .then((s) async {
+                                            BlocProvider.of<DashboardBloc>(context,
+                                                    listen: false)
+                                                .checkAndAddProject(s);
+                                            _activationCodeController.clear();
+                                          }).catchError((e) {
+                                            CustomAlert.showCustomScaffoldMessenger(
+                                                context, e.toString(), AlertType.error);
+                                          });
+                                        },
+                                      ),
+                                    ],
+                                  )),
+                            ],
+                          ),
+                          const SizedBox(
+                            height: 16,
+                          ),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              ChamferedTextWidget(
+                                text: "LOGOUT",
+                                fillColor: Provider.of<ThemeNotifier>(context)
+                                    .currentTheme
+                                    .bgColor,
+                                bgColor: Provider.of<ThemeNotifier>(context)
+                                    .currentTheme
+                                    .profileChamferColor,
+                                textColor: Provider.of<ThemeNotifier>(context)
+                                    .currentTheme
+                                    .drawerHeadingColor,
+                                // text: "EEFWEFEW",
+                                borderColor: Provider.of<ThemeNotifier>(context)
+                                    .currentTheme
+                                    .profileBorderColor,
+                              ),
+                              Container(
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal: 11.w, vertical: 13.h),
+                                  decoration: BoxDecoration(
+                                      border: Border.all(
+                                    color: Provider.of<ThemeNotifier>(context)
+                                        .currentTheme
+                                        .profileBorderColor,
+                                    width: 3.minSp,
+                                  )),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Padding(
+                                        padding: EdgeInsets.only(left: 8.w),
+                                        child: Text(
+                                          "Log out from this app",
+                                          style: GoogleFonts.roboto(
+                                            fontSize: ThemeNotifier.medium.minSp,
+                                            color: Provider.of<ThemeNotifier>(context)
+                                                .currentTheme
+                                                .basicAdvanceTextColor,
+                                          ),
+                                        ),
+                                      ),
+                                      CustomButton(
+                                        text: "LOGOUT",
+                                        dynamicWidth: true,
+                                        // width: 154.w,
+                                        onPressed: () async {
+                                          LoaderUtility.showLoader(
+                                                  context, NudronRandomStuff.logout())
+                                              .then((s) {
+                                            CustomAlert.showCustomScaffoldMessenger(
+                                                context,
+                                                "Logged out successfully!",
+                                                AlertType.success);
+                                          }).catchError((e) {
+                                            CustomAlert.showCustomScaffoldMessenger(
+                                                context, e.toString(), AlertType.error);
                                           });
                                         },
                                         isRed: true,
                                       ),
-                                      SizedBox(width: 40.w),
-                                      CustomButton(
-                                        text: "CONFIRM",
-                                        onPressed: () {
-                                          if (NudronRandomStuff
-                                              .isAuthEnabled.value) {
-                                            LoaderUtility.showLoader(
-                                                    context,
-                                                    LoginPostRequests
-                                                        .disableTwoFactorAuth())
-                                                .then((s) {
-                                              NudronRandomStuff
-                                                  .isAuthEnabled.value = false;
-                                              setState(() {
-                                                showDisableConfirm = false;
-                                                is2FAEnabled = false;
-                                              });
-                                              CustomAlert
-                                                  .showCustomScaffoldMessenger(
-                                                      context,
-                                                      "Two Factor Authentication Disabled",
-                                                      AlertType.success);
-                                            }).catchError((e) {
-                                              CustomAlert
-                                                  .showCustomScaffoldMessenger(
-                                                      context,
-                                                      e.toString(),
-                                                      AlertType.error);
-                                            });
-                                          } else if (NudronRandomStuff
-                                              .isBiometricEnabled.value) {
-                                            disableBiometric()
-                                                .then((value) {})
-                                                .catchError((e) {
-                                              CustomAlert
-                                                  .showCustomScaffoldMessenger(
-                                                      context,
-                                                      e.toString(),
-                                                      AlertType.error);
-                                            });
-                                            showDisableConfirm = false;
-                                          }
-                                        },
-                                      ),
-                                    ]),
-                              )),
-                          showAuthenticationDialog
-                              ? TwoFADisabled(
-                                  closeFunction: () {
-                                    setState(() {
-                                      showAuthenticationDialog = false;
-                                    });
-                                  },
-                                )
-                              : Container(),
-                        ],
-                      )),
-                ],
-              ),
-              const SizedBox(
-                height: 16,
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ChamferedTextWidget(
-                    text: "ADD PROJECT",
-                    fillColor: Provider.of<ThemeNotifier>(context)
-                        .currentTheme
-                        .bgColor,
-                    bgColor: Provider.of<ThemeNotifier>(context)
-                        .currentTheme
-                        .profileChamferColor,
-                    textColor: Provider.of<ThemeNotifier>(context)
-                        .currentTheme
-                        .drawerHeadingColor,
-                    // text: "EEFWEFEW",
-                    borderColor: Provider.of<ThemeNotifier>(context)
-                        .currentTheme
-                        .profileBorderColor,
-                  ),
-                  Container(
-                      padding: EdgeInsets.symmetric(
-                          horizontal: 11.w, vertical: 13.h),
-                      decoration: BoxDecoration(
-                          border: Border.all(
-                        color: Provider.of<ThemeNotifier>(context)
-                            .currentTheme
-                            .profileBorderColor,
-                        width: 3.minSp,
-                      )),
-                      child: Column(
-                        children: [
-                          CustomTextField(
-                            controller: _activationCodeController,
-                            hintText: 'Enter activation code',
-                            keyboardType: TextInputType.text,
-                            prefixIcon: Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 16.w),
-                                child: Icon(
-                                  Icons.key,
-                                  color: Provider.of<ThemeNotifier>(context)
-                                      .currentTheme
-                                      .textfieldHintColor,
-                                )),
-                            // suffixIcon: GestureDetector(
-                            //   //clipboard paste
-                            //     onTap: () {
-                            //       FlutterClipboard.paste().then((value) {
-                            //         String code = value.toString().split("=").last;
-                            //         _activationCodeController.text = code;
-                            //       });
-                            //     },
-                            //     child: Icon(
-                            //       Icons.content_paste_go_outlined,
-                            //       color: Provider.of<ThemeNotifier>(context)
-                            //           .currentTheme
-                            //           .textfieldHintColor,
-                            //     )),
-                          ),
-                          SizedBox(height: 16.h),
-                          CustomButton(
-                            text: "SUBMIT",
-                            onPressed: () async {
-                              if (_activationCodeController.text.isEmpty) {
-                                CustomAlert.showCustomScaffoldMessenger(
-                                    context,
-                                    "Activation code cannot be empty",
-                                    AlertType.error);
-                                return;
-                              }
+                                    ],
+                                  )),
 
-                              LoaderUtility.showLoader(
-                                      context,
-                                      LoginPostRequests.addProject(
-                                          _activationCodeController.text))
-                                  .then((s) async {
-                                BlocProvider.of<DashboardBloc>(context,
-                                        listen: false)
-                                    .checkAndAddProject(s);
-                                _activationCodeController.clear();
-                              }).catchError((e) {
-                                CustomAlert.showCustomScaffoldMessenger(
-                                    context, e.toString(), AlertType.error);
-                              });
-                            },
+                              // const MenuBarContainer(
+                              //     "Global Logout", double.infinity, 36.19),
+                            ],
                           ),
-                        ],
-                      )),
-                ],
-              ),
-              const SizedBox(
-                height: 16,
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ChamferedTextWidget(
-                    text: "GLOBAL LOGOUT",
-                    fillColor: Provider.of<ThemeNotifier>(context)
-                        .currentTheme
-                        .bgColor,
-                    bgColor: Provider.of<ThemeNotifier>(context)
-                        .currentTheme
-                        .profileChamferColor,
-                    textColor: Provider.of<ThemeNotifier>(context)
-                        .currentTheme
-                        .drawerHeadingColor,
-                    // text: "EEFWEFEW",
-                    borderColor: Provider.of<ThemeNotifier>(context)
-                        .currentTheme
-                        .profileBorderColor,
-                  ),
-                  Container(
-                      padding: EdgeInsets.symmetric(
-                          horizontal: 11.w, vertical: 13.h),
-                      decoration: BoxDecoration(
-                          border: Border.all(
-                        color: Provider.of<ThemeNotifier>(context)
-                            .currentTheme
-                            .profileBorderColor,
-                        width: 3.minSp,
-                      )),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Padding(
-                            padding: EdgeInsets.only(left: 8.w),
-                            child: Text(
-                              "Log out of all devices",
-                              style: GoogleFonts.roboto(
-                                fontSize: ThemeNotifier.medium.minSp,
-                                color: Provider.of<ThemeNotifier>(context)
+                          const SizedBox(
+                            height: 16,
+                          ),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              ChamferedTextWidget(
+                                text: "GLOBAL LOGOUT",
+                                fillColor: Provider.of<ThemeNotifier>(context)
                                     .currentTheme
-                                    .basicAdvanceTextColor,
+                                    .bgColor,
+                                bgColor: Provider.of<ThemeNotifier>(context)
+                                    .currentTheme
+                                    .profileChamferColor,
+                                textColor: Provider.of<ThemeNotifier>(context)
+                                    .currentTheme
+                                    .drawerHeadingColor,
+                                // text: "EEFWEFEW",
+                                borderColor: Provider.of<ThemeNotifier>(context)
+                                    .currentTheme
+                                    .profileBorderColor,
                               ),
-                            ),
-                          ),
-                          CustomButton(
-                            text: "GLOBAL LOGOUT",
-                            dynamicWidth: true,
-                            // width: 154.w,
-                            onPressed: () async {
-                              LoaderUtility.showLoader(
-                                      context, LoginPostRequests.globalLogout())
-                                  .then((s) {
-                                CustomAlert.showCustomScaffoldMessenger(
-                                    context,
-                                    "Logged out of all devices",
-                                    AlertType.success);
-                              }).catchError((e) {
-                                CustomAlert.showCustomScaffoldMessenger(
-                                    context, e.toString(), AlertType.error);
-                              });
-                            },
-                            isRed: true,
-                          ),
-                        ],
-                      )),
+                              Container(
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal: 11.w, vertical: 13.h),
+                                  decoration: BoxDecoration(
+                                      border: Border.all(
+                                    color: Provider.of<ThemeNotifier>(context)
+                                        .currentTheme
+                                        .profileBorderColor,
+                                    width: 3.minSp,
+                                  )),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Padding(
+                                        padding: EdgeInsets.only(left: 8.w),
+                                        child: Text(
+                                          "Log out of all devices",
+                                          style: GoogleFonts.roboto(
+                                            fontSize: ThemeNotifier.medium.minSp,
+                                            color: Provider.of<ThemeNotifier>(context)
+                                                .currentTheme
+                                                .basicAdvanceTextColor,
+                                          ),
+                                        ),
+                                      ),
+                                      CustomButton(
+                                        text: "GLOBAL LOGOUT",
+                                        dynamicWidth: true,
+                                        // width: 154.w,
+                                        onPressed: () async {
+                                          LoaderUtility.showLoader(
+                                                  context, LoginPostRequests.globalLogout())
+                                              .then((s) {
+                                            CustomAlert.showCustomScaffoldMessenger(
+                                                context,
+                                                "Logged out of all devices",
+                                                AlertType.success);
+                                          }).catchError((e) {
+                                            CustomAlert.showCustomScaffoldMessenger(
+                                                context, e.toString(), AlertType.error);
+                                          });
+                                        },
+                                        isRed: true,
+                                      ),
+                                    ],
+                                  )),
 
-                  // const MenuBarContainer(
-                  //     "Global Logout", double.infinity, 36.19),
-                ],
+                              // const MenuBarContainer(
+                              //     "Global Logout", double.infinity, 36.19),
+                            ],
+                          ),
+                          const SizedBox(
+                            height: 16,
+                          ),
+                        ])),
+                  ),
+                ),
               ),
-            ])),
+              Container(
+                height: 3.h,
+                color: CommonColors.blue,
+              ),
+            ],
+          );
+        }
       );
     });
   }

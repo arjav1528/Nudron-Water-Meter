@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
@@ -16,33 +15,37 @@ class HeaderWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return title[0] != '!'
-        ? Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.robotoMono(
-              fontSize: ThemeNotifier.medium.minSp,
-              fontWeight: FontWeight.bold,
-              color: Provider.of<ThemeNotifier>(context)
-                  .currentTheme
-                  .gridHeadingColor,
-              height: 1.5,
-              // Adjusting line height for consistency
-              letterSpacing:
-                  0.5, // Ensure this matches any spacing used in your Text widget
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 4),
+      child: title[0] != '!'
+          ? Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.robotoMono(
+                fontSize: ThemeNotifier.medium.minSp,
+                fontWeight: FontWeight.bold,
+                color: Provider.of<ThemeNotifier>(context)
+                    .currentTheme
+                    .gridHeadingColor,
+                height: 1.5,
+                // Adjusting line height for consistency
+                letterSpacing:
+                    0.5, // Ensure this matches any spacing used in your Text widget
+              ),
+            )
+          : CustomIconButton(
+              tooltipMessage: title[1] == 'A'
+                  ? DataPostRequests.getIconNamesForAlerts(int.parse(title[3]))
+                  : DataPostRequests.getIconNamesForStatus(int.parse(title[3])),
+              iconAsset:
+                  'assets/icons/${title[1].toLowerCase()}${title[3]}.svg',
+              onTap: () {
+                print('Icon tapped');
+                // Do something
+              },
             ),
-          )
-        : CustomIconButton(
-            tooltipMessage: title[1] == 'A'
-                ? DataPostRequests.getIconNamesForAlerts(int.parse(title[3]))
-                : DataPostRequests.getIconNamesForStatus(int.parse(title[3])),
-            iconAsset: 'assets/icons/${title[1].toLowerCase()}${title[3]}.svg',
-            onTap: () {
-              print('Icon tapped');
-              // Do something
-            },
-          );
+    );
   }
 }
 
@@ -115,7 +118,9 @@ class CustomIconButton extends StatelessWidget {
         text: tooltipMessage,
         style: GoogleFonts.robotoMono(
           fontSize: ThemeNotifier.medium.minSp,
-          color: Provider.of<ThemeNotifier>(context,listen: false).currentTheme.gridHeadingColor,
+          color: Provider.of<ThemeNotifier>(context, listen: false)
+              .currentTheme
+              .gridHeadingColor,
         ),
       ),
       textDirection: TextDirection.ltr,
@@ -130,11 +135,13 @@ class CustomIconButton extends StatelessWidget {
 
     // Calculate the start point for the tooltip
     double leftOffset = position.dx - halfTooltipWidth;
-    leftOffset = leftOffset < 0 ? 8.0 : leftOffset;  // Ensure it doesn't go off the left edge
+    leftOffset = leftOffset < 0
+        ? 8.0
+        : leftOffset; // Ensure it doesn't go off the left edge
 
     // Adjust if it goes beyond the screen width
-    if (leftOffset + fullTooltipWidth+25.minSp > screenWidth) {
-      leftOffset = screenWidth - fullTooltipWidth-25.minSp;
+    if (leftOffset + fullTooltipWidth + 25.minSp > screenWidth) {
+      leftOffset = screenWidth - fullTooltipWidth - 25.minSp;
     }
 
     final overlay = Overlay.of(context);
@@ -154,7 +161,9 @@ class CustomIconButton extends StatelessWidget {
               tooltipMessage,
               style: GoogleFonts.robotoMono(
                 fontSize: ThemeNotifier.medium.minSp,
-                color: Provider.of<ThemeNotifier>(context).currentTheme.gridHeadingColor,
+                color: Provider.of<ThemeNotifier>(context)
+                    .currentTheme
+                    .gridHeadingColor,
               ),
             ),
           ),
@@ -168,6 +177,4 @@ class CustomIconButton extends StatelessWidget {
       overlayEntry.remove();
     });
   }
-
-
 }

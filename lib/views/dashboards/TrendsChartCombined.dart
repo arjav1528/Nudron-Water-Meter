@@ -25,6 +25,10 @@ class _TrendsChartCombinedState extends State<TrendsChartCombined> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
+        Container(
+          height: 3.h,
+          color: CommonColors.yellow,
+        ),
         const Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -54,7 +58,7 @@ class _TrendsChartCombinedState extends State<TrendsChartCombined> {
               key: UniqueKey(),
             );
 
-            return Container();
+            // return Container();
           }),
         ),
         Container(
@@ -70,13 +74,14 @@ class _TrendsChartCombinedState extends State<TrendsChartCombined> {
             return false;
           }, builder: (context, state) {
             return TrendsTable(
-              key: UniqueKey(),
+              // key: UniqueKey(),
             );
+            // return Container();
           }),
         ),
          Container(
-          height: 2.h,
-          color: const Color(0xFFB3B3B3),
+          height: 3.h,
+          color: CommonColors.yellow,
         ),
       ],
     );

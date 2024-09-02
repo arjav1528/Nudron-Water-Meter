@@ -86,10 +86,10 @@ class _CustomMonthDropdownState extends State<CustomMonthDropdown>
                     Expanded(
                       child: Text(
                         BlocProvider.of<DashboardBloc>(context)
-                            .convertMonthNumberToText(selectedMonth),
-                        style: GoogleFonts.roboto(
-                          fontSize: ThemeNotifier.large.minSp,
-                          fontWeight: FontWeight.w500,
+                            .convertMonthNumberToText(selectedMonth).toUpperCase(),
+                        style: GoogleFonts.robotoMono(
+                          fontSize: ThemeNotifier.small.minSp,
+                          // fontWeight: FontWeight.w500,
                           color: Provider.of<ThemeNotifier>(context)
                               .currentTheme
                               .basicAdvanceTextColor,

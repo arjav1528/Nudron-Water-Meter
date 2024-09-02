@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:water_metering/main.dart';
 import 'package:water_metering/utils/alert_message.dart';
 import 'package:water_metering/utils/excel_helpers.dart';
@@ -182,7 +183,8 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     // return "${date.year}-${date.month}-${date.day}";
     //day number is day from 1/1/2020
     var date = DateTime.utc(2020, 1, 1).add(Duration(days: dayNumber));
-    return "${date.day}-${date.month}-${date.year}";
+    //DATE FORMAT: 01-01-2020
+    return DateFormat('dd-MMM-yy').format(date);
   }
 
   modifyChartData(var chartData) {
