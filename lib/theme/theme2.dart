@@ -147,7 +147,7 @@ class ThemeNotifier with ChangeNotifier {
       editIconBG: const Color(0xFF595959),
       gridHeadingColor: const Color(0xFFDBDBDB),
       toggleColor: const Color(0xFF434343),
-      dialogBG: const Color(0xFF272727),
+      dialogBG:  Color(0xFF0A0A0A),
       loginTitleColor: const Color(0xffCCCDCD),
       inactiveBottomNavbarIconColor: const Color(0xFFDCDCDC),
       iconColor: const Color(0xFFA9A9A9),

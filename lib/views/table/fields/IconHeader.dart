@@ -82,24 +82,25 @@ class CustomIconButton extends StatelessWidget {
           highlightColor: Provider.of<ThemeNotifier>(context, listen: false)
               .currentTheme
               .splashColor,
-          child: Container(
-            // width: 30.minSp,
-            height: 25.h,
-            padding: EdgeInsets.symmetric(horizontal: 4.w),
-            decoration: BoxDecoration(
-              color: Colors.transparent,
-              borderRadius: BorderRadius.circular(2.minSp),
-            ),
-            child: SvgPicture.asset(
-              iconAsset,
-              width: 25.minSp,
-              height: 25.minSp,
-              // fit: BoxFit.contain,
-              // height: 16.minSp,
-              color: Provider.of<ThemeNotifier>(context, listen: false)
-                  .currentTheme
-                  .gridHeadingColor,
-              semanticsLabel: 'Icon',
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.w),
+            child: Container(
+              height: 25.h,
+              decoration: BoxDecoration(
+                color: Colors.transparent,
+                borderRadius: BorderRadius.circular(2.minSp),
+              ),
+              child: SvgPicture.asset(
+                iconAsset,
+                width: 25.minSp,
+                height: 25.minSp,
+                // fit: BoxFit.contain,
+                // height: 16.minSp,
+                color: Provider.of<ThemeNotifier>(context, listen: false)
+                    .currentTheme
+                    .gridHeadingColor,
+                semanticsLabel: 'Icon',
+              ),
             ),
           ),
         ),

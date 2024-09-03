@@ -174,8 +174,9 @@ class _DashboardPageState extends State<DashboardPage> {
                                                       context)
                                                   .currentTheme
                                                   .inactiveBottomNavbarIconColor,
-                                          size: 30.h,
+                                          size: 48.minSp,
                                         ),
+                                        SizedBox(height:0.minSp),
                                         Text(
                                           bottomNavTabs[index],
                                           style: GoogleFonts.roboto(
@@ -187,7 +188,7 @@ class _DashboardPageState extends State<DashboardPage> {
                                                     .currentTheme
                                                     .inactiveBottomNavbarIconColor,
                                             fontSize:
-                                                ThemeNotifier.medium.minSp,
+                                                13.minSp,
                                           ),
                                         ),
                                       ],

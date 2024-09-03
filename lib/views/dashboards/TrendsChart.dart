@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:flutter/cupertino.dart';
@@ -91,8 +92,8 @@ TooltipBehavior createCustomTooltipBehavior({
         }
 
         if (yearData != null) {
-          tooltipContent.add("Usage $year: ${yearData.usage}");
-          tooltipContent.add("Alerts $year: ${yearData.alerts}");
+          tooltipContent.add("US '${year.toString().substring(2)}: ${yearData.usage}");
+          tooltipContent.add("AL '${year.toString().substring(2)}: ${yearData.alerts}");
         }
       }
 
@@ -128,9 +129,9 @@ getLabelName(int year, bool isAlerts, bool isFullScreen) {
     }
   } else {
     if (isAlerts) {
-      return "Al' ${year.toString().substring(2)}";
+      return "AL '${year.toString().substring(2)}";
     } else {
-      return "Us' ${year.toString().substring(2)}";
+      return "US '${year.toString().substring(2)}";
     }
   }
 }
@@ -197,9 +198,8 @@ class _MonthlyChartState extends State<MonthlyChart> {
       allEntries[year] = monthlyEntries;
     }
 
-    alertMaximum = maxAlerts.toDouble() * 3;
-    usageMaximum = maxUsages.toDouble() * 1.1;
-
+    alertMaximum = customRound(maxAlerts.toDouble() * 3);
+    usageMaximum = customRound(maxUsages.toDouble() * 1.1);
     int colorIndex = 0;
     allEntries.forEach((year, entries) {
       series.add(ColumnSeries<Entries, String>(
@@ -265,6 +265,29 @@ class _MonthlyChartState extends State<MonthlyChart> {
       isDaily: false,
     );
   }
+}
+
+
+double customRound(double value) {
+  int numDigits = value.abs().toInt().toString().length;
+
+  // if (numDigits < 3) {
+  //   // Round to nearest multiple of 4 for numbers with fewer than 3 digits
+  //   return (value / 4).round() * 4;
+  // }
+
+  // Calculate the base for rounding based on the number of digits
+  int base = pow(10, numDigits - 1).toInt();
+
+  // If numDigits is odd, multiply base by 5 (to handle cases like 500, 5000, etc.)
+  if (numDigits % 2 == 0) {
+    base =base~/2.0;
+  }
+
+  // Round down to the nearest multiple of the calculated base
+  var a= ((value ~/ base) * base).toDouble();
+  print("$value, $a");
+  return a;
 }
 
 class DailyChart extends StatefulWidget {
@@ -371,8 +394,8 @@ class _DailyChartState extends State<DailyChart> {
         allEntries[year] = yearEntries;
       }
     }
-    alertMaximum = maxAlerts.toDouble() * 3;
-    usageMaximum = maxUsages.toDouble() * 1.1;
+    alertMaximum = customRound(maxAlerts.toDouble() * 3);
+    usageMaximum = customRound(maxUsages.toDouble() * 1.1);
 
     // Generating series for each year
     int seriesIndex = 0;
@@ -431,18 +454,29 @@ class _DailyChartState extends State<DailyChart> {
                     final themeNotifier = Provider.of<ThemeNotifier>(context);
                     return Row(
                       children: [
-                        Padding(
-                          padding: EdgeInsets.only(right: 5.w),
-                          child: GestureDetector(
+                        Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            splashColor: Provider.of<ThemeNotifier>(context)
+                                .currentTheme
+                                .splashColor,
+                            splashFactory: InkRipple.splashFactory,
+                            radius: 20.minSp,
+                            child: Container(
+                              height: 41.minSp,
+                              width: 41.minSp,
+                              child: Icon(
+                                Icons.arrow_back_sharp,
+                                size: 30.minSp,
+                                color: Provider.of<ThemeNotifier>(context)
+                                    .currentTheme
+                                    .basicAdvanceTextColor
+                                    .withOpacity(0.8),
+                              ),
+                            ),
                             onTap: () async {
                               switchBackToMonthly();
                             },
-                            child: Icon(
-                              Icons.arrow_back_sharp,
-                              color: themeNotifier
-                                  .currentTheme.basicAdvanceTextColor,
-                              size: 18.minSp,
-                            ),
                           ),
                         ),
                         Text(
@@ -487,6 +521,10 @@ class _TrendsChartState extends State<TrendsChart> {
   final GlobalKey chartKey = GlobalKey();
 
   Future<void> _saveChartAsImage() async {
+
+
+
+
     try {
       RenderRepaintBoundary boundary =
           chartKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
@@ -571,263 +609,233 @@ class BasicChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, constriants) {
-      return series.isEmpty
-          ? NoEntries()
-          : Container(
-              color: Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
-              child: Column(
-                children: [
-                  Container(
-                    // color:Colors.green,
-                    // height: 25.h,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          "USAGE",
-                          style: GoogleFonts.robotoMono(
-                            fontSize: ThemeNotifier.small.minSp,
-                            color: Provider.of<ThemeNotifier>(context)
-                                .currentTheme
-                                .basicAdvanceTextColor,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        Row(
-                          children: [
-                            middleWidget,
-                            InkWell(
-                              splashColor: Provider.of<ThemeNotifier>(context)
+    return GestureDetector(
+      onTap: () {
+        FocusScope.of(context).unfocus();
+      },
+      child: LayoutBuilder(builder: (context, constriants) {
+        return series.isEmpty
+            ? NoEntries()
+            : Container(
+                color: Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
+                child: Column(
+                  children: [
+                    Container(
+                      // color:Colors.green,
+                      // height: 25.h,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            "USAGE(L)",
+                            style: GoogleFonts.robotoMono(
+                              fontSize: ThemeNotifier.small.minSp,
+                              color: Provider.of<ThemeNotifier>(context)
                                   .currentTheme
-                                  .splashColor,
-                              splashFactory: InkRipple.splashFactory,
-                              radius: 20.minSp,
-                              child: Container(
-                                height: 41.minSp,
-                                width: 41.minSp,
-                                child: Icon(
-                                  Icons.save,
-                                  size: 30.minSp,
-                                  color: Provider.of<ThemeNotifier>(context)
+                                  .basicAdvanceTextColor,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          Row(
+                            children: [
+                              middleWidget,
+                              Material(
+                                color: Colors.transparent,
+                                child: InkWell(
+                                  splashColor: Provider.of<ThemeNotifier>(context)
                                       .currentTheme
-                                      .basicAdvanceTextColor
-                                      .withOpacity(0.8),
+                                      .splashColor,
+                                  splashFactory: InkRipple.splashFactory,
+                                  radius: 20.minSp,
+                                  child: Container(
+                                    height: 41.minSp,
+                                    width: 41.minSp,
+                                    child: Icon(
+                                      Icons.save,
+                                      size: 30.minSp,
+                                      color: Provider.of<ThemeNotifier>(context)
+                                          .currentTheme
+                                          .basicAdvanceTextColor
+                                          .withOpacity(0.8),
+                                    ),
+                                  ),
+                                  onTap: () async {
+                                    bool confirm = await showDialog(
+                                      context: context,
+                                      builder: (context2) {
+                                        return ConfirmationDialog(
+                                          heading: "Export image",
+                                          message:
+                                              "Do you want to save this chart as an image?"
+                                                  .toUpperCase(),
+                                        );
+                                      },
+                                    );
+
+                                    if (confirm == true) {
+                                      onSaveChart();
+                                    }
+                                  },
                                 ),
                               ),
-                              onTap: () async {
-                                bool confirm = await showDialog(
-                                  context: context,
-                                  builder: (context2) {
-                                    return ConfirmationDialog(
-                                      heading: "Export image",
-                                      message:
-                                          "Do you want to save this chart as an image?"
-                                              .toUpperCase(),
-                                    );
-                                  },
-                                );
-
-                                if (confirm == true) {
-                                  onSaveChart();
-                                }
-                              },
-                            ),
-                            if (!isFullScreen)
-                              InkWell(
-                                splashColor: Provider.of<ThemeNotifier>(context)
-                                    .currentTheme
-                                    .splashColor,
-                                splashFactory: InkRipple.splashFactory,
-                                radius: 20.minSp,
-                                child: Container(
-                                  height: 41.minSp,
-                                  width: 41.minSp,
-                                  child: Icon(
-                                    Icons.zoom_out_map,
-                                    size: 30.minSp,
-                                    color: Provider.of<ThemeNotifier>(context)
+                              if (!isFullScreen)
+                                Material(
+                                  color: Colors.transparent,
+                                  child: InkWell(
+                                    splashColor: Provider.of<ThemeNotifier>(context)
                                         .currentTheme
-                                        .basicAdvanceTextColor
-                                        .withOpacity(0.8),
-                                  ),
-                                ),
-                                onTap: () async {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context2) => BlocProvider.value(
-                                        value: BlocProvider.of<DashboardBloc>(
-                                            context),
-                                        child: Scaffold(
-                                          backgroundColor:
-                                              Provider.of<ThemeNotifier>(
-                                                      context)
-                                                  .currentTheme
-                                                  .bgColor,
-                                          appBar: AppBar(
-                                            backgroundColor:
-                                                Provider.of<ThemeNotifier>(
-                                                        context)
-                                                    .currentTheme
-                                                    .bgColor,
-                                            leading: IconButton(
-                                              icon: Icon(
-                                                Icons.arrow_back,
-                                                color:
+                                        .splashColor,
+                                    splashFactory: InkRipple.splashFactory,
+                                    radius: 20.minSp,
+                                    child: Container(
+                                      height: 41.minSp,
+                                      width: 41.minSp,
+                                      child: Icon(
+                                        Icons.zoom_out_map,
+                                        size: 30.minSp,
+                                        color: Provider.of<ThemeNotifier>(context)
+                                            .currentTheme
+                                            .basicAdvanceTextColor
+                                            .withOpacity(0.8),
+                                      ),
+                                    ),
+                                    onTap: () async {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context2) => BlocProvider.value(
+                                            value: BlocProvider.of<DashboardBloc>(
+                                                context),
+                                            child: Scaffold(
+                                              backgroundColor:
+                                                  Provider.of<ThemeNotifier>(
+                                                          context)
+                                                      .currentTheme
+                                                      .bgColor,
+                                              appBar: AppBar(
+                                                backgroundColor:
                                                     Provider.of<ThemeNotifier>(
                                                             context)
                                                         .currentTheme
-                                                        .basicAdvanceTextColor,
+                                                        .bgColor,
+                                                leading: IconButton(
+                                                  icon: Icon(
+                                                    Icons.arrow_back,
+                                                    color:
+                                                        Provider.of<ThemeNotifier>(
+                                                                context)
+                                                            .currentTheme
+                                                            .basicAdvanceTextColor,
+                                                  ),
+                                                  onPressed: () {
+                                                    Navigator.pop(context2);
+                                                  },
+                                                ),
+                                                title: Text('Fullscreen Chart',
+                                                    style: TextStyle(
+                                                        color: Provider.of<
+                                                                    ThemeNotifier>(
+                                                                context)
+                                                            .currentTheme
+                                                            .basicAdvanceTextColor)),
                                               ),
-                                              onPressed: () {
-                                                Navigator.pop(context2);
-                                              },
-                                            ),
-                                            title: Text('Fullscreen Chart',
-                                                style: TextStyle(
-                                                    color: Provider.of<
-                                                                ThemeNotifier>(
-                                                            context)
-                                                        .currentTheme
-                                                        .basicAdvanceTextColor)),
-                                          ),
-                                          body: Center(
-                                            child: RotatedBox(
-                                              quarterTurns: 1,
-                                              // Rotate 90 degrees
-                                              child: TrendsChart(
-                                                  isFullScreen: true),
+                                              body: Center(
+                                                child: RotatedBox(
+                                                  quarterTurns: 1,
+                                                  // Rotate 90 degrees
+                                                  child: TrendsChart(
+                                                      isFullScreen: true),
+                                                ),
+                                              ),
                                             ),
                                           ),
                                         ),
-                                      ),
-                                    ),
-                                  );
-                                },
-                              ),
-                          ],
-                        ),
-                        Text(
-                          "ALERTS",
-                          style: GoogleFonts.robotoMono(
+                                      );
+                                    },
+                                  ),
+                                ),
+                            ],
+                          ),
+                          Text(
+                            "ALERTS",
+                            style: GoogleFonts.robotoMono(
+                              fontSize: ThemeNotifier.small.minSp,
+                              color: Provider.of<ThemeNotifier>(context)
+                                  .currentTheme
+                                  .basicAdvanceTextColor,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    // width: isFullScreen
+                    //     ? constriants.maxWidth
+                    //     : constriants.maxWidth * 1.5,
+                    Expanded(
+                      // height: constriants.maxHeight -25,
+                      child: SfCartesianChart(
+                        plotAreaBorderWidth: 0,
+                        margin: const EdgeInsets.only(top: 0),
+                        legend: Legend(
+                          isVisible: true,
+                          textStyle: GoogleFonts.roboto(
                             fontSize: ThemeNotifier.small.minSp,
                             color: Provider.of<ThemeNotifier>(context)
                                 .currentTheme
                                 .basicAdvanceTextColor,
-                            fontWeight: FontWeight.bold,
                           ),
+                          position: LegendPosition.bottom,
+                          itemPadding: 10.w,
+                          orientation: LegendItemOrientation.horizontal,
+                          overflowMode: LegendItemOverflowMode.wrap,
                         ),
-                      ],
-                    ),
-                  ),
-                  // width: isFullScreen
-                  //     ? constriants.maxWidth
-                  //     : constriants.maxWidth * 1.5,
-                  Expanded(
-                    // height: constriants.maxHeight -25,
-                    child: SfCartesianChart(
-                      plotAreaBorderWidth: 0,
-                      margin: const EdgeInsets.only(top: 0),
-                      legend: Legend(
-                        isVisible: true,
-                        textStyle: GoogleFonts.roboto(
-                          fontSize: ThemeNotifier.small.minSp,
-                          color: Provider.of<ThemeNotifier>(context)
-                              .currentTheme
-                              .basicAdvanceTextColor,
+                        zoomPanBehavior: ZoomPanBehavior(
+                          enablePanning: true,
+                          enablePinching: true,
+                          zoomMode: ZoomMode.x,
+                          enableMouseWheelZooming: true,
+                          enableDoubleTapZooming: false,
+                          enableSelectionZooming: false,
                         ),
-                        position: LegendPosition.bottom,
-                        itemPadding: 10.w,
-                        orientation: LegendItemOrientation.horizontal,
-                        overflowMode: LegendItemOverflowMode.wrap,
-                      ),
-                      zoomPanBehavior: ZoomPanBehavior(
-                        enablePanning: true,
-                        enablePinching: true,
-                        zoomMode: ZoomMode.x,
-                        enableMouseWheelZooming: true,
-                        enableDoubleTapZooming: false,
-                        enableSelectionZooming: false,
-                      ),
-                      primaryXAxis: CategoryAxis(
-                        placeLabelsNearAxisLine: true,
-                        initialVisibleMinimum: isFullScreen ? null : -0.5,
-                        initialVisibleMaximum: isFullScreen
-                            ? null
-                            : isDaily
-                                ? 6
-                                : 6,
-                        axisLine: const AxisLine(width: 0),
-                        labelStyle: GoogleFonts.roboto(
-                          fontSize: ThemeNotifier.small.minSp,
-                          color: Provider.of<ThemeNotifier>(context)
-                              .currentTheme
-                              .basicAdvanceTextColor,
-                        ),
-                        majorGridLines: MajorGridLines(
-                            width: 0.w,
-                            color: Provider.of<ThemeNotifier>(context)
-                                .currentTheme
-                                .gridLineColor),
-                        minimum: 0,
-                        maximum: isDaily
-                            ? DateTime(2020, selectedMonth.value + 1, 0)
-                                    .day
-                                    .toDouble() -
-                                1
-                            : 11,
-                        // Adjusted for daily or monthly
-                        interval: 1,
-                      ),
-                      primaryYAxis: NumericAxis(
-                        axisLine: const AxisLine(width: 0),
-                        numberFormat: NumberFormat.compact(),
-                        desiredIntervals: 3,
-
-                        majorGridLines: MajorGridLines(
-                            width: 0.5.w,
-                            color: Provider.of<ThemeNotifier>(context)
-                                .currentTheme
-                                .gridLineColor),
-                        labelStyle: GoogleFonts.roboto(
-                          fontSize: ThemeNotifier.small.minSp,
-                          color: Provider.of<ThemeNotifier>(context)
-                              .currentTheme
-                              .basicAdvanceTextColor,
-                        ),
-                        opposedPosition: false,
-                        name: 'waterUsage',
-                        minimum: 0,
-                        // maximumLabels: 3,
-                        maximum: usageMaximum,
-                        title: AxisTitle(
-                          text: '',
-                          textStyle: TextStyle(
+                        primaryXAxis: CategoryAxis(
+                          placeLabelsNearAxisLine: true,
+                          initialVisibleMinimum: isFullScreen ? null : -0.5,
+                          initialVisibleMaximum: isFullScreen
+                              ? null
+                              : isDaily
+                                  ? 6
+                                  : 6,
+                          axisLine: const AxisLine(width: 0),
+                          labelStyle: GoogleFonts.roboto(
+                            fontSize: ThemeNotifier.small.minSp,
                             color: Provider.of<ThemeNotifier>(context)
                                 .currentTheme
                                 .basicAdvanceTextColor,
-                            fontFamily: 'Roboto',
-                            fontSize: 12,
                           ),
-                        ),
-                      ),
-                      axes: <ChartAxis>[
-                        NumericAxis(
-                          axisLine: const AxisLine(width: 0),
-                          numberFormat: NumberFormat.compact(),
-                          opposedPosition: true,
-                          desiredIntervals: 3,
-
-                          // labelAlignment: LabelAlignment.end,
-                          name: 'alert',
-                          autoScrollingMode: AutoScrollingMode.start,
-                          minimum: 0,
-                          maximum: alertMaximum,
-                          // maximumLabels: 3,
                           majorGridLines: MajorGridLines(
                               width: 0.w,
+                              color: Provider.of<ThemeNotifier>(context)
+                                  .currentTheme
+                                  .gridLineColor),
+                          minimum: 0,
+                          maximum: isDaily
+                              ? DateTime(2020, selectedMonth.value + 1, 0)
+                                      .day
+                                      .toDouble() -
+                                  1
+                              : 11,
+                          // Adjusted for daily or monthly
+                          interval: 1,
+                        ),
+                        primaryYAxis: NumericAxis(
+                          axisLine: const AxisLine(width: 0),
+                          numberFormat: NumberFormat.compact(),
+                          desiredIntervals: 4,
+
+                          majorGridLines: MajorGridLines(
+                              width: 0.5.w,
                               color: Provider.of<ThemeNotifier>(context)
                                   .currentTheme
                                   .gridLineColor),
@@ -837,6 +845,11 @@ class BasicChart extends StatelessWidget {
                                 .currentTheme
                                 .basicAdvanceTextColor,
                           ),
+                          opposedPosition: false,
+                          name: 'waterUsage',
+                          minimum: 0,
+                          // maximumLabels: 3,
+                          maximum: usageMaximum,
                           title: AxisTitle(
                             text: '',
                             textStyle: TextStyle(
@@ -848,14 +861,49 @@ class BasicChart extends StatelessWidget {
                             ),
                           ),
                         ),
-                      ],
-                      tooltipBehavior: tooltipBehavior,
-                      series: series,
+                        axes: <ChartAxis>[
+                          NumericAxis(
+                            axisLine: const AxisLine(width: 0),
+                            numberFormat: NumberFormat.compact(),
+                            opposedPosition: true,
+                            desiredIntervals: 4,
+                            // labelAlignment: LabelAlignment.end,
+                            name: 'alert',
+                            autoScrollingMode: AutoScrollingMode.start,
+                            minimum: 0,
+                            maximum: alertMaximum,
+                            // maximumLabels: 3,
+                            majorGridLines: MajorGridLines(
+                                width: 0.w,
+                                color: Provider.of<ThemeNotifier>(context)
+                                    .currentTheme
+                                    .gridLineColor),
+                            labelStyle: GoogleFonts.roboto(
+                              fontSize: ThemeNotifier.small.minSp,
+                              color: Provider.of<ThemeNotifier>(context)
+                                  .currentTheme
+                                  .basicAdvanceTextColor,
+                            ),
+                            title: AxisTitle(
+                              text: '',
+                              textStyle: TextStyle(
+                                color: Provider.of<ThemeNotifier>(context)
+                                    .currentTheme
+                                    .basicAdvanceTextColor,
+                                fontFamily: 'Roboto',
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                        ],
+                        tooltipBehavior: tooltipBehavior,
+                        series: series,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            );
-    });
+                  ],
+                ),
+              );
+      }),
+    );
   }
 }

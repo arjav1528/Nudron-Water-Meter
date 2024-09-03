@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:provider/provider.dart';
 import 'package:water_metering/bloc/dashboardBloc/dashboardBloc.dart';
 import 'package:water_metering/bloc/dashboardBloc/dashboardState.dart';
 import 'package:water_metering/theme/theme2.dart';
@@ -20,56 +21,60 @@ class SummaryTable extends StatefulWidget {
 class _SummaryTableState extends State<SummaryTable> {
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Container(
-          height: 3.minSp,
-          color: CommonColors.green,
-        ),
-        // CustomMonthDropdown at the top
-        const CustomMonthDropdown(),
-        Container(
-          height: 3.minSp,
-          color: CommonColors.green,
-        ),
-        const BillingFormula(),
-        Container(
-          height: 3.minSp,
-          color: CommonColors.green,
-        ),
-        // BlocBuilder takes the remaining space
-        Expanded(
-          child: BlocBuilder<DashboardBloc, DashboardState>(
-            buildWhen: (previous, current) {
-              if (current is RefreshSummaryPage ||
-                  current is RefreshSummaryPage2) {
-                return true;
-              }
-              return false;
-            },
-            builder: (context, state) {
-              final data = BlocProvider.of<DashboardBloc>(context).summaryData;
-
-              return Center(
-                child: DataGridWidget(
-                  data: data,
-                  key: UniqueKey(),
-                  columnsToTakeHeaderWidthAndExtraPadding: {
-                    0: 0,
-                    1: 20,
-                  },
-                  frozenColumns: 2,
-                ),
-              );
-            },
+    return Scaffold(
+      resizeToAvoidBottomInset: false,
+      backgroundColor: Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
+      body: Column(
+        children: [
+          Container(
+            height: 3.minSp,
+            color: CommonColors.green,
           ),
-        ),
+          // CustomMonthDropdown at the top
+          const CustomMonthDropdown(),
+          Container(
+            height: 3.minSp,
+            color: CommonColors.green,
+          ),
+          const BillingFormula(),
+          Container(
+            height: 3.minSp,
+            color: CommonColors.green,
+          ),
+          // BlocBuilder takes the remaining space
+          Expanded(
+            child: BlocBuilder<DashboardBloc, DashboardState>(
+              buildWhen: (previous, current) {
+                if (current is RefreshSummaryPage ||
+                    current is RefreshSummaryPage2) {
+                  return true;
+                }
+                return false;
+              },
+              builder: (context, state) {
+                final data = BlocProvider.of<DashboardBloc>(context).summaryData;
 
-        Container(
-          height: 3.h,
-          color: CommonColors.green,
-        ),
-      ],
+                return Center(
+                  child: DataGridWidget(
+                    data: data,
+                    key: UniqueKey(),
+                    columnsToTakeHeaderWidthAndExtraPadding: {
+                      0: 0,
+                      1: 0,
+                    },
+                    frozenColumns: 2,
+                  ),
+                );
+              },
+            ),
+          ),
+
+          Container(
+            height: 3.h,
+            color: CommonColors.green,
+          ),
+        ],
+      ),
     );
   }
 }

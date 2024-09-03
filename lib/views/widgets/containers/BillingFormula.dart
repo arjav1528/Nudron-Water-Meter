@@ -59,9 +59,11 @@ class _BillingFormulaState extends State<BillingFormula> {
             await showDialog(
               barrierDismissible: false,
               builder: (BuildContext dialogContext) {
-                return BillingFormulaDialog(
+                return Dialog(
+                  child: BillingFormulaDialog(
                     billingFormula: billingFormula,
-                    context: context); // pass the parent context
+                  ),
+                ); // pass the parent context
               },
               context: context,
             );
@@ -108,185 +110,387 @@ class _BillingFormulaState extends State<BillingFormula> {
 }
 
 class BillingFormulaDialog extends StatefulWidget {
-  const BillingFormulaDialog(
-      {super.key, required this.billingFormula, required this.context});
+  BillingFormulaDialog({super.key, required this.billingFormula});
 
-  final String billingFormula;
-  final BuildContext context;
+  String? billingFormula;
 
   @override
   State<BillingFormulaDialog> createState() => _BillingFormulaDialogState();
 }
 
 class _BillingFormulaDialogState extends State<BillingFormulaDialog> {
-  late List<String> tiers;
-  late List<TextEditingController> amountControllers;
-
-  late DashboardBloc dashboardBloc;
+  List<String> tiers = [];
+  List<TextEditingController> amountControllers = [];
+  List<TextEditingController> tierControllers = [];
+  List<FocusNode> focusNodes = [];
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    dashboardBloc = BlocProvider.of<DashboardBloc>(widget.context);
+  void initState() {
+    if (widget.billingFormula == null) {
+      widget.billingFormula = "0<0";
+    }
+    super.initState();
     _parseBillingFormula();
   }
 
-  void _parseBillingFormula() {
-    // Parse the billing formula string to extract tiers and amounts
-    List<String> parts = widget.billingFormula.split('<');
-    tiers = ['Fixed'];
-    amountControllers = [];
-
-    String prev="0";
-
-    for (int i = 0; i < parts.length; i++) {
-      if (i == 0) {
-        amountControllers.add(TextEditingController(text: parts[i]));
-      } else {
-        List<String> subParts = parts[i].split(':');
-
-        if (subParts.length == 2) {
-          tiers.add('0 to ${subParts[0]}');
-          amountControllers.add(TextEditingController(text: subParts[1]));
-        } else if (subParts.length == 1) {
-          tiers.add('${tiers.last.split('-').last}+');
-          amountControllers.add(TextEditingController(text: subParts[0]));
-        }
-      }
+  void _initializeControllers(int length) {
+    print("Initializing controllers, length: $length");
+    for (int i = 0; i < length; i++) {
+      amountControllers.add(TextEditingController());
+      tierControllers.add(TextEditingController());
+      focusNodes.add(FocusNode());
     }
   }
 
-  String _buildBillingFormula() {
-    String formula = amountControllers[0].text;
-    for (int i = 1; i < tiers.length; i++) {
-      String threshold = tiers[i].replaceAll('+', '').split('-').last;
-      formula += '<$threshold:${amountControllers[i].text}';
+  void _parseBillingFormula() {
+    List<String> parts = widget.billingFormula!.split('<');
+    tiers = ['Fixed'];
+
+    String prevThreshold = "0";
+    _initializeControllers(parts.length);
+
+    for (int i = 0; i < parts.length; i++) {
+      if (i == 0) {
+        amountControllers[0].text = parts[i];
+        tierControllers[0].text = "0";
+      } else {
+        List<String> subParts = parts[i].split(':');
+        if (subParts.length == 2) {
+          tiers.add('$prevThreshold to ${subParts[0]}');
+          amountControllers[i].text = subParts[1];
+          tierControllers[i].text = subParts[0];
+          prevThreshold = subParts[0];
+        } else if (subParts.length == 1) {
+          tiers.add('$prevThreshold+');
+          amountControllers[i].text = subParts[0];
+        }
+      }
     }
+    setState(() {});
+  }
+
+  bool checkBillingFormula() {
+    // for (int i = 0; i < tiers.length; i++) {
+    //   print("-------");
+    //   print(
+    //       "i: $i, tiercontrollers text :${tierControllers[i].text}, tiers[i]: ${tiers[i]}, amountcontrollers[i]: ${amountControllers[i].text}");
+    //   print("-------");
+    // }
+
+    for (int i = 0; i < tiers.length; i++) {
+      if (amountControllers[i].text.isEmpty) {
+        return false;
+      }
+    }
+
+    for (int i = 1; i < tierControllers.length - 1; i++) {
+      if (tierControllers[i].text.isEmpty) {
+        return false;
+      }
+    }
+
+    for (int i = 1; i < tiers.length - 2; i++) {
+      String currentThreshold = tierControllers[i].text;
+      String nextThreshold = tierControllers[i + 1].text;
+
+      double currentVal = double.tryParse(currentThreshold) ?? 0;
+      double nextVal = double.tryParse(nextThreshold) ?? 0;
+
+      if (currentVal >= nextVal) {
+        print("Current: $currentVal, Next: $nextVal");
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  String _buildBillingFormula() {
+    if (checkBillingFormula() == false) {
+      CustomAlert.showCustomScaffoldMessenger(
+        context,
+        "Please fill all the fields correctly.",
+        AlertType.error,
+      );
+      return "";
+    }
+    String formula = amountControllers[0].text;
+
+    for (int i = 1; i < tiers.length; i++) {
+      if (i == tiers.length - 1) {
+        // For the last tier, just append the amount without adding a threshold
+        formula += '<${amountControllers[i].text}';
+      } else {
+        String threshold = tierControllers[i].text;
+        formula += '<$threshold:${amountControllers[i].text}';
+      }
+    }
+
     return formula;
   }
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(0.0),
-      ),
-      backgroundColor:
-          Provider.of<ThemeNotifier>(context).currentTheme.dialogBG,
+    return Container(
+      color: Provider.of<ThemeNotifier>(context).currentTheme.dialogBG,
       child: SingleChildScrollView(
-        child: Container(
-          decoration: BoxDecoration(
-            border: Border.all(
-              color: Provider.of<ThemeNotifier>(context)
-                  .currentTheme
-                  .gridLineColor,
-              width: 3.minSp,
+        child: Padding(
+          padding: MediaQuery.of(context).viewInsets,
+          child: Container(
+            decoration: BoxDecoration(
+              border: Border.all(
+                color: Provider.of<ThemeNotifier>(context)
+                    .currentTheme
+                    .gridLineColor,
+                width: 3.minSp,
+              ),
             ),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ChamferedTextWidget2(
-                    text: "SET BILLING FORMULA",
-                    borderColor: Provider.of<ThemeNotifier>(context)
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _buildDialogHeader(),
+                SizedBox(height: 20.h - 8),
+                Container(
+                    color: Provider.of<ThemeNotifier>(context)
                         .currentTheme
                         .gridLineColor,
+                    height: 1.minSp),
+                _buildTable(context),
+                Container(
+                    color: Provider.of<ThemeNotifier>(context)
+                        .currentTheme
+                        .gridLineColor,
+                    height: 1.minSp),
+                SizedBox(height: 20.h),
+                _buildDialogActions(),
+                SizedBox(height: 20.h),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDialogHeader() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ChamferedTextWidget2(
+          text: "SET BILLING FORMULA",
+          borderColor:
+              Provider.of<ThemeNotifier>(context).currentTheme.gridLineColor,
+        ),
+        IconButton(
+          icon: Icon(Icons.close,
+              color: Provider.of<ThemeNotifier>(context)
+                  .currentTheme
+                  .gridLineColor),
+          onPressed: () {
+            if (mounted) {
+              Navigator.of(context).pop();
+            }
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildEditableTierCell(int index) {
+    // Handle the first tier (Fixed)
+    if (index == 0) {
+      return _buildTableCellTextField(
+        TextEditingController(text: tiers[index]),
+        editable: false,
+        textAlign: TextAlign.center,
+      );
+    }
+
+    // Handle the last tier separately to add a plus sign
+    if (index == tiers.length - 1) {
+      return _buildTableCellTextField(
+        tierControllers[index - 1],
+        editable: false,
+        textAlign: TextAlign.center,
+        addPlusSuffix: true,
+      );
+    }
+
+    // Default case for all other tiers
+    return Row(
+      children: [
+        Expanded(
+          child: _buildTableCellTextField(
+            tierControllers[index - 1],
+            editable: false,
+            textAlign: TextAlign.right, // Right align the left `TextField`
+          ),
+        ),
+        Text(" to ",
+            style: GoogleFonts.robotoMono(
+              fontSize: ThemeNotifier.medium.minSp,
+              color: Provider.of<ThemeNotifier>(context)
+                  .currentTheme
+                  .basicAdvanceTextColor,
+            )),
+        Expanded(
+          child: _buildTableCellTextField(
+            tierControllers[index], // Editable right `TextField`
+            editable: true,
+            textAlign: TextAlign.left, // Left align the right `TextField`
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTableCellTextField(TextEditingController controller,
+      {bool editable = true,
+      TextAlign textAlign = TextAlign.start,
+      bool addPlusSuffix = false}) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return Stack(
+          children: [
+            Padding(
+              padding: EdgeInsets.only(
+                  right: addPlusSuffix ? ThemeNotifier.medium.minSp + 2 : 0),
+              child: TextField(
+                controller: controller,
+                enabled: editable,
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
+                ],
+                cursorColor: Provider.of<ThemeNotifier>(context)
+                    .currentTheme
+                    .textfieldCursorColor,
+                cursorHeight: 30.minSp,
+                style: GoogleFonts.robotoMono(
+                  fontSize: ThemeNotifier.medium.minSp,
+                  color: Provider.of<ThemeNotifier>(context)
+                      .currentTheme
+                      .basicAdvanceTextColor,
+                  decoration: editable
+                      ? TextDecoration.underline
+                      : null, // Only underline if it's editable
+                  decorationColor: editable
+                      ? Provider.of<ThemeNotifier>(context)
+                          .currentTheme
+                          .basicAdvanceTextColor
+                          .withOpacity(0.5)
+                      : null,
+                ),
+                keyboardType: TextInputType.numberWithOptions(decimal: true),
+                textAlign: textAlign,
+                decoration: InputDecoration(
+                  isDense: true,
+                  // contentPadding: EdgeInsets.symmetric(vertical: 8.h),
+                  focusedBorder: UnderlineInputBorder(
+                    borderSide: BorderSide(
+                      color: CommonColors.blue,
+                    ),
                   ),
-                  IconButton(
-                    icon: Icon(
-                      Icons.close,
+                  border: editable
+                      ? UnderlineInputBorder()
+                      : InputBorder.none, // No border if not editable
+                ),
+                readOnly: !editable,
+                maxLines: 1,
+                scrollPhysics: AlwaysScrollableScrollPhysics(),
+              ),
+            ),
+            if (addPlusSuffix)
+              ValueListenableBuilder(
+                valueListenable: controller,
+                builder: (context, TextEditingValue value, child) {
+                  // Measure the width of the text
+                  final textSpan = TextSpan(
+                    text: value.text,
+                    style: GoogleFonts.robotoMono(
+                      fontSize: ThemeNotifier.medium.minSp,
                       color: Provider.of<ThemeNotifier>(context)
                           .currentTheme
-                          .gridLineColor,
+                          .basicAdvanceTextColor,
                     ),
-                    onPressed: () {
-                      if (mounted) {
-                        Navigator.of(context).pop();
-                      }
-                    },
-                  ),
-                ],
-              ),
-              SizedBox(height: 20.h - 8),
-              Container(
-                color: Provider.of<ThemeNotifier>(context)
-                    .currentTheme
-                    .gridLineColor,
-                height: 1.h,
-              ),
-              _buildTable(context),
-              Container(
-                color: Provider.of<ThemeNotifier>(context)
-                    .currentTheme
-                    .gridLineColor,
-                height: 1.h,
-              ),
-              SizedBox(height: 20.h),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  CustomButton(
-                    text: "CANCEL",
-                    isRed: true,
-                    onPressed: () {
-                      if (mounted) {
-                        Navigator.of(context).pop();
-                      }
-                    },
-                  ),
-                  CustomButton(
-                    text: "SUBMIT",
-                    onPressed: () {
-                      String newFormula = _buildBillingFormula();
-                      LoaderUtility.showLoader(
-                        context,
-                        dashboardBloc.setBillingFormula(newFormula),
-                      ).then((s) {
-                        if (mounted) {
-                          // Show the success message before popping the dialog
-                          CustomAlert.showCustomScaffoldMessenger(
-                            mainNavigatorKey.currentContext!,
-                            "Billing formula set successfully",
-                            AlertType.success,
-                          );
+                  );
+                  final textPainter = TextPainter(
+                    text: textSpan,
+                    maxLines: 1,
+                    textDirection: TextDirection.ltr,
+                  )..layout();
 
-                          // Delay the pop to ensure ScaffoldMessenger has time to display the snack bar
-                          Future.microtask(() {
-                            if (mounted) {
-                              Navigator.of(context).pop();
-                            }
-                          });
-                        }
-                      }).catchError((error) {
-                        print("Error setting billing formula");
-                        print(error);
-                        if (mounted) {
-                          // Show the error message before popping the dialog
-                          CustomAlert.showCustomScaffoldMessenger(
-                            mainNavigatorKey.currentContext!,
-                            error.toString(),
-                            AlertType.error,
-                          );
+                  final textWidth = textPainter.width;
+                  final availableWidth = constraints.maxWidth;
 
-                          // Delay the pop to ensure ScaffoldMessenger has time to display the snack bar
-                          Future.microtask(() {
-                            if (mounted) {
-                              Navigator.of(context).pop();
-                            }
-                          });
-                        }
-                      });
-                    },
-                  ),
-                ],
+                  double plusPosition;
+
+                  if (textWidth < availableWidth) {
+                    // Center the `+` sign relative to the text
+                    plusPosition =
+                        ((availableWidth - ThemeNotifier.medium.minSp + 2) /
+                                2) -
+                            (textWidth / 2) +
+                            textWidth;
+                  } else {
+                    // Keep the `+` sign at the end if text exceeds available width
+                    plusPosition = availableWidth - ThemeNotifier.medium.minSp;
+                  }
+
+                  return Positioned(
+                    left: plusPosition,
+                    top: 0,
+                    bottom: 0,
+                    child: Center(
+                      child: Text(
+                        "+",
+                        style: TextStyle(
+                          color: Provider.of<ThemeNotifier>(context)
+                              .currentTheme
+                              .basicAdvanceTextColor,
+                          fontSize: ThemeNotifier.medium.minSp,
+                        ),
+                      ),
+                    ),
+                  );
+                },
               ),
-              SizedBox(height: 20.h),
-            ],
-          ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildTableCellTextFieldAmount(TextEditingController controller) {
+    return Center(
+      child: TextField(
+        controller: controller,
+        inputFormatters: [
+          FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
+        ],
+        cursorColor: Provider.of<ThemeNotifier>(context)
+            .currentTheme
+            .textfieldCursorColor,
+        cursorHeight: 30.minSp,
+        style: GoogleFonts.robotoMono(
+          fontSize: ThemeNotifier.medium.minSp,
+          color: Provider.of<ThemeNotifier>(context)
+              .currentTheme
+              .basicAdvanceTextColor,
+          decoration: TextDecoration.underline, // Underline the text itself
+          decorationColor: Provider.of<ThemeNotifier>(context)
+              .currentTheme
+              .basicAdvanceTextColor
+              .withOpacity(0.5),
+        ),
+        keyboardType: TextInputType.number,
+        textAlign: TextAlign.center,
+        // Center align the amount `TextField`
+        decoration: InputDecoration(
+          isDense: true,
+          contentPadding: EdgeInsets.symmetric(vertical: 8.h),
+          border: InputBorder.none, // Remove the standard underline
+          focusedBorder: InputBorder.none, // No border when focused
         ),
       ),
     );
@@ -314,20 +518,49 @@ class _BillingFormulaDialogState extends State<BillingFormulaDialog> {
         for (int i = 0; i < tiers.length; i++)
           TableRow(
             children: [
-              _buildTableCell(tiers[i]),
-              _buildTableCellTextField(amountControllers[i]),
+              _buildEditableTierCell(i),
+              _buildTableCellTextFieldAmount(amountControllers[i]),
             ],
           ),
       ],
     );
   }
 
+  Widget _buildDialogActions() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: [
+        CustomButton(
+          text: "CANCEL",
+          isRed: true,
+          onPressed: () {
+            if (mounted) {
+              Navigator.of(context).pop();
+            }
+          },
+        ),
+        CustomButton(
+          text: "SUBMIT",
+          onPressed: () {
+            String newFormula = _buildBillingFormula();
+            print("New formula: $newFormula");
+            // Handle submission logic
+          },
+        ),
+      ],
+    );
+  }
+
   Widget _buildTableHeaderCell(String text) {
     return Container(
-      padding: EdgeInsets.symmetric(vertical: 8.h),
+      height: 40.h,
+      // color: Colors.green,
+      alignment: Alignment.center,
+      // padding: EdgeInsets.symmetric(vertical: 8.h),
       child: Center(
         child: Text(
           text,
+          textAlign: TextAlign.center,
           style: GoogleFonts.robotoMono(
             fontSize: ThemeNotifier.medium.minSp,
             fontWeight: FontWeight.bold,
@@ -335,67 +568,6 @@ class _BillingFormulaDialogState extends State<BillingFormulaDialog> {
                 .currentTheme
                 .basicAdvanceTextColor,
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTableCell(String text) {
-    return Container(
-      padding: EdgeInsets.symmetric(vertical: 8.h),
-      child: Center(
-        child: Text(
-          text,
-          style: GoogleFonts.robotoMono(
-            fontSize: ThemeNotifier.medium.minSp,
-            color: Provider.of<ThemeNotifier>(context)
-                .currentTheme
-                .basicAdvanceTextColor,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTableCellTextField(TextEditingController controller) {
-    return Center(
-      child: TextField(
-        controller: controller,
-        inputFormatters: [
-          FilteringTextInputFormatter.allow(RegExp(r'[0-9]')),
-        ],
-        cursorColor: Provider.of<ThemeNotifier>(context)
-            .currentTheme
-            .textfieldCursorColor,
-        cursorHeight: 30.minSp,
-        style: GoogleFonts.robotoMono(
-          fontSize: ThemeNotifier.medium.minSp,
-          color: Provider.of<ThemeNotifier>(context)
-              .currentTheme
-              .basicAdvanceTextColor,
-        ),
-        keyboardType: TextInputType.number,
-        textAlign: TextAlign.center,
-        decoration: InputDecoration(
-          isDense: true,
-          // This ensures consistent height
-          contentPadding: EdgeInsets.symmetric(vertical: 8.h),
-          // border: OutlineInputBorder(
-          //   borderSide: BorderSide(
-          //     color: Provider.of<ThemeNotifier>(context).currentTheme.gridLineColor,
-          //   ),
-          // ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(0),
-            borderSide: BorderSide(
-              color: CommonColors.blue,
-            ),
-          ),
-          // enabledBorder: OutlineInputBorder(
-          //   borderSide: BorderSide(
-          //     color: Provider.of<ThemeNotifier>(context).currentTheme.gridLineColor,
-          //   ),
-          // ),
         ),
       ),
     );

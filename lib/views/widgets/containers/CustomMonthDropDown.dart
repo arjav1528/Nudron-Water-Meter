@@ -135,7 +135,6 @@ class _CustomMonthDropdownState extends State<CustomMonthDropdown>
   OverlayEntry _createOverlayEntry(BuildContext context) {
     final RenderBox renderBox = context.findRenderObject() as RenderBox;
     final size = renderBox.size;
-    final offset = renderBox.localToGlobal(Offset.zero);
 
     return OverlayEntry(
       builder: (context2) => Stack(
@@ -332,8 +331,8 @@ class StringItem extends StatelessWidget {
             value.toUpperCase(),
             style: GoogleFonts.robotoMono(
               textStyle: TextStyle(
-                  fontSize: 30.sp,
-                  color: Provider.of<ThemeNotifier>(context).currentTheme.gridLineColor),
+                  fontSize: ThemeNotifier.medium.minSp,
+                  color: Provider.of<ThemeNotifier>(context).currentTheme.basicAdvanceTextColor),
             ),
           ),
         ),

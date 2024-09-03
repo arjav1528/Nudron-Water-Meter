@@ -32,7 +32,7 @@
     <string>We need access to your photo library to save chart images if required.</string>
 
 	<key>CFBundleDisplayName</key>
-	<string>Water Metering</string>
+	<string>Water Meter</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -40,7 +40,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Water Metering</string>
+	<string>Water Meter</string>
 	<key>NSFaceIDUsageDescription</key>
     <string>Why is my app authenticating using face id?</string>
 

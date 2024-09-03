@@ -16,7 +16,7 @@ import 'fields/IconHeader.dart';
 class DataGridWidget extends StatelessWidget {
   List<dynamic>? data;
   final int frozenColumns;
-  Map<int,int> columnsToTakeHeaderWidthAndExtraPadding;
+  Map<int, int> columnsToTakeHeaderWidthAndExtraPadding;
 
   DataGridWidget({
     super.key,
@@ -34,6 +34,10 @@ class DataGridWidget extends StatelessWidget {
 
   double calculateTextWidth(String text,
       {bool isHeader = false, bool hasDownloadButton = false}) {
+    if (isHeader && text[0] == '!') {
+      return 60.w;
+    }
+
     final TextPainter textPainter = TextPainter(
       text: TextSpan(
         text: text,
@@ -73,7 +77,8 @@ class DataGridWidget extends StatelessWidget {
         double headerWidth = calculateTextWidth(headers[index].toString(),
             isHeader: true, hasDownloadButton: index == 0);
         if (columnsToTakeHeaderWidthAndExtraPadding.containsKey(index)) {
-          return headerWidth+columnsToTakeHeaderWidthAndExtraPadding[index]!.toDouble().w;
+          return headerWidth +
+              columnsToTakeHeaderWidthAndExtraPadding[index]!.toDouble().w;
         }
 
         double maxDataWidth = rows.fold<double>(

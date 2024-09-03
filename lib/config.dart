@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:water_metering/views/widgets/containers/BillingFormula.dart';
 
 class ConfigurationCustom {
   static bool isTest = false;
-  static Widget testScreen = Container();
+  static Widget testScreen = Scaffold(
+      body: BillingFormulaDialog(billingFormula: null));
+
   //TODO: CHECK BEFORE BUILD
   static bool skipAnyAuths = false;
   static bool isLargerTextField = false;
