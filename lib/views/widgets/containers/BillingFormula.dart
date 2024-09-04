@@ -11,6 +11,7 @@ import '../../../main.dart';
 import '../../../theme/theme2.dart';
 import '../../../utils/alert_message.dart';
 import '../../../utils/new_loader.dart';
+import '../../../view_model/custom_exception.dart';
 import '../../table/fields/ChamferedTextWidget.dart';
 import 'customButton.dart';
 
@@ -62,6 +63,7 @@ class _BillingFormulaState extends State<BillingFormula> {
                 return Dialog(
                   child: BillingFormulaDialog(
                     billingFormula: billingFormula,
+                    parentContext: context,
                   ),
                 ); // pass the parent context
               },
@@ -110,9 +112,14 @@ class _BillingFormulaState extends State<BillingFormula> {
 }
 
 class BillingFormulaDialog extends StatefulWidget {
-  BillingFormulaDialog({super.key, required this.billingFormula});
+  BillingFormulaDialog({
+    super.key,
+    required this.billingFormula,
+    required this.parentContext,
+  });
 
   String? billingFormula;
+  final BuildContext parentContext;
 
   @override
   State<BillingFormulaDialog> createState() => _BillingFormulaDialogState();
@@ -207,12 +214,7 @@ class _BillingFormulaDialogState extends State<BillingFormulaDialog> {
 
   String _buildBillingFormula() {
     if (checkBillingFormula() == false) {
-      CustomAlert.showCustomScaffoldMessenger(
-        context,
-        "Please fill all the fields correctly.",
-        AlertType.error,
-      );
-      return "";
+      throw CustomException("Please fill all the fields correctly");
     }
     String formula = amountControllers[0].text;
 
@@ -280,7 +282,7 @@ class _BillingFormulaDialogState extends State<BillingFormulaDialog> {
         ChamferedTextWidget2(
           text: "SET BILLING FORMULA",
           borderColor:
-              Provider.of<ThemeNotifier>(context).currentTheme.gridLineColor,
+          Provider.of<ThemeNotifier>(context).currentTheme.gridLineColor,
         ),
         IconButton(
           icon: Icon(Icons.close,
@@ -347,8 +349,8 @@ class _BillingFormulaDialogState extends State<BillingFormulaDialog> {
 
   Widget _buildTableCellTextField(TextEditingController controller,
       {bool editable = true,
-      TextAlign textAlign = TextAlign.start,
-      bool addPlusSuffix = false}) {
+        TextAlign textAlign = TextAlign.start,
+        bool addPlusSuffix = false}) {
     return LayoutBuilder(
       builder: (context, constraints) {
         return Stack(
@@ -376,9 +378,9 @@ class _BillingFormulaDialogState extends State<BillingFormulaDialog> {
                       : null, // Only underline if it's editable
                   decorationColor: editable
                       ? Provider.of<ThemeNotifier>(context)
-                          .currentTheme
-                          .basicAdvanceTextColor
-                          .withOpacity(0.5)
+                      .currentTheme
+                      .basicAdvanceTextColor
+                      .withOpacity(0.5)
                       : null,
                 ),
                 keyboardType: TextInputType.numberWithOptions(decimal: true),
@@ -429,7 +431,7 @@ class _BillingFormulaDialogState extends State<BillingFormulaDialog> {
                     // Center the `+` sign relative to the text
                     plusPosition =
                         ((availableWidth - ThemeNotifier.medium.minSp + 2) /
-                                2) -
+                            2) -
                             (textWidth / 2) +
                             textWidth;
                   } else {
@@ -543,8 +545,43 @@ class _BillingFormulaDialogState extends State<BillingFormulaDialog> {
           text: "SUBMIT",
           onPressed: () {
             String newFormula = _buildBillingFormula();
-            print("New formula: $newFormula");
-            // Handle submission logic
+            LoaderUtility.showLoader(
+              context,
+              BlocProvider.of<DashboardBloc>(context)
+                  .setBillingFormula(newFormula),
+            ).then((s) {
+              if (mounted) {
+                // Show the success message before popping the dialog
+                CustomAlert.showCustomScaffoldMessenger(
+                  mainNavigatorKey.currentContext!,
+                  "Billing formula set successfully",
+                  AlertType.success,
+                );
+
+                // Delay the pop to ensure ScaffoldMessenger has time to display the snack bar
+                Future.microtask(() {
+                  if (mounted) {
+                    Navigator.of(context).pop();
+                  }
+                });
+              }
+            }).catchError((error) {
+              if (mounted) {
+                // Show the error message before popping the dialog
+                CustomAlert.showCustomScaffoldMessenger(
+                  mainNavigatorKey.currentContext!,
+                  error.toString(),
+                  AlertType.error,
+                );
+
+                // Delay the pop to ensure ScaffoldMessenger has time to display the snack bar
+                Future.microtask(() {
+                  if (mounted) {
+                    Navigator.of(context).pop();
+                  }
+                });
+              }
+            });
           },
         ),
       ],
