@@ -23,7 +23,7 @@ class NudronChartMap {
 
   String getMMMYY(int month, int year) {
     DateTime date = DateTime(year, month, 1);
-    return DateFormat.MMM().format(date) + " " + year.toString().substring(2);
+    return DateFormat.MMM().format(date) + " '" + year.toString().substring(2);
   }
 
   String getddmmmyy(int day, int month, int year) {
@@ -49,7 +49,6 @@ class NudronChartMap {
         }
       }
       toReturn.add(values);
-      print(toReturn);
 
       return toReturn;
     } else {
@@ -75,7 +74,6 @@ class NudronChartMap {
         }
       }
       toReturn.add(values);
-      print(toReturn);
 
       return toReturn;
     }

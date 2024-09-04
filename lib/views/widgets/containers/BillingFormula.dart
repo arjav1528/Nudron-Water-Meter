@@ -65,7 +65,8 @@ class _BillingFormulaState extends State<BillingFormula> {
               builder: (BuildContext dialogContext) {
                 return Dialog(
                   child: BlocProvider.value(
-                    value: BlocProvider.of<DashboardBloc>(context), // Passing the existing bloc
+                    value: BlocProvider.of<DashboardBloc>(context),
+                    // Passing the existing bloc
                     child: BillingFormulaDialog(
                       billingFormula: billingFormula,
                       // parentContext: context, // Pass the parent context if needed
@@ -74,7 +75,6 @@ class _BillingFormulaState extends State<BillingFormula> {
                 );
               },
             );
-
           },
           child: Container(
             decoration: BoxDecoration(
@@ -90,7 +90,7 @@ class _BillingFormulaState extends State<BillingFormula> {
                 children: [
                   Expanded(
                     child: Text(
-                      "Set Billing Formula".toUpperCase(),
+                      "BILLING FORMULA",
                       style: GoogleFonts.robotoMono(
                         fontSize: ThemeNotifier.small.minSp,
                         // fontWeight: FontWeight.w500,
@@ -125,6 +125,7 @@ class BillingFormulaDialog extends StatefulWidget {
   });
 
   String? billingFormula;
+
   // final BuildContext parentContext;
 
   @override
@@ -283,6 +284,15 @@ class _BillingFormulaDialogState extends State<BillingFormulaDialog> {
                       SizedBox(width: 20.w),
                       SmallButton(
                           onPressed: () {
+                            if (tiers.length == 7) {
+                              CustomAlert.showCustomScaffoldMessenger(
+                                mainNavigatorKey.currentContext!,
+                                "You can add only 5 tiers",
+                                AlertType.error,
+                              );
+                              return;
+                            }
+
                             setState(() {
                               // for (int i = 0; i < tierControllers.length; i++) {
                               //   print(
@@ -312,7 +322,7 @@ class _BillingFormulaDialogState extends State<BillingFormulaDialog> {
                           },
                           iconData: Icons.add,
                           bgColor: CommonColors.green),
-                      Text("Add tier",
+                      Text("ADD TIER",
                           style: GoogleFonts.robotoMono(
                             fontSize: ThemeNotifier.medium.minSp,
                             color: Provider.of<ThemeNotifier>(context)
@@ -323,7 +333,6 @@ class _BillingFormulaDialogState extends State<BillingFormulaDialog> {
                   ),
                 ),
                 SizedBox(height: 20.h),
-
                 _buildDialogActions(),
                 SizedBox(height: 20.h),
               ],
@@ -340,7 +349,7 @@ class _BillingFormulaDialogState extends State<BillingFormulaDialog> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ChamferedTextWidget2(
-          text: "SET BILLING FORMULA",
+          text: "BILLING FORMULA",
           borderColor:
               Provider.of<ThemeNotifier>(context).currentTheme.gridLineColor,
         ),

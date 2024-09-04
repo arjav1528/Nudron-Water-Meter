@@ -123,7 +123,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   getFiltersAndSummaryForProject(String project) async {
     return FilterAndSummaryForProject(
         data: await DataPostRequests.getFilters(
-            project: "$project>Water Metering"));
+            project: project));
   }
 
   exportDataToExcel(var data) async {
@@ -206,7 +206,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     }
 
     updateTrendsData(await DataPostRequests.getChartData(
-        project: "$project>Water Metering",
+        project:project,
         selectedLevels:
             currentFilters.length > 1 ? currentFilters.sublist(1) : [""]));
   }

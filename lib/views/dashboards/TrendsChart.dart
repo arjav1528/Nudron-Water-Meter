@@ -44,7 +44,6 @@ var xLabelsMonthly = [
   "Dec"
 ];
 
-
 List<Color> listOfLineColor = [
   const Color(0xff45b4d9),
   const Color(0xff00bc8a),
@@ -270,11 +269,13 @@ class _MonthlyChartState extends State<MonthlyChart> {
 
 double customRound(double value) {
   int numDigits = value.abs().toInt().toString().length;
+  if (numDigits == 1) {
+    return 8;
+  }
 
-  // if (numDigits < 3) {
-  //   // Round to nearest multiple of 4 for numbers with fewer than 3 digits
-  //   return (value / 4).round() * 4;
-  // }
+  if (numDigits == 2) {
+    return ((value / 4).ceil()) * 4.toDouble();
+  }
 
   // Calculate the base for rounding based on the number of digits
   int base = pow(10, numDigits - 1).toInt();
@@ -821,7 +822,11 @@ class BasicChart extends StatelessWidget {
                                   .gridLineColor),
                           minimum: 0,
                           maximum: isDaily
-                              ? DateTime(2020, NudronChartMap.selectedMonth.value + 1, 0)
+                              ? DateTime(
+                                          2020,
+                                          NudronChartMap.selectedMonth.value +
+                                              1,
+                                          0)
                                       .day
                                       .toDouble() -
                                   1

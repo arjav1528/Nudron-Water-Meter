@@ -25,6 +25,8 @@ class ConfirmationDialog extends StatefulWidget {
 class _ConfirmationDialogState extends State<ConfirmationDialog> {
   @override
   Widget build(BuildContext context) {
+
+    print("This one only right??");
     return Dialog(
       insetPadding: const EdgeInsets.all(0),
       shape: RoundedRectangleBorder(
@@ -36,21 +38,35 @@ class _ConfirmationDialogState extends State<ConfirmationDialog> {
           border: Border.all(
             color:
                 Provider.of<ThemeNotifier>(context).currentTheme.gridLineColor,
-            width: 0.minSp,
+            width: 3.minSp,
           ),
         ),
         width: 350.w,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Align(
-              alignment: Alignment.centerLeft,
-              child: ChamferedTextWidget2(
-                text: widget.heading.toUpperCase(),
-                borderColor: Provider.of<ThemeNotifier>(context)
-                    .currentTheme
-                    .gridLineColor,
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                ChamferedTextWidget2(
+                  text: widget.heading.toUpperCase(),
+                  borderColor: Provider.of<ThemeNotifier>(context)
+                      .currentTheme
+                      .gridLineColor,
+                ),
+                IconButton(
+                  icon: Icon(Icons.close,
+                      color: Provider.of<ThemeNotifier>(context)
+                          .currentTheme
+                          .gridLineColor),
+                  onPressed: () {
+                    if (mounted) {
+                      Navigator.of(context).pop();
+                    }
+                  },
+                ),
+              ],
             ),
             SizedBox(height: 20.h),
             Padding(

@@ -888,7 +888,7 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                 ),
                 Container(
                   height: 3.h,
-                  color: CommonColors.blue,
+                  color: CommonColors.blue2,
                 ),
               ],
             );

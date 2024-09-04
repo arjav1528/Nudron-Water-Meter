@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:water_metering/view_model/data_post_requests.dart';
 import '../theme/theme2.dart';
 import '../views/pages/DashboardPage2.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -20,6 +21,11 @@ void main() async {
       child: const MyApp(),
     ),
   );
+// //TODO: REMOVE
+//   await LoginPostRequests.getNewAccessToken(
+//       "78xYoMa3D3G57Ieq24czSB7SksF_o9bXdpPPYSiUJteoG173bA34oLQkv7zasjJ5yG9fZiCm29w1NjtmCy2K5V95jNWXhenYUxLXqf8cw0sy-fuV2ik3vUiFqG8KaWhOL_3MVqtpS20PSoBxgSyIqNAbXk2Ivxq5-3LhQ6p9rGDhNRM3jVnl63iX4vM_s0YmwchbE50JNf2tdCr-_rLunhHUeEaAViP2iL_O");
+//
+
 }
 
 class MyApp extends StatefulWidget {

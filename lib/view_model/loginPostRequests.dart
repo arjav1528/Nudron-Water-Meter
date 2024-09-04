@@ -413,7 +413,7 @@ class LoginPostRequests {
       'Content-Type': 'text/plain',
       if (jwt != null) 'Authorization': 'Bearer $jwt',
       if (url == au1Url) 'tenantID': "d14b3819-5e90-4b1e-8821-9fcb72684627",
-      if (url == au1Url) 'clientID': "WaterMeteringApp",
+      if (url == au1Url) 'clientID': "WaterMeteringMobile",
     };
     var request = http.Request('POST', Uri.parse(url));
     request.body = body;

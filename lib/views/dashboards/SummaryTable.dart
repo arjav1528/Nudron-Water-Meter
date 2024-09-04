@@ -68,7 +68,6 @@ class _SummaryTableState extends State<SummaryTable> {
               },
             ),
           ),
-
           Container(
             height: 3.h,
             color: CommonColors.green,

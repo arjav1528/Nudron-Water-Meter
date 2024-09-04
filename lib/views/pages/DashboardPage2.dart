@@ -71,7 +71,7 @@ class _DashboardPageState extends State<DashboardPage> {
   List<Color> selectedColor = [
     const Color(0xFFDFAC46),
     CommonColors.green,
-    CommonColors.blue
+    CommonColors.blue2
   ];
 
   List<String> bottomNavTabs = ['TRENDS', 'SUMMARY', 'PROFILE'];

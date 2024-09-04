@@ -80,7 +80,7 @@ class DataPostRequests {
 
   static getDummyFilters() async {
     await Future.delayed(const Duration(seconds: 2));
-    return '''[ [ "Trends", [ "Building", "Floor", "Device" ], { "Building": { "1st Floor": [ "Main" ], "3rd Floor": [ "Main Line", "Main" ], "4th Floor": [ "Main Line", "Main" ], "Flat": [ "Flush Line", "Flush", "Domestic Line", "Main" ], "Basement": [ "Main" ], "Basement Floor": [ "Main Line" ], "Ground Floor": [ "Main", "Main Line" ] }, "Gitaneel Arcawwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwde22": { "1st Floor": [ "Main" ], "3rd Floor": [ "Main Line", "Main" ], "4th Floor": [ "Main Line", "Main" ], "Flat": [ "Flush Line", "Flush", "Domestic Line", "Main" ], "Basement": [ "Main" ], "Basement Floor": [ "Main Line" ], "Ground Floor": [ "Main", "Main Line" ] } } ], [ "Summary", "200<10:15<20:25<30:40<50" ] ]''';
+    return '''[ [ "Trends", [ "Building", "Flat", "Device" ], { "Building": { "402": [ "Main" ], "3rd Floor": [ "Main Line", "Main" ], "4th Floor": [ "Main Line", "Main" ], "Flat": [ "Flush Line", "Flush", "Domestic Line", "Main" ], "Basement": [ "Main" ], "Basement Floor": [ "Main Line" ], "Ground Floor": [ "Main", "Main Line" ] }, "Gitaneel Arcawwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwde22": { "1st Floor": [ "Main" ], "3rd Floor": [ "Main Line", "Main" ], "4th Floor": [ "Main Line", "Main" ], "Flat": [ "Flush Line", "Flush", "Domestic Line", "Main" ], "Basement": [ "Main" ], "Basement Floor": [ "Main Line" ], "Ground Floor": [ "Main", "Main Line" ] } } ], [ "Summary", "200<10:15<20:25<30:40<50" ] ]''';
   }
 
   static getDummyChartData() async {
@@ -95,7 +95,7 @@ class DataPostRequests {
   }
 
   static Future<dynamic> getFilters({required String project}) async {
-    String body = "00$project";
+    String body = "00$project>Water Metering";
     // final response =
     //     await _makeRequest(body, url: wm1Url, contenttype: 'application/json');
     final response = await getDummyFilters();
@@ -104,7 +104,7 @@ class DataPostRequests {
 
   static Future<dynamic> getChartData(
       {required String project, required List<String> selectedLevels}) async {
-    String body = "01$project|${selectedLevels.join('>')}";
+    String body = "01$project>Water Metering|${selectedLevels.join('>')}";
     // final response =
     //     await _makeRequest(body, url: wm1Url, contenttype: 'application/json');
 
@@ -114,7 +114,7 @@ class DataPostRequests {
 
   static Future<dynamic> getBillingData(
       {required String project, required int monthNumber}) async {
-    String body = "02$project|$monthNumber";
+    String body = "02$project>Water Metering|$monthNumber";
     final response = await getDummyBillingData();
     // final response =
     //     await _makeRequest(body, url: wm1Url, contenttype: 'application/json');
@@ -123,9 +123,9 @@ class DataPostRequests {
 
   static Future<dynamic> setBillingFormula(
       {required String project, required String formulaString}) async {
-    String body = "03$project|$formulaString";
+    String body = "03$project>Water Metering|$formulaString";
     final response =
-        await _makeRequest(body, url: wm1Url, contenttype: 'application/json');
+        await _makeRequest(body, url: wm1Url, contenttype: 'text/plain');
     return jsonDecode(response);
   }
 
