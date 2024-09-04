@@ -189,6 +189,7 @@ class _DashboardPageState extends State<DashboardPage> {
                                                     .inactiveBottomNavbarIconColor,
                                             fontSize:
                                                 13.minSp,
+                                            fontWeight: FontWeight.w400,
                                           ),
                                         ),
                                       ],

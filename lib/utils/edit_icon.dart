@@ -16,7 +16,7 @@ class EditIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.green,
+      // color: Colors.green,
       child: Material(
         color: Colors.transparent,
         child: RawMaterialButton(

@@ -473,6 +473,7 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                                               ),
                                             ),
                                             ToggleButtonCustom(
+                                              key: UniqueKey(),
                                               index: is2FAEnabled ? 1 : 0,
                                               dontChangeImmediately: true,
                                               tabs: const ["NO", "YES"],
@@ -897,37 +898,3 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
     );
   }
 }
-
-// class CustomRowColumn extends StatelessWidget {
-//   CustomRowColumn({required this.children, Key? key, this.width = 400})
-//       : super(key: key);
-//   List<Widget> children;
-//   double width;
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     print("CustomRowColumn build");
-//     print(MediaQuery.of(context).size.width);
-//     if (MediaQuery.of(context).size.width > width) {
-//       return Row(
-//         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//         children: children,
-//       );
-//     } else {
-//       //add padding between the children
-//       List<Widget> newchildren = [];
-//       for (int i = 0; i < children.length; i++) {
-//         newchildren.add(children[i]);
-//         if (i != children.length - 1) {
-//           newchildren.add(const SizedBox(
-//             height: 10,
-//           ));
-//         }
-//       }
-//       print(newchildren);
-//       return Column(
-//         children: newchildren,
-//       );
-//     }
-//   }
-// }

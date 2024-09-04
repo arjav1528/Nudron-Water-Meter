@@ -44,7 +44,6 @@ var xLabelsMonthly = [
   "Dec"
 ];
 
-ValueNotifier<int> selectedMonth = ValueNotifier(-1);
 
 List<Color> listOfLineColor = [
   const Color(0xff45b4d9),
@@ -86,14 +85,16 @@ TooltipBehavior createCustomTooltipBehavior({
       for (int year in yearKeys) {
         NudronChartData2? yearData;
         if (indexMonth != null) {
-          yearData = dataMap.getDayData(year, indexMonth, xNumeric);
+          yearData = dataMap.getDayDataChart(year, indexMonth, xNumeric);
         } else {
-          yearData = dataMap.getMonthData(year, xNumeric);
+          yearData = dataMap.getMonthDataChart(year, xNumeric);
         }
 
         if (yearData != null) {
-          tooltipContent.add("US '${year.toString().substring(2)}: ${yearData.usage}");
-          tooltipContent.add("AL '${year.toString().substring(2)}: ${yearData.alerts}");
+          tooltipContent
+              .add("US '${year.toString().substring(2)}: ${yearData.usage}");
+          tooltipContent
+              .add("AL '${year.toString().substring(2)}: ${yearData.alerts}");
         }
       }
 
@@ -182,7 +183,7 @@ class _MonthlyChartState extends State<MonthlyChart> {
     for (int year in years) {
       List<Entries> monthlyEntries = [];
       for (int month = 1; month <= 12; month++) {
-        var monthData = dataMap.getMonthData(year, month);
+        var monthData = dataMap.getMonthDataChart(year, month);
         String monthLabel = dataMap.getMonthName(month) +
             (month == int.parse(currentMonth) ? "*" : "");
         if (monthData == null) continue;
@@ -267,7 +268,6 @@ class _MonthlyChartState extends State<MonthlyChart> {
   }
 }
 
-
 double customRound(double value) {
   int numDigits = value.abs().toInt().toString().length;
 
@@ -281,11 +281,11 @@ double customRound(double value) {
 
   // If numDigits is odd, multiply base by 5 (to handle cases like 500, 5000, etc.)
   if (numDigits % 2 == 0) {
-    base =base~/2.0;
+    base = base ~/ 2.0;
   }
 
   // Round down to the nearest multiple of the calculated base
-  var a= ((value ~/ base) * base).toDouble();
+  var a = ((value ~/ base) * base).toDouble();
   print("$value, $a");
   return a;
 }
@@ -311,13 +311,13 @@ class _DailyChartState extends State<DailyChart> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        _getSeriesDaily(selectedMonth.value);
+        _getSeriesDaily(NudronChartMap.selectedMonth.value);
       }
     });
 
-    selectedMonth.addListener(() {
+    NudronChartMap.selectedMonth.addListener(() {
       if (mounted) {
-        _getSeriesDaily(selectedMonth.value);
+        _getSeriesDaily(NudronChartMap.selectedMonth.value);
       }
     });
   }
@@ -365,8 +365,6 @@ class _DailyChartState extends State<DailyChart> {
     final dataMap = BlocProvider.of<DashboardBloc>(context).nudronChartData;
     if (dataMap == null) return;
 
-    dataMap.printClass();
-
     List<CartesianSeries<Entries, String>> series = [];
     Map<int, List<Entries>> allEntries = {}; // Keyed by year
 
@@ -376,7 +374,8 @@ class _DailyChartState extends State<DailyChart> {
     for (int year in dataMap.getYearKeys()) {
       List<Entries> yearEntries = [];
       for (int day = 1; day <= DateTime(year, indexMonth + 1, 0).day; day++) {
-        NudronChartData2? dayData = dataMap.getDayData(year, indexMonth, day);
+        NudronChartData2? dayData =
+            dataMap.getDayDataChart(year, indexMonth, day);
         if (dayData != null) {
           yearEntries.add(Entries(
             alerts: dayData.alerts,
@@ -436,7 +435,7 @@ class _DailyChartState extends State<DailyChart> {
   }
 
   void switchBackToMonthly() {
-    selectedMonth.value = -1;
+    NudronChartMap.selectedMonth.value = -1;
   }
 
   @override
@@ -480,7 +479,7 @@ class _DailyChartState extends State<DailyChart> {
                           ),
                         ),
                         Text(
-                          "${xLabelsMonthly[selectedMonth.value - 1]} Trend"
+                          "${xLabelsMonthly[NudronChartMap.selectedMonth.value - 1]} Trend"
                               .toUpperCase(),
                           style: GoogleFonts.robotoMono(
                             fontSize: ThemeNotifier.small.minSp,
@@ -500,7 +499,7 @@ class _DailyChartState extends State<DailyChart> {
                 tooltipBehavior: createCustomTooltipBehavior(
                   dataMap:
                       BlocProvider.of<DashboardBloc>(context).nudronChartData,
-                  indexMonth: selectedMonth.value,
+                  indexMonth: NudronChartMap.selectedMonth.value,
                   context: context,
                 ),
                 isDaily: true,
@@ -521,10 +520,6 @@ class _TrendsChartState extends State<TrendsChart> {
   final GlobalKey chartKey = GlobalKey();
 
   Future<void> _saveChartAsImage() async {
-
-
-
-
     try {
       RenderRepaintBoundary boundary =
           chartKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
@@ -555,7 +550,7 @@ class _TrendsChartState extends State<TrendsChart> {
 
   void switchToDaily(int month) {
     print("Switching to daily chart for month $month");
-    selectedMonth.value = month;
+    NudronChartMap.selectedMonth.value = month;
   }
 
   @override
@@ -643,9 +638,10 @@ class BasicChart extends StatelessWidget {
                               Material(
                                 color: Colors.transparent,
                                 child: InkWell(
-                                  splashColor: Provider.of<ThemeNotifier>(context)
-                                      .currentTheme
-                                      .splashColor,
+                                  splashColor:
+                                      Provider.of<ThemeNotifier>(context)
+                                          .currentTheme
+                                          .splashColor,
                                   splashFactory: InkRipple.splashFactory,
                                   radius: 20.minSp,
                                   child: Container(
@@ -683,9 +679,10 @@ class BasicChart extends StatelessWidget {
                                 Material(
                                   color: Colors.transparent,
                                   child: InkWell(
-                                    splashColor: Provider.of<ThemeNotifier>(context)
-                                        .currentTheme
-                                        .splashColor,
+                                    splashColor:
+                                        Provider.of<ThemeNotifier>(context)
+                                            .currentTheme
+                                            .splashColor,
                                     splashFactory: InkRipple.splashFactory,
                                     radius: 20.minSp,
                                     child: Container(
@@ -694,19 +691,22 @@ class BasicChart extends StatelessWidget {
                                       child: Icon(
                                         Icons.zoom_out_map,
                                         size: 30.minSp,
-                                        color: Provider.of<ThemeNotifier>(context)
-                                            .currentTheme
-                                            .basicAdvanceTextColor
-                                            .withOpacity(0.8),
+                                        color:
+                                            Provider.of<ThemeNotifier>(context)
+                                                .currentTheme
+                                                .basicAdvanceTextColor
+                                                .withOpacity(0.8),
                                       ),
                                     ),
                                     onTap: () async {
                                       Navigator.push(
                                         context,
                                         MaterialPageRoute(
-                                          builder: (context2) => BlocProvider.value(
-                                            value: BlocProvider.of<DashboardBloc>(
-                                                context),
+                                          builder: (context2) =>
+                                              BlocProvider.value(
+                                            value:
+                                                BlocProvider.of<DashboardBloc>(
+                                                    context),
                                             child: Scaffold(
                                               backgroundColor:
                                                   Provider.of<ThemeNotifier>(
@@ -722,11 +722,11 @@ class BasicChart extends StatelessWidget {
                                                 leading: IconButton(
                                                   icon: Icon(
                                                     Icons.arrow_back,
-                                                    color:
-                                                        Provider.of<ThemeNotifier>(
-                                                                context)
-                                                            .currentTheme
-                                                            .basicAdvanceTextColor,
+                                                    color: Provider.of<
+                                                                ThemeNotifier>(
+                                                            context)
+                                                        .currentTheme
+                                                        .basicAdvanceTextColor,
                                                   ),
                                                   onPressed: () {
                                                     Navigator.pop(context2);
@@ -821,7 +821,7 @@ class BasicChart extends StatelessWidget {
                                   .gridLineColor),
                           minimum: 0,
                           maximum: isDaily
-                              ? DateTime(2020, selectedMonth.value + 1, 0)
+                              ? DateTime(2020, NudronChartMap.selectedMonth.value + 1, 0)
                                       .day
                                       .toDouble() -
                                   1

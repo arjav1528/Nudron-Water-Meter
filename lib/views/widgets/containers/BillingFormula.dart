@@ -5,11 +5,13 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:water_metering/utils/pok.dart';
+import 'package:water_metering/utils/smallbutton.dart';
 
 import '../../../bloc/dashboardBloc/dashboardBloc.dart';
 import '../../../main.dart';
 import '../../../theme/theme2.dart';
 import '../../../utils/alert_message.dart';
+import '../../../utils/edit_icon.dart';
 import '../../../utils/new_loader.dart';
 import '../../../view_model/custom_exception.dart';
 import '../../table/fields/ChamferedTextWidget.dart';
@@ -59,16 +61,20 @@ class _BillingFormulaState extends State<BillingFormula> {
             // Use parent context to show the dialog
             await showDialog(
               barrierDismissible: false,
+              context: context,
               builder: (BuildContext dialogContext) {
                 return Dialog(
-                  child: BillingFormulaDialog(
-                    billingFormula: billingFormula,
-                    parentContext: context,
+                  child: BlocProvider.value(
+                    value: BlocProvider.of<DashboardBloc>(context), // Passing the existing bloc
+                    child: BillingFormulaDialog(
+                      billingFormula: billingFormula,
+                      // parentContext: context, // Pass the parent context if needed
+                    ),
                   ),
-                ); // pass the parent context
+                );
               },
-              context: context,
             );
+
           },
           child: Container(
             decoration: BoxDecoration(
@@ -115,11 +121,11 @@ class BillingFormulaDialog extends StatefulWidget {
   BillingFormulaDialog({
     super.key,
     required this.billingFormula,
-    required this.parentContext,
+    // required this.parentContext,
   });
 
   String? billingFormula;
-  final BuildContext parentContext;
+  // final BuildContext parentContext;
 
   @override
   State<BillingFormulaDialog> createState() => _BillingFormulaDialogState();
@@ -233,6 +239,12 @@ class _BillingFormulaDialogState extends State<BillingFormulaDialog> {
 
   @override
   Widget build(BuildContext context) {
+    if (tiers.length == 2) {
+      rightpaddingconstant = 0;
+    } else {
+      rightpaddingconstant = 30.minSp + 8.w;
+    }
+
     return Container(
       color: Provider.of<ThemeNotifier>(context).currentTheme.dialogBG,
       child: SingleChildScrollView(
@@ -264,6 +276,54 @@ class _BillingFormulaDialogState extends State<BillingFormulaDialog> {
                         .gridLineColor,
                     height: 1.minSp),
                 SizedBox(height: 20.h),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Row(
+                    children: [
+                      SizedBox(width: 20.w),
+                      SmallButton(
+                          onPressed: () {
+                            setState(() {
+                              // for (int i = 0; i < tierControllers.length; i++) {
+                              //   print(
+                              //       "i=$i, tierControllers[i].text=${tierControllers[i].text}, amountControllers[i].text=${amountControllers[i].text}");
+                              // }
+
+                              String lastAmount = amountControllers[
+                                      amountControllers.length - 2]
+                                  .text;
+                              String lastTier =
+                                  tierControllers[tierControllers.length - 2]
+                                      .text;
+                              focusNodes.insert(
+                                  focusNodes.length - 1, FocusNode());
+                              amountControllers.insert(
+                                  amountControllers.length - 1,
+                                  TextEditingController(text: lastAmount));
+                              tierControllers.insert(tierControllers.length - 1,
+                                  TextEditingController(text: lastTier));
+                              tiers.insert(
+                                  tiers.length - 1, "$lastTier to $lastTier");
+                            });
+                            // for (int i = 0; i < tierControllers.length; i++) {
+                            //   print(
+                            //       "i=$i, tierControllers[i].text=${tierControllers[i].text}, amountControllers[i].text=${amountControllers[i].text}");
+                            // }
+                          },
+                          iconData: Icons.add,
+                          bgColor: CommonColors.green),
+                      Text("Add tier",
+                          style: GoogleFonts.robotoMono(
+                            fontSize: ThemeNotifier.medium.minSp,
+                            color: Provider.of<ThemeNotifier>(context)
+                                .currentTheme
+                                .basicAdvanceTextColor,
+                          )),
+                    ],
+                  ),
+                ),
+                SizedBox(height: 20.h),
+
                 _buildDialogActions(),
                 SizedBox(height: 20.h),
               ],
@@ -282,7 +342,7 @@ class _BillingFormulaDialogState extends State<BillingFormulaDialog> {
         ChamferedTextWidget2(
           text: "SET BILLING FORMULA",
           borderColor:
-          Provider.of<ThemeNotifier>(context).currentTheme.gridLineColor,
+              Provider.of<ThemeNotifier>(context).currentTheme.gridLineColor,
         ),
         IconButton(
           icon: Icon(Icons.close,
@@ -299,23 +359,31 @@ class _BillingFormulaDialogState extends State<BillingFormulaDialog> {
     );
   }
 
+  double rightpaddingconstant = 30.minSp + 8.w;
+
   Widget _buildEditableTierCell(int index) {
     // Handle the first tier (Fixed)
     if (index == 0) {
-      return _buildTableCellTextField(
-        TextEditingController(text: tiers[index]),
-        editable: false,
-        textAlign: TextAlign.center,
+      return Padding(
+        padding: EdgeInsets.only(right: rightpaddingconstant),
+        child: _buildTableCellTextField(
+          TextEditingController(text: tiers[index]),
+          editable: false,
+          textAlign: TextAlign.center,
+        ),
       );
     }
 
     // Handle the last tier separately to add a plus sign
     if (index == tiers.length - 1) {
-      return _buildTableCellTextField(
-        tierControllers[index - 1],
-        editable: false,
-        textAlign: TextAlign.center,
-        addPlusSuffix: true,
+      return Padding(
+        padding: EdgeInsets.only(right: rightpaddingconstant),
+        child: _buildTableCellTextField(
+          tierControllers[index - 1],
+          editable: false,
+          textAlign: TextAlign.center,
+          addPlusSuffix: true,
+        ),
       );
     }
 
@@ -349,8 +417,8 @@ class _BillingFormulaDialogState extends State<BillingFormulaDialog> {
 
   Widget _buildTableCellTextField(TextEditingController controller,
       {bool editable = true,
-        TextAlign textAlign = TextAlign.start,
-        bool addPlusSuffix = false}) {
+      TextAlign textAlign = TextAlign.start,
+      bool addPlusSuffix = false}) {
     return LayoutBuilder(
       builder: (context, constraints) {
         return Stack(
@@ -378,9 +446,9 @@ class _BillingFormulaDialogState extends State<BillingFormulaDialog> {
                       : null, // Only underline if it's editable
                   decorationColor: editable
                       ? Provider.of<ThemeNotifier>(context)
-                      .currentTheme
-                      .basicAdvanceTextColor
-                      .withOpacity(0.5)
+                          .currentTheme
+                          .basicAdvanceTextColor
+                          .withOpacity(0.5)
                       : null,
                 ),
                 keyboardType: TextInputType.numberWithOptions(decimal: true),
@@ -431,7 +499,7 @@ class _BillingFormulaDialogState extends State<BillingFormulaDialog> {
                     // Center the `+` sign relative to the text
                     plusPosition =
                         ((availableWidth - ThemeNotifier.medium.minSp + 2) /
-                            2) -
+                                2) -
                             (textWidth / 2) +
                             textWidth;
                   } else {
@@ -513,14 +581,31 @@ class _BillingFormulaDialogState extends State<BillingFormulaDialog> {
       children: [
         TableRow(
           children: [
-            _buildTableHeaderCell("Tier"),
-            _buildTableHeaderCell("Amount"),
+            _buildTableHeaderCell("Tier", rightpaddingconstant),
+            _buildTableHeaderCell("Amount", 0),
           ],
         ),
         for (int i = 0; i < tiers.length; i++)
           TableRow(
             children: [
-              _buildEditableTierCell(i),
+              Row(
+                children: [
+                  Expanded(child: _buildEditableTierCell(i)),
+                  if (i != 0 && i != tiers.length - 1)
+                    SmallButton(
+                        onPressed: () {
+                          setState(() {
+                            tiers.removeAt(i);
+                            amountControllers.removeAt(i);
+                            tierControllers.removeAt(i);
+                            focusNodes.removeAt(i);
+                          });
+                          //remove the row i
+                        },
+                        iconData: Icons.delete,
+                        bgColor: CommonColors.red)
+                ],
+              ),
               _buildTableCellTextFieldAmount(amountControllers[i]),
             ],
           ),
@@ -545,6 +630,8 @@ class _BillingFormulaDialogState extends State<BillingFormulaDialog> {
           text: "SUBMIT",
           onPressed: () {
             String newFormula = _buildBillingFormula();
+            // print("New formula: $newFormula");
+            // return;
             LoaderUtility.showLoader(
               context,
               BlocProvider.of<DashboardBloc>(context)
@@ -588,9 +675,10 @@ class _BillingFormulaDialogState extends State<BillingFormulaDialog> {
     );
   }
 
-  Widget _buildTableHeaderCell(String text) {
+  Widget _buildTableHeaderCell(String text, double padding) {
     return Container(
       height: 40.h,
+      padding: EdgeInsets.only(right: padding),
       // color: Colors.green,
       alignment: Alignment.center,
       // padding: EdgeInsets.symmetric(vertical: 8.h),

@@ -27,7 +27,6 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
 
   List<String> projects = [];
   FilterAndSummaryForProject? filterData;
-  var trendsData;
   var summaryData;
   NudronChartMap? nudronChartData;
 
@@ -158,6 +157,8 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
       }
     }
     this.filterData = filterData;
+    await loadTrendsData(currentFilters.firstOrNull);
+    //TODO: Check if this is needed
     try {
       await loadTrendsData(currentFilters.firstOrNull);
     } catch (e) {
@@ -187,32 +188,16 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     return DateFormat('dd-MMM-yy').format(date);
   }
 
-  modifyChartData(var chartData) {
-    //find the index of "Date" in chartData[0]
-    int? dateIndex;
-    for (int i = 0; i < chartData[0].length; i++) {
-      if (chartData[0][i].toString().toLowerCase() == "date") {
-        dateIndex = i;
-        break;
-      }
-    }
-
-    for (int i = 0; i < chartData[1].length; i++) {
-      chartData[1][i][dateIndex] =
-          getDateFromDayNumber(chartData[1][i][dateIndex]);
-    }
-  }
-
   updateTrendsData(var newData) {
-    trendsData = newData;
-    modifyChartData(trendsData);
-    nudronChartData = NudronChartMap((trendsData[1] == null ||
-            trendsData[1] == "null" ||
-            trendsData[1].isEmpty)
-        ? []
-        : trendsData[1]
-            .map<List<dynamic>>((item) => [item[0], item[1].toInt(), item[2]])
-            .toList());
+    // nudronChartData = NudronChartMap((newData[1] == null ||
+    //         (newData[1].runtimeType is String && newData[1] == "null") ||
+    //         (newData[1].runtimeType is List && newData[1].isEmpty))
+    //     ? []
+    //     : trendsData[1]
+    //         .map<List<dynamic>>((item) => [item[0], item[1].toInt(), item[2]])
+    //         .toList());
+
+    nudronChartData = NudronChartMap(newData);
   }
 
   loadTrendsData(String? project) async {
