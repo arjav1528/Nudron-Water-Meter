@@ -201,10 +201,7 @@ class DataGridWidget extends StatelessWidget {
 
     if (data == null || data!.isEmpty) {
       return Center(
-        child: Padding(
-          padding: EdgeInsets.symmetric(vertical: 50.h, horizontal: 20.w),
-          child: const NoEntries(),
-        ),
+        child: const NoEntries(),
       );
     } else {
       return ScrollConfiguration(

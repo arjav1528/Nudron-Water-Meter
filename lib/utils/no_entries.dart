@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
@@ -11,30 +13,36 @@ class NoEntries extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          SvgPicture.asset(
-            'assets/icons/noentries.svg',
-            height: 114.minSp,
-            width: 114.minSp,
-            color:
-            Provider.of<ThemeNotifier>(context).currentTheme.noEntriesColor,
+    return LayoutBuilder(
+      builder: (context,constraints) {
+        // print("NoEntries: ${constraints.maxHeight}");
+
+        return Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              SvgPicture.asset(
+                'assets/icons/noentries.svg',
+                height: min(114,constraints.maxHeight*0.8).minSp,
+                width: min(114,constraints.maxHeight*0.8).minSp,
+                color:
+                Provider.of<ThemeNotifier>(context).currentTheme.noEntriesColor,
+              ),
+              // SizedBox(height: 20.minSp),
+              // Text(
+              //   "NO ENTRIES FOUND",
+              //   style: GoogleFonts.robotoMono(
+              //       fontSize: ThemeNotifier.small.minSp,
+              //       color: Provider.of<ThemeNotifier>(context)
+              //           .currentTheme
+              //           .noEntriesColor,
+              //       fontWeight: FontWeight.w400),
+              // )
+            ],
           ),
-          SizedBox(height: 20.h),
-          Text(
-            "NO ENTRIES FOUND",
-            style: GoogleFonts.robotoMono(
-                fontSize: ThemeNotifier.small.minSp,
-                color: Provider.of<ThemeNotifier>(context)
-                    .currentTheme
-                    .noEntriesColor,
-                fontWeight: FontWeight.w400),
-          )
-        ],
-      ),
+        );
+      }
     );
   }
 }

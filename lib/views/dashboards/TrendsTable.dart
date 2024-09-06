@@ -18,12 +18,7 @@ class _TrendsTableState extends State<TrendsTable> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
-        border: Border.all(
-          color: CommonColors.yellow,
-          width: 0.minSp,
-        ),
-      ),
+
       child: Center(
         child: ValueListenableBuilder<int>(
             valueListenable: NudronChartMap.selectedMonth,

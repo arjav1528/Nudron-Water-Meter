@@ -9,6 +9,7 @@ import '../../../theme/theme2.dart';
 
 class CustomAppBar extends StatefulWidget implements PreferredSizeWidget {
   CustomAppBar({super.key, required this.choiceAction});
+
   void Function(dynamic)? choiceAction;
 
   @override
@@ -54,9 +55,8 @@ class _CustomAppBarState extends State<CustomAppBar> {
                             Container(
                               // color: Colors.blue,
                               child: Text("WATER METERING",
-                                  style: TextStyle(
-                                    height: 0.1,
-                                    fontFamily: "Roboto",
+                                  // textAlign: TextAlign.center,
+                                  style: GoogleFonts.roboto(
                                     fontSize: 24.minSp,
                                     fontWeight: FontWeight.w500,
                                     color: Provider.of<ThemeNotifier>(context)
@@ -78,13 +78,15 @@ class _CustomAppBarState extends State<CustomAppBar> {
                                 borderRadius: BorderRadius.circular(50.r),
                                 onTap: Provider.of<ThemeNotifier>(context)
                                     .toggleTheme,
-                                splashColor: Provider.of<ThemeNotifier>(context, listen: false)
+                                splashColor: Provider.of<ThemeNotifier>(context,
+                                        listen: false)
                                     .currentTheme
                                     .splashColor,
 
                                 // Customize the splash color
-                                highlightColor:
-                                Provider.of<ThemeNotifier>(context, listen: false)
+                                highlightColor: Provider.of<ThemeNotifier>(
+                                        context,
+                                        listen: false)
                                     .currentTheme
                                     .splashColor,
                                 // Customize the highlight color

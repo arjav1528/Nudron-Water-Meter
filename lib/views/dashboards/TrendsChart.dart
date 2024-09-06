@@ -205,10 +205,24 @@ class _MonthlyChartState extends State<MonthlyChart> {
       series.add(ColumnSeries<Entries, String>(
         animationDuration: animationDuration,
         onPointDoubleTap: (ChartPointDetails details) async {
-          widget.onMonthSelected(details.pointIndex! + 1);
+          final selectedMonthLabel = details.dataPoints![details.pointIndex!].x;
+
+          // Extract the month part from the label (assuming your month label format is "MonthName*")
+          final monthName = selectedMonthLabel.replaceAll('*', '').trim();
+
+          // If you need to map the month name to a numerical value, you can do it here
+          int selectedMonth = dataMap.getMonthNumberFromName(monthName);
+
+          // print(details.seriesIndex);
+          // print(details.pointIndex);
+          // print(details.dataPoints);
+          // print(details.pointIndex);
+          widget.onMonthSelected(selectedMonth);
         },
         dataSource: entries,
-        xValueMapper: (Entries data, _) => data.x,
+        xValueMapper: (Entries data, _) {
+          return data.x;
+        },
         yValueMapper: (Entries data, _) => data.alerts,
         name: getLabelName(year, true, widget.isFullScreen),
         yAxisName: 'alert',
@@ -242,6 +256,7 @@ class _MonthlyChartState extends State<MonthlyChart> {
     return BasicChart(
       series: monthlySeries,
       onSaveChart: widget.onSaveChart,
+      switchToDaily: widget.onMonthSelected,
       isFullScreen: widget.isFullScreen,
       usageMaximum: usageMaximum,
       alertMaximum: alertMaximum,
@@ -590,6 +605,7 @@ class BasicChart extends StatelessWidget {
   final Widget middleWidget;
   final Function onSaveChart;
   final bool isFullScreen;
+  final Function? switchToDaily;
 
   BasicChart({
     Key? key,
@@ -601,6 +617,7 @@ class BasicChart extends StatelessWidget {
     this.isDaily = false,
     required this.middleWidget,
     required this.isFullScreen,
+    this.switchToDaily,
   }) : super(key: key);
 
   @override
@@ -777,6 +794,13 @@ class BasicChart extends StatelessWidget {
                     Expanded(
                       // height: constriants.maxHeight -25,
                       child: SfCartesianChart(
+                        onAxisLabelTapped: (args) {
+                          if (args.axisName == 'primaryXAxis') {
+                            if (!isDaily && switchToDaily != null) {
+                              switchToDaily!(args.value+1);
+                            }
+                          }
+                        },
                         plotAreaBorderWidth: 0,
                         margin: const EdgeInsets.only(top: 0),
                         legend: Legend(
@@ -802,6 +826,7 @@ class BasicChart extends StatelessWidget {
                         ),
                         primaryXAxis: CategoryAxis(
                           placeLabelsNearAxisLine: true,
+
                           initialVisibleMinimum: isFullScreen ? null : -0.5,
                           initialVisibleMaximum: isFullScreen
                               ? null

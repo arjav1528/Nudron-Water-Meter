@@ -64,8 +64,8 @@ class _DashboardPageState extends State<DashboardPage> {
   // ];
   List<IconData> icons = [
     Icons.trending_up_sharp,
-    Icons.summarize,
-    Icons.person,
+    Icons.summarize_outlined,
+    Icons.person_outline_rounded,
   ];
 
   List<Color> selectedColor = [
@@ -123,7 +123,6 @@ class _DashboardPageState extends State<DashboardPage> {
       child: SafeArea(
         child: Scaffold(
           resizeToAvoidBottomInset: false,
-
           body: BlocBuilder<DashboardBloc, DashboardState>(
               buildWhen: (previous, current) {
             if ((current is DashboardPageError ||
@@ -176,7 +175,7 @@ class _DashboardPageState extends State<DashboardPage> {
                                                   .inactiveBottomNavbarIconColor,
                                           size: 48.minSp,
                                         ),
-                                        SizedBox(height:0.minSp),
+                                        SizedBox(height: 0.minSp),
                                         Text(
                                           bottomNavTabs[index],
                                           style: GoogleFonts.roboto(
@@ -187,8 +186,7 @@ class _DashboardPageState extends State<DashboardPage> {
                                                         context)
                                                     .currentTheme
                                                     .inactiveBottomNavbarIconColor,
-                                            fontSize:
-                                                13.minSp,
+                                            fontSize: 13.minSp,
                                             fontWeight: FontWeight.w400,
                                           ),
                                         ),

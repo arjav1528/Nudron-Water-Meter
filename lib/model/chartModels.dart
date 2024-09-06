@@ -12,6 +12,10 @@ class NudronChartMap {
     selectedMonth.value = -1;
   }
 
+  getMonthNumberFromName(String month) {
+    return DateFormat.MMM().parse(month).month;
+  }
+
   List<int> getYearKeys() {
     return _dataMap.keys.toList();
   }
@@ -61,16 +65,15 @@ class NudronChartMap {
       //sort descending
       years.sort((a, b) => b.compareTo(a));
       for (var year in years) {
-
-        if(!_dataMap[year]!.containsKey(selectedMonth.value)){
+        if (!_dataMap[year]!.containsKey(selectedMonth.value)) {
           continue;
         }
         for (var day in _dataMap[year]![selectedMonth.value]!.keys) {
-          if(day!=0)
-          values.add([
-            getddmmmyy(day, selectedMonth.value, year),
-            ..._dataMap[year]![selectedMonth.value]![day]!
-          ]);
+          if (day != 0)
+            values.add([
+              getddmmmyy(day, selectedMonth.value, year),
+              ..._dataMap[year]![selectedMonth.value]![day]!
+            ]);
         }
       }
       toReturn.add(values);

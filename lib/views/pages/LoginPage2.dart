@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -168,13 +169,6 @@ class SigninPage extends StatefulWidget {
 
 class _SigninPageState extends State<SigninPage> {
   void _showEmailConfirmationDialog(BuildContext context) async {
-    print("Trying to auto login");
-    // String? email='wefewfewf';
-    // String? email = await BiometricHelper.isBiometricEnabled();
-    if (emailBiometricSaved == null) {
-      return;
-    }
-
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -198,19 +192,8 @@ class _SigninPageState extends State<SigninPage> {
     return passwordControllerObscure.getText();
   }
 
-  fillEmail() async {
-    emailBiometricSaved = await BiometricHelper.isBiometricEnabled();
-
-    await Future.delayed(const Duration(seconds: 1));
-    if (mounted) {
-      setState(() {});
-    }
-  }
-
   @override
   void initState() {
-    print("Init state called");
-    fillEmail();
     super.initState();
   }
 
@@ -294,125 +277,140 @@ class _SigninPageState extends State<SigninPage> {
               ),
             ),
           ),
-          Visibility(
-            visible: !openForgotPasswordButtons,
-            child: Column(
-              children: [
-                Padding(
-                    padding:
-                        EdgeInsets.only(left: 35.w, right: 35.w, top: 22.h),
-                    child: PasswordTextField(
-                      controller: passwordControllerObscure,
-                    )),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Container(
-                    // color: Colors.green,
-                    child: Padding(
-                      padding: EdgeInsets.only(right: 35.w, top: 25.h),
-                      child: GestureDetector(
-                        onTap: () async {
-                          if (emailController.text.isNotEmpty) {
-                            final bool emailValid =
-                                MiscellaneousFunctions.isEmailValid(
-                                    emailController.text);
-                            if (emailValid == false) {
-                              CustomAlert.showCustomScaffoldMessenger(
-                                  context,
-                                  "Please enter a valid email",
-                                  AlertType.warning);
-                              return;
-                            } else {
-                              setState(() {
-                                openForgotPasswordButtons = true;
-                              });
-                            }
-                          } else {
-                            CustomAlert.showCustomScaffoldMessenger(context,
-                                "Please enter an email", AlertType.warning);
-                          }
-                        },
-                        child: Text(
-                          "Forgot Password?",
-                          style: GoogleFonts.roboto(
-                              fontSize: ThemeNotifier.medium.minSp,
-                              decoration: TextDecoration.underline,
-                              decorationColor: CommonColors.red,
-                              fontWeight: FontWeight.w500,
-                              color: CommonColors.red),
+          LayoutBuilder(builder: (context, constraints) {
+            return Visibility(
+              visible: !openForgotPasswordButtons,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    children: [
+                      Padding(
+                          padding: EdgeInsets.only(
+                              left: 35.w, right: 35.w, top: 22.h),
+                          child: PasswordTextField(
+                            controller: passwordControllerObscure,
+                          )),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: Container(
+                          // color: Colors.green,
+                          child: Padding(
+                            padding: EdgeInsets.only(right: 35.w, top: 25.h),
+                            child: GestureDetector(
+                              onTap: () async {
+                                if (emailController.text.isNotEmpty) {
+                                  final bool emailValid =
+                                      MiscellaneousFunctions.isEmailValid(
+                                          emailController.text);
+                                  if (emailValid == false) {
+                                    CustomAlert.showCustomScaffoldMessenger(
+                                        context,
+                                        "Please enter a valid email",
+                                        AlertType.warning);
+                                    return;
+                                  } else {
+                                    setState(() {
+                                      openForgotPasswordButtons = true;
+                                    });
+                                  }
+                                } else {
+                                  CustomAlert.showCustomScaffoldMessenger(
+                                      context,
+                                      "Please enter an email",
+                                      AlertType.warning);
+                                }
+                              },
+                              child: Text(
+                                "Forgot Password?",
+                                style: GoogleFonts.roboto(
+                                    fontSize: ThemeNotifier.medium.minSp,
+                                    decoration: TextDecoration.underline,
+                                    decorationColor: CommonColors.red,
+                                    fontWeight: FontWeight.w500,
+                                    color: CommonColors.red),
+                              ),
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-                ),
-                Container(height: 40.h),
-                Center(
-                  child: CustomButton(
-                    text: "SIGN IN",
-                    // fontSize: 16,
-                    // width: 147.64.w,
-                    // height: 58.h,
-                    onPressed: () async {
-                      print(getPassword());
-                      FocusScope.of(context).unfocus();
-                      if (ConfigurationCustom.skipAnyAuths == false) {
-                        if (emailController.text.isEmpty ||
-                            getPassword().isEmpty) {
-                          CustomAlert.showCustomScaffoldMessenger(
+                      Container(height: 40.h),
+                      Center(
+                        child: CustomButton(
+                          text: "SIGN IN",
+                          // fontSize: 16,
+                          // width: 147.64.w,
+                          // height: 58.h,
+                          onPressed: () async {
+                            print(getPassword());
+                            FocusScope.of(context).unfocus();
+                            if (ConfigurationCustom.skipAnyAuths == false) {
+                              if (emailController.text.isEmpty ||
+                                  getPassword().isEmpty) {
+                                CustomAlert.showCustomScaffoldMessenger(
+                                    context,
+                                    "Please Enter Email and Password",
+                                    AlertType.warning);
+                                return;
+                              }
+                              final bool emailValid =
+                                  MiscellaneousFunctions.isEmailValid(
+                                      emailController.text);
+                              if (emailValid == false) {
+                                CustomAlert.showCustomScaffoldMessenger(
+                                    context,
+                                    "Please enter a valid email",
+                                    AlertType.warning);
+                                return;
+                              }
+                            }
+                            LoaderUtility.showLoader(
                               context,
-                              "Please Enter Email and Password",
-                              AlertType.warning);
-                          return;
-                        }
-                        final bool emailValid =
-                            MiscellaneousFunctions.isEmailValid(
-                                emailController.text);
-                        if (emailValid == false) {
-                          CustomAlert.showCustomScaffoldMessenger(context,
-                              "Please enter a valid email", AlertType.warning);
-                          return;
-                        }
-                      }
-                      LoaderUtility.showLoader(
-                        context,
-                        LoginPostRequests.login(
-                          emailController.text,
-                          getPassword(),
+                              LoginPostRequests.login(
+                                emailController.text,
+                                getPassword(),
+                              ),
+                            ).then((twoFacRefCode) {
+                              // The loader has been dismissed at this point
+                              // Handle the login result here
+                              if (twoFacRefCode != null) {
+                                CustomAlert.showCustomScaffoldMessenger(
+                                    context,
+                                    "Please enter the code sent to your authenticator app/sms",
+                                    AlertType.info);
+
+                                Navigator.of(context).push(MaterialPageRoute(
+                                    builder: (context) => EnterTwoFacCode(
+                                          referenceCode: twoFacRefCode!,
+                                        )));
+                                // Login successful, proceed further
+                              } else {
+                                CustomAlert.showCustomScaffoldMessenger(
+                                    context,
+                                    "Successfully logged in!",
+                                    AlertType.success);
+
+                                LoginPostRequests.isLoggedIn = true;
+                                Navigator.of(context).pushNamedAndRemoveUntil(
+                                    "/", (route) => false);
+                              }
+                            }).catchError((error) {
+                              CustomAlert.showCustomScaffoldMessenger(
+                                  context, error.toString(), AlertType.error);
+                            });
+                          },
                         ),
-                      ).then((twoFacRefCode) {
-                        // The loader has been dismissed at this point
-                        // Handle the login result here
-                        if (twoFacRefCode != null) {
-                          CustomAlert.showCustomScaffoldMessenger(
-                              context,
-                              "Please enter the code sent to your authenticator app/sms",
-                              AlertType.info);
-
-                          Navigator.of(context).push(MaterialPageRoute(
-                              builder: (context) => EnterTwoFacCode(
-                                    referenceCode: twoFacRefCode!,
-                                  )));
-                          // Login successful, proceed further
-                        } else {
-                          CustomAlert.showCustomScaffoldMessenger(context,
-                              "Successfully logged in!", AlertType.success);
-
-                          LoginPostRequests.isLoggedIn = true;
-                          Navigator.of(context)
-                              .pushNamedAndRemoveUntil("/", (route) => false);
-                        }
-                      }).catchError((error) {
-                        CustomAlert.showCustomScaffoldMessenger(
-                            context, error.toString(), AlertType.error);
-                      });
-                    },
+                      ),
+                      Container(height: 40.h),
+                    ],
                   ),
-                ),
-                Container(height: 150.h),
-                ((emailBiometricSaved == null) ||
-                        (emailBiometricSaved!.isEmpty))
-                    ? Container()
-                    : Material(
+                  // Container(height: 70.h),
+                  // ((emailBiometricSaved == null) ||
+                  //         (emailBiometricSaved!.isEmpty))
+                  //     ? Container()
+                  Column(
+                    children: [
+                      Material(
                         //make the splash blue color
                         color: Colors.transparent,
                         child: ElevatedButton(
@@ -433,7 +431,17 @@ class _SigninPageState extends State<SigninPage> {
                               },
                             ),
                           ),
-                          onPressed: () {
+                          onPressed: () async {
+                            emailBiometricSaved =
+                                await BiometricHelper.isBiometricEnabled();
+                            if (emailBiometricSaved == null ||
+                                emailBiometricSaved!.isEmpty) {
+                              CustomAlert.showCustomScaffoldMessenger(
+                                  context,
+                                  "No biometric data saved. Please enable in the profile section on login",
+                                  AlertType.warning);
+                              return;
+                            }
                             _showEmailConfirmationDialog(context);
                           },
                           child: Column(
@@ -462,11 +470,15 @@ class _SigninPageState extends State<SigninPage> {
                             ],
                           ),
                         ),
-                      )
-              ],
-            ),
-          ),
-          SizedBox(height: 38.h),
+                      ),
+                      SizedBox(height: 20.h),
+                    ],
+                  )
+                ],
+              ),
+            );
+          }),
+          // SizedBox(height: 38.h),
         ],
       ),
     );

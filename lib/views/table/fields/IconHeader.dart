@@ -41,7 +41,6 @@ class HeaderWidget extends StatelessWidget {
               iconAsset:
                   'assets/icons/${title[1].toLowerCase()}${title[3]}.svg',
               onTap: () {
-                print('Icon tapped');
                 // Do something
               },
             ),
@@ -53,6 +52,9 @@ class CustomIconButton extends StatelessWidget {
   final String tooltipMessage;
   final String iconAsset;
   final VoidCallback onTap;
+
+  // Static variable to keep track of the active overlay across instances
+  static OverlayEntry? _currentOverlayEntry;
 
   const CustomIconButton({
     super.key,
@@ -94,8 +96,6 @@ class CustomIconButton extends StatelessWidget {
                 iconAsset,
                 width: 25.minSp,
                 height: 25.minSp,
-                // fit: BoxFit.contain,
-                // height: 16.minSp,
                 color: Provider.of<ThemeNotifier>(context, listen: false)
                     .currentTheme
                     .gridHeadingColor,
@@ -109,6 +109,9 @@ class CustomIconButton extends StatelessWidget {
   }
 
   void _showCustomTooltip(BuildContext context) {
+    // Remove any existing tooltip before showing the new one
+    _removeExistingTooltip();
+
     // Find the position of the icon on the screen
     final renderBox = context.findRenderObject() as RenderBox;
     final position = renderBox.localToGlobal(Offset.zero);
@@ -145,8 +148,9 @@ class CustomIconButton extends StatelessWidget {
       leftOffset = screenWidth - fullTooltipWidth - 25.minSp;
     }
 
+    // Create and insert the new overlay
     final overlay = Overlay.of(context);
-    final overlayEntry = OverlayEntry(
+    _currentOverlayEntry = OverlayEntry(
       builder: (context) => Positioned(
         top: position.dy + 40.h, // Adjust this value as needed
         left: leftOffset,
@@ -172,10 +176,18 @@ class CustomIconButton extends StatelessWidget {
       ),
     );
 
-    overlay.insert(overlayEntry);
+    overlay.insert(_currentOverlayEntry!);
 
-    Future.delayed(const Duration(seconds: 1), () {
-      overlayEntry.remove();
+    Future.delayed(const Duration(seconds: 2), () {
+      _removeExistingTooltip();
     });
+  }
+
+  static void _removeExistingTooltip() {
+    // If there is a current overlay, remove it
+    if (_currentOverlayEntry != null) {
+      _currentOverlayEntry!.remove();
+      _currentOverlayEntry = null;
+    }
   }
 }
