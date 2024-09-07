@@ -62,6 +62,7 @@ dependencies:
   equatable: any
   syncfusion_flutter_core: any
   path_provider: any
+  screenshot: ^2.5.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

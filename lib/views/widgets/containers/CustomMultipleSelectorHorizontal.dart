@@ -461,3 +461,96 @@ class _DropdownContentState extends State<DropdownContent> {
     return [];
   }
 }
+
+
+class CustomMultipleSelectorHorizontal2 extends StatelessWidget {
+  const CustomMultipleSelectorHorizontal2({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    // Access the theme
+    final themeNotifier = Provider.of<ThemeNotifier>(context);
+    final currentTheme = themeNotifier.currentTheme;
+
+    return Material(
+      color: Colors.transparent,
+      child: Container(
+        decoration: BoxDecoration(
+          border: Border(
+            left: BorderSide(
+              color: CommonColors.yellow,
+              width: 12, // Use static width here
+            ),
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 12.0),
+          child: Container(
+            color: Colors.transparent,
+            child: Row(
+              children: [
+                Expanded(
+                  child: BreadCrumb(
+                    items: _buildBreadcrumbItems(context,
+                        BlocProvider.of<DashboardBloc>(context)),
+                    divider: Icon(
+                      Icons.chevron_right,
+                      color: currentTheme.basicAdvanceTextColor,
+                    ),
+                    overflow: const WrapOverflow(
+                      keepLastDivider: false,
+                      direction: Axis.horizontal,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // Mocking the breadcrumb items
+  List<BreadCrumbItem> _buildBreadcrumbItems(
+      BuildContext context, DashboardBloc dashboardBloc) {
+    List<BreadCrumbItem> breadcrumbItems = [];
+
+    final selectedFilters = dashboardBloc.currentFilters;
+
+    // Simple check to populate breadcrumbs
+    if (selectedFilters.isEmpty) {
+      breadcrumbItems.add(
+        BreadCrumbItem(
+          content: Text(
+            "SELECT PROJECT",
+            style: TextStyle(
+              fontSize: 12, // Adjust font size as needed
+              color: Provider.of<ThemeNotifier>(context)
+                  .currentTheme
+                  .basicAdvanceTextColor,
+            ),
+          ),
+        ),
+      );
+    } else {
+      for (var filter in selectedFilters) {
+        breadcrumbItems.add(
+          BreadCrumbItem(
+            content: Text(
+              filter.toUpperCase(),
+              style: TextStyle(
+                fontSize: 12, // Adjust font size as needed
+                color: Provider.of<ThemeNotifier>(context)
+                    .currentTheme
+                    .basicAdvanceTextColor,
+              ),
+            ),
+          ),
+        );
+      }
+    }
+
+    return breadcrumbItems;
+  }
+}

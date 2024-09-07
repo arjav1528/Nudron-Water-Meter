@@ -1,3 +1,4 @@
+import 'package:screenshot/screenshot.dart';
 import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -21,6 +22,7 @@ import 'package:water_metering/utils/pok.dart';
 import '../../bloc/dashboardBloc/dashboardBloc.dart';
 import '../../model/chartModels.dart';
 import '../../theme/theme2.dart';
+import '../widgets/containers/CustomMultipleSelectorHorizontal.dart';
 import '../widgets/containers/exportToExcel.dart';
 
 List<Color> listOfBarColor = [
@@ -171,6 +173,7 @@ class _MonthlyChartState extends State<MonthlyChart> {
   }
 
   void _getSeriesMonthly(NudronChartMap dataMap) {
+    print("Rendering now");
     List<CartesianSeries<Entries, String>> series = [];
     String currentMonth = DateFormat('MM').format(DateTime.now());
 
@@ -247,6 +250,7 @@ class _MonthlyChartState extends State<MonthlyChart> {
     });
 
     setState(() {
+      print("Setting state");
       monthlySeries = series;
     });
   }
@@ -523,6 +527,36 @@ class _DailyChartState extends State<DailyChart> {
   }
 }
 
+class MyLongWidget extends StatelessWidget {
+  const MyLongWidget({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+        height: 1.5.sw,
+        width: 1.sh,
+        child: Column(
+          children: [
+            // Selector takes as much height as it needs
+            Flexible(
+                fit: FlexFit.loose, child: CustomMultipleSelectorHorizontal2()),
+            // Chart takes the remaining height
+            Expanded(
+              child: RepaintBoundary(
+                key: GlobalKey(),
+                child: NudronChartMap.selectedMonth.value == -1
+                    ? MonthlyChart(
+                        onMonthSelected: (v) {},
+                        onSaveChart: () {},
+                        isFullScreen: false)
+                    : DailyChart(onSaveChart: () {}, isFullScreen: false),
+              ),
+            ),
+          ],
+        ));
+  }
+}
+
 class TrendsChart extends StatefulWidget {
   final bool isFullScreen;
 
@@ -535,23 +569,42 @@ class TrendsChart extends StatefulWidget {
 class _TrendsChartState extends State<TrendsChart> {
   final GlobalKey chartKey = GlobalKey();
 
-  Future<void> _saveChartAsImage() async {
-    try {
-      RenderRepaintBoundary boundary =
-          chartKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
-      ui.Image image = await boundary.toImage();
-      ByteData? byteData =
-          await image.toByteData(format: ui.ImageByteFormat.png);
-      Uint8List pngBytes = byteData!.buffer.asUint8List();
+  Future<void> _saveChartAsImage(BuildContext context) async {
+    ScreenshotController screenshotController = ScreenshotController();
 
-      // Get the external storage directory
+    screenshotController
+        .captureFromLongWidget(
+      InheritedTheme.captureAll(
+        context,
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider.value(
+              value: Provider.of<ThemeNotifier>(context, listen: false),
+            ),
+            BlocProvider.value(
+              value: BlocProvider.of<DashboardBloc>(context),
+            ),
+          ],
+          child: MediaQuery(
+            data: MediaQueryData.fromWindow(WidgetsBinding.instance.window),
+            child: Material(
+              type: MaterialType.transparency,
+              child: MyLongWidget(), // No Scaffold required here
+            ),
+          ),
+        ),
+      ),
+      delay: Duration(milliseconds: 500),
+      context: context,
+    )
+        .then((image) async {
       Directory? directory = await getExternalStorageDirectory();
       String filePath = "${directory?.path}/chart.png";
 
       // Save the image file in the external storage directory
       File imgFile = File(filePath)
         ..createSync(recursive: true)
-        ..writeAsBytesSync(pngBytes);
+        ..writeAsBytesSync(image);
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Chart saved to $filePath')),
@@ -559,9 +612,12 @@ class _TrendsChartState extends State<TrendsChart> {
 
       // Open the saved image file
       await OpenFile.open(imgFile.path, linuxByProcess: true);
-    } catch (e) {
-      print(e);
-    }
+    }).catchError((error) {
+      print(error);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error saving chart')),
+      );
+    });
   }
 
   void switchToDaily(int month) {
@@ -573,23 +629,20 @@ class _TrendsChartState extends State<TrendsChart> {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        RepaintBoundary(
-          key: chartKey,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              return Stack(
-                children: [
-                  MonthlyChart(
-                      onMonthSelected: switchToDaily,
-                      isFullScreen: widget.isFullScreen,
-                      onSaveChart: _saveChartAsImage),
-                  DailyChart(
-                      onSaveChart: _saveChartAsImage,
-                      isFullScreen: widget.isFullScreen),
-                ],
-              );
-            },
-          ),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            return Stack(
+              children: [
+                MonthlyChart(
+                    onMonthSelected: switchToDaily,
+                    isFullScreen: widget.isFullScreen,
+                    onSaveChart: _saveChartAsImage),
+                DailyChart(
+                    onSaveChart: _saveChartAsImage,
+                    isFullScreen: widget.isFullScreen),
+              ],
+            );
+          },
         ),
       ],
     );
@@ -622,6 +675,7 @@ class BasicChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print("Going into basic chart");
     return GestureDetector(
       onTap: () {
         FocusScope.of(context).unfocus();
@@ -688,7 +742,7 @@ class BasicChart extends StatelessWidget {
                                     );
 
                                     if (confirm == true) {
-                                      onSaveChart();
+                                      onSaveChart(context);
                                     }
                                   },
                                 ),
@@ -797,7 +851,7 @@ class BasicChart extends StatelessWidget {
                         onAxisLabelTapped: (args) {
                           if (args.axisName == 'primaryXAxis') {
                             if (!isDaily && switchToDaily != null) {
-                              switchToDaily!(args.value+1);
+                              switchToDaily!(args.value + 1);
                             }
                           }
                         },

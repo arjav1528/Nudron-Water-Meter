@@ -87,3 +87,6 @@ class _TrendsChartCombinedState extends State<TrendsChartCombined> {
     );
   }
 }
+
+
+
