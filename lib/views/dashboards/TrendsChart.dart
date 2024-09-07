@@ -1,7 +1,10 @@
+import 'dart:async';
 import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:open_file/open_file.dart';
@@ -21,6 +24,9 @@ import 'package:water_metering/utils/pok.dart';
 import '../../bloc/dashboardBloc/dashboardBloc.dart';
 import '../../model/chartModels.dart';
 import '../../theme/theme2.dart';
+import '../../utils/alert_message.dart';
+import '../../utils/new_loader.dart';
+import '../widgets/containers/CustomMultipleSelectorHorizontal.dart';
 import '../widgets/containers/exportToExcel.dart';
 
 List<Color> listOfBarColor = [
@@ -533,35 +539,112 @@ class TrendsChart extends StatefulWidget {
 }
 
 class _TrendsChartState extends State<TrendsChart> {
-  final GlobalKey chartKey = GlobalKey();
+  // final GlobalKey chartKey = GlobalKey();
 
-  Future<void> _saveChartAsImage() async {
+  GlobalKey repaintBoundaryKey = GlobalKey(); // Define a global key
+
+  Future<void> _saveChartAsImage(BuildContext context) async {
     try {
-      RenderRepaintBoundary boundary =
-          chartKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
-      ui.Image image = await boundary.toImage();
-      ByteData? byteData =
-          await image.toByteData(format: ui.ImageByteFormat.png);
-      Uint8List pngBytes = byteData!.buffer.asUint8List();
+      // Show the loader while we perform background operations
+      await LoaderUtility.showLoader(
+        context,
+        _performScreenshotCapture(context),
+      ).then((filePath) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Chart saved to $filePath')),
+        );
 
-      // Get the external storage directory
-      Directory? directory = await getExternalStorageDirectory();
-      String filePath = "${directory?.path}/chart.png";
-
-      // Save the image file in the external storage directory
-      File imgFile = File(filePath)
-        ..createSync(recursive: true)
-        ..writeAsBytesSync(pngBytes);
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Chart saved to $filePath')),
-      );
-
-      // Open the saved image file
-      await OpenFile.open(imgFile.path, linuxByProcess: true);
+        // Open the saved image file
+        OpenFile.open(filePath, linuxByProcess: true);
+      }).catchError((e) {
+        CustomAlert.showCustomScaffoldMessenger(
+          context,
+          "Error in saving chart",
+          AlertType.error,
+        );
+      });
     } catch (e) {
-      print(e);
+      print("Error during screenshot capture: $e");
     }
+  }
+
+  Future<String?> _performScreenshotCapture(BuildContext context) async {
+    // Push the fullscreen chart without awaiting the pop
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context2) => BlocProvider.value(
+          value: BlocProvider.of<DashboardBloc>(context),
+          child: RepaintBoundary(
+            key: repaintBoundaryKey,
+            child: Scaffold(
+              backgroundColor:
+              Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
+              body: RotatedBox(
+                quarterTurns: 1, // Rotate 90 degrees
+                child: Column(
+                  children: [
+                    CustomMultipleSelectorHorizontal2(),
+                    Container(
+                      height: 3.minSp, // Divider
+                      color: CommonColors.yellow,
+                    ),
+                    Expanded(
+                      child: NudronChartMap.selectedMonth.value == -1
+                          ? MonthlyChart(
+                          onMonthSelected: (a) {},
+                          isFullScreen: true,
+                          onSaveChart: () {})
+                          : DailyChart(
+                          onSaveChart: () {},
+                          isFullScreen: widget.isFullScreen),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    // Wait for the widget to render completely
+    Completer<void> completer = Completer<void>();
+    WidgetsBinding.instance!.addPostFrameCallback((_) async {
+      // Ensure the repaint boundary is done painting
+      RenderRepaintBoundary boundary = repaintBoundaryKey.currentContext!
+          .findRenderObject() as RenderRepaintBoundary;
+
+      while (boundary.debugNeedsPaint) {
+        await Future.delayed(Duration(milliseconds: 100)); // Keep waiting until it's done painting
+      }
+      completer.complete();
+    });
+
+    await completer.future;
+
+    // Add custom delay to ensure rendering is complete
+    await Future.delayed(Duration(milliseconds: 300)); // Custom delay to ensure completeness
+
+    // Now take the screenshot
+    RenderRepaintBoundary boundary = repaintBoundaryKey.currentContext!
+        .findRenderObject() as RenderRepaintBoundary;
+    ui.Image image = await boundary.toImage(pixelRatio: 3);
+    ByteData? byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+    Uint8List pngBytes = byteData!.buffer.asUint8List();
+
+    // Pop the fullscreen chart after the screenshot is captured
+    Navigator.pop(context);
+
+    // Save the image file in the external storage directory
+    Directory? directory = await getExternalStorageDirectory();
+    String filePath = "${directory?.path}/chart.png";
+
+    File imgFile = File(filePath)
+      ..createSync(recursive: true)
+      ..writeAsBytesSync(pngBytes);
+
+    return filePath;
   }
 
   void switchToDaily(int month) {
@@ -573,23 +656,20 @@ class _TrendsChartState extends State<TrendsChart> {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        RepaintBoundary(
-          key: chartKey,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              return Stack(
-                children: [
-                  MonthlyChart(
-                      onMonthSelected: switchToDaily,
-                      isFullScreen: widget.isFullScreen,
-                      onSaveChart: _saveChartAsImage),
-                  DailyChart(
-                      onSaveChart: _saveChartAsImage,
-                      isFullScreen: widget.isFullScreen),
-                ],
-              );
-            },
-          ),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            return Stack(
+              children: [
+                MonthlyChart(
+                    onMonthSelected: switchToDaily,
+                    isFullScreen: widget.isFullScreen,
+                    onSaveChart: _saveChartAsImage),
+                DailyChart(
+                    onSaveChart: _saveChartAsImage,
+                    isFullScreen: widget.isFullScreen),
+              ],
+            );
+          },
         ),
       ],
     );
@@ -688,7 +768,7 @@ class BasicChart extends StatelessWidget {
                                     );
 
                                     if (confirm == true) {
-                                      onSaveChart();
+                                      onSaveChart(context);
                                     }
                                   },
                                 ),
@@ -797,7 +877,7 @@ class BasicChart extends StatelessWidget {
                         onAxisLabelTapped: (args) {
                           if (args.axisName == 'primaryXAxis') {
                             if (!isDaily && switchToDaily != null) {
-                              switchToDaily!(args.value+1);
+                              switchToDaily!(args.value + 1);
                             }
                           }
                         },
