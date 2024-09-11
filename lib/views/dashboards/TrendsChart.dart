@@ -105,6 +105,20 @@ TooltipBehavior createCustomTooltipBehavior({
 
       tooltipContent.sort();
 
+      if (tooltipContent.isEmpty)
+        return Container(
+          padding: const EdgeInsets.all(4.0),
+          child: Text(
+            "No data available",
+            style: GoogleFonts.roboto(
+              fontSize: ThemeNotifier.small.minSp,
+              color: Provider.of<ThemeNotifier>(context)
+                  .currentTheme
+                  .basicAdvanceTextColor,
+            ),
+          ),
+        );
+
       return Padding(
         padding: const EdgeInsets.all(4.0),
         child: Column(
@@ -185,51 +199,86 @@ class _MonthlyChartState extends State<MonthlyChart> {
     int maxUsages = 0;
 
     List<int> years = dataMap.getYearKeys();
+    Set<int> doneMonths =
+        {}; // To keep track of months that have data across all years
 
+    // Collect data entries for all years without adding missing months
     for (int year in years) {
       List<Entries> monthlyEntries = [];
+
       for (int month = 1; month <= 12; month++) {
         var monthData = dataMap.getMonthDataChart(year, month);
-        String monthLabel = dataMap.getMonthName(month) +
+        String monthLabel = NudronChartMap.getMonthName(month) +
             (month == int.parse(currentMonth) ? "*" : "");
-        if (monthData == null) continue;
-        monthlyEntries.add(Entries(
-          alerts: monthData.alerts,
-          usages: monthData.usage,
-          x: monthLabel,
-          x2: year.toString(),
-        ));
-        maxAlerts = monthData.alerts > maxAlerts ? monthData.alerts : maxAlerts;
-        maxUsages = monthData.usage > maxUsages ? monthData.usage : maxUsages;
+
+        if (monthData != null) {
+          // Add data if available
+          monthlyEntries.add(Entries(
+            alerts: monthData.alerts,
+            usages: monthData.usage,
+            x: monthLabel,
+            x2: year.toString(),
+          ));
+          doneMonths.add(month); // Track months that have data
+          maxAlerts =
+              monthData.alerts > maxAlerts ? monthData.alerts : maxAlerts;
+          maxUsages = monthData.usage > maxUsages ? monthData.usage : maxUsages;
+        }
       }
+
       allEntries[year] = monthlyEntries;
+    }
+
+    // After all years have been processed, check for missing months
+    Set<int> allMonths = Set.from(List.generate(12, (index) => index + 1));
+    Set<int> missingMonths = allMonths.difference(doneMonths);
+
+    // If there are missing months, add them to the first year in the list
+    if (missingMonths.isNotEmpty) {
+      int firstYear = years.first;
+      List<Entries>? firstYearEntries = allEntries[firstYear];
+
+      for (int month in missingMonths) {
+        String monthLabel = NudronChartMap.getMonthName(month) +
+            (month == int.parse(currentMonth) ? "*" : "");
+        // Add dummy entry for the missing month
+        firstYearEntries?.add(Entries(
+          alerts: 0, // No data, so zero alerts
+          usages: 0, // No data, so zero usage
+          x: monthLabel,
+          x2: firstYear.toString(),
+        ));
+      }
+
+      // Sort the entries by month index to ensure the correct order
+      firstYearEntries?.sort((a, b) {
+        int monthA =
+            dataMap.getMonthNumberFromName(a.x.replaceAll('*', '').trim());
+        int monthB =
+            dataMap.getMonthNumberFromName(b.x.replaceAll('*', '').trim());
+        return monthA.compareTo(monthB);
+      });
+
+      // Update the allEntries map with the sorted data
+      allEntries[firstYear] = firstYearEntries!;
     }
 
     alertMaximum = customRound(maxAlerts.toDouble() * 3);
     usageMaximum = customRound(maxUsages.toDouble() * 1.1);
     int colorIndex = 0;
+
+    // Generate the series from the allEntries map
     allEntries.forEach((year, entries) {
       series.add(ColumnSeries<Entries, String>(
         animationDuration: animationDuration,
         onPointDoubleTap: (ChartPointDetails details) async {
           final selectedMonthLabel = details.dataPoints![details.pointIndex!].x;
-
-          // Extract the month part from the label (assuming your month label format is "MonthName*")
           final monthName = selectedMonthLabel.replaceAll('*', '').trim();
-
-          // If you need to map the month name to a numerical value, you can do it here
           int selectedMonth = dataMap.getMonthNumberFromName(monthName);
-
-          // print(details.seriesIndex);
-          // print(details.pointIndex);
-          // print(details.dataPoints);
-          // print(details.pointIndex);
           widget.onMonthSelected(selectedMonth);
         },
         dataSource: entries,
-        xValueMapper: (Entries data, _) {
-          return data.x;
-        },
+        xValueMapper: (Entries data, _) => data.x,
         yValueMapper: (Entries data, _) => data.alerts,
         name: getLabelName(year, true, widget.isFullScreen),
         yAxisName: 'alert',
@@ -308,7 +357,7 @@ double customRound(double value) {
   }
 
   // Round down to the nearest multiple of the calculated base
-  var a = ((value ~/ base) * base).toDouble();
+  var a = ((value / base).ceil() * base).toDouble();
   print("$value, $a");
   return a;
 }
@@ -340,6 +389,8 @@ class _DailyChartState extends State<DailyChart> {
 
     NudronChartMap.selectedMonth.addListener(() {
       if (mounted) {
+        print(
+            "Selected month changed to ${NudronChartMap.selectedMonth.value}");
         _getSeriesDaily(NudronChartMap.selectedMonth.value);
       }
     });
@@ -411,6 +462,14 @@ class _DailyChartState extends State<DailyChart> {
           maxAlerts = dayData.alerts > maxAlerts ? dayData.alerts : maxAlerts;
           maxUsages = dayData.usage > maxUsages ? dayData.usage : maxUsages;
         }
+        else {
+          yearEntries.add(Entries(
+            alerts: 0,
+            usages: 0,
+            x: day.toString(),
+            x2: year.toString(),
+          ));
+        }
       }
       if (yearEntries.isNotEmpty) {
         allEntries[year] = yearEntries;
@@ -465,68 +524,64 @@ class _DailyChartState extends State<DailyChart> {
   Widget build(BuildContext context) {
     return !isShowingState
         ? Container()
-        : dailySeries.isEmpty
-            ? NoEntries() // Placeholder before data is loaded
-            : BasicChart(
-                key: UniqueKey(),
-                isFullScreen: widget.isFullScreen,
-                onSaveChart: widget.onSaveChart,
-                middleWidget: Builder(
-                  builder: (context) {
-                    final themeNotifier = Provider.of<ThemeNotifier>(context);
-                    return Row(
-                      children: [
-                        Material(
-                          color: Colors.transparent,
-                          child: InkWell(
-                            splashColor: Provider.of<ThemeNotifier>(context)
-                                .currentTheme
-                                .splashColor,
-                            splashFactory: InkRipple.splashFactory,
-                            radius: 20.minSp,
-                            child: Container(
-                              height: 41.minSp,
-                              width: 41.minSp,
-                              child: Icon(
-                                Icons.arrow_back_sharp,
-                                size: 30.minSp,
-                                color: Provider.of<ThemeNotifier>(context)
-                                    .currentTheme
-                                    .basicAdvanceTextColor
-                                    .withOpacity(0.8),
-                              ),
-                            ),
-                            onTap: () async {
-                              switchBackToMonthly();
-                            },
-                          ),
-                        ),
-                        Text(
-                          "${xLabelsMonthly[NudronChartMap.selectedMonth.value - 1]} Trend"
-                              .toUpperCase(),
-                          style: GoogleFonts.robotoMono(
-                            fontSize: ThemeNotifier.small.minSp,
+        : BasicChart(
+            key: UniqueKey(),
+            isFullScreen: widget.isFullScreen,
+            onSaveChart: widget.onSaveChart,
+            middleWidget: Builder(
+              builder: (context) {
+                return Row(
+                  children: [
+                    Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        splashColor: Provider.of<ThemeNotifier>(context)
+                            .currentTheme
+                            .splashColor,
+                        splashFactory: InkRipple.splashFactory,
+                        radius: 20.minSp,
+                        child: Container(
+                          height: 41.minSp,
+                          width: 41.minSp,
+                          child: Icon(
+                            Icons.arrow_back_sharp,
+                            size: 30.minSp,
                             color: Provider.of<ThemeNotifier>(context)
                                 .currentTheme
-                                .basicAdvanceTextColor,
-                            fontWeight: FontWeight.bold,
+                                .basicAdvanceTextColor
+                                .withOpacity(0.8),
                           ),
                         ),
-                      ],
-                    );
-                  },
-                ),
-                series: dailySeries,
-                usageMaximum: usageMaximum,
-                alertMaximum: alertMaximum,
-                tooltipBehavior: createCustomTooltipBehavior(
-                  dataMap:
-                      BlocProvider.of<DashboardBloc>(context).nudronChartData,
-                  indexMonth: NudronChartMap.selectedMonth.value,
-                  context: context,
-                ),
-                isDaily: true,
-              );
+                        onTap: () async {
+                          switchBackToMonthly();
+                        },
+                      ),
+                    ),
+                    Text(
+                      "${xLabelsMonthly[NudronChartMap.selectedMonth.value - 1]} Trend"
+                          .toUpperCase(),
+                      style: GoogleFonts.robotoMono(
+                        fontSize: ThemeNotifier.small.minSp,
+                        color: Provider.of<ThemeNotifier>(context)
+                            .currentTheme
+                            .basicAdvanceTextColor,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+            series: dailySeries,
+            usageMaximum: usageMaximum,
+            alertMaximum: alertMaximum,
+            tooltipBehavior: createCustomTooltipBehavior(
+              dataMap: BlocProvider.of<DashboardBloc>(context).nudronChartData,
+              indexMonth: NudronChartMap.selectedMonth.value,
+              context: context,
+            ),
+            isDaily: true,
+          );
   }
 }
 
@@ -710,7 +765,7 @@ class BasicChart extends StatelessWidget {
         FocusScope.of(context).unfocus();
       },
       child: LayoutBuilder(builder: (context, constriants) {
-        return series.isEmpty
+        return series.isEmpty && !isDaily
             ? NoEntries()
             : Container(
                 color: Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
@@ -876,161 +931,165 @@ class BasicChart extends StatelessWidget {
                     //     : constriants.maxWidth * 1.5,
                     Expanded(
                       // height: constriants.maxHeight -25,
-                      child: SfCartesianChart(
-                        onAxisLabelTapped: (args) {
-                          if (args.axisName == 'primaryXAxis') {
-                            if (!isDaily && switchToDaily != null) {
-                              switchToDaily!(args.value + 1);
-                            }
-                          }
-                        },
-                        plotAreaBorderWidth: 0,
-                        margin: const EdgeInsets.only(top: 0),
-                        legend: Legend(
-                          isVisible: true,
-                          textStyle: GoogleFonts.roboto(
-                            fontSize: ThemeNotifier.small.minSp,
-                            color: Provider.of<ThemeNotifier>(context)
-                                .currentTheme
-                                .basicAdvanceTextColor,
-                          ),
-                          position: LegendPosition.bottom,
-                          itemPadding: 10.w,
-                          orientation: LegendItemOrientation.horizontal,
-                          overflowMode: LegendItemOverflowMode.wrap,
-                        ),
-                        zoomPanBehavior: ZoomPanBehavior(
-                          enablePanning: true,
-                          enablePinching: true,
-                          zoomMode: ZoomMode.x,
-                          enableMouseWheelZooming: true,
-                          enableDoubleTapZooming: false,
-                          enableSelectionZooming: false,
-                        ),
-                        primaryXAxis: CategoryAxis(
-                          // placeLabelsNearAxisLine: true,
-                          initialVisibleMinimum: isFullScreen ? null : -0.5,
-                          // labelAlignment: LabelAlignment.start,
-                          initialVisibleMaximum: isFullScreen
-                              ? null
-                              : isDaily
-                                  ? 14
-                                  : 6,
-                          axisLine: AxisLine(
-                              width: 1,
-                              color: Provider.of<ThemeNotifier>(context)
-                                  .currentTheme
-                                  .gridLineColor),
-                          labelStyle: GoogleFonts.roboto(
-                            fontSize: ThemeNotifier.small.minSp,
-                            color: Provider.of<ThemeNotifier>(context)
-                                .currentTheme
-                                .basicAdvanceTextColor,
-                          ),
-                          desiredIntervals: isFullScreen
-                              ? null
-                              : isDaily
-                                  ? 14
-                                  : 6,
-                          labelPlacement: LabelPlacement.onTicks,
-
-                          majorGridLines: MajorGridLines(
-                              width: 0.w,
-                              color: Provider.of<ThemeNotifier>(context)
-                                  .currentTheme
-                                  .gridLineColor),
-                          minimum: 0,
-                          maximum: isDaily
-                              ? DateTime(
-                                          2020,
-                                          NudronChartMap.selectedMonth.value +
-                                              1,
-                                          0)
-                                      .day
-                                      .toDouble() -
-                                  1
-                              : 11,
-                          // Adjusted for daily or monthly
-                          interval: 1,
-                        ),
-                        primaryYAxis: NumericAxis(
-                          axisLine: AxisLine(
-                              width: 0,
-                              color: Provider.of<ThemeNotifier>(context)
-                                  .currentTheme
-                                  .gridLineColor),
-                          numberFormat: NumberFormat.compact(),
-                          desiredIntervals: 4,
-
-                          majorGridLines: MajorGridLines(
-                              width: 0.5.w,
-                              color: Provider.of<ThemeNotifier>(context)
-                                  .currentTheme
-                                  .gridLineColor),
-                          labelStyle: GoogleFonts.roboto(
-                            fontSize: ThemeNotifier.small.minSp,
-                            color: Provider.of<ThemeNotifier>(context)
-                                .currentTheme
-                                .basicAdvanceTextColor,
-                          ),
-                          opposedPosition: false,
-                          name: 'waterUsage',
-                          minimum: 0,
-                          // maximumLabels: 3,
-                          maximum: usageMaximum,
-                          title: AxisTitle(
-                            text: '',
-                            textStyle: TextStyle(
-                              color: Provider.of<ThemeNotifier>(context)
-                                  .currentTheme
-                                  .basicAdvanceTextColor,
-                              fontFamily: 'Roboto',
-                              fontSize: 12,
-                            ),
-                          ),
-                        ),
-                        axes: <ChartAxis>[
-                          NumericAxis(
-                            axisLine: AxisLine(
-                                width: 0,
-                                color: Provider.of<ThemeNotifier>(context)
-                                    .currentTheme
-                                    .gridLineColor),
-                            numberFormat: NumberFormat.compact(),
-                            opposedPosition: true,
-                            desiredIntervals: 4,
-                            // labelAlignment: LabelAlignment.end,
-                            name: 'alert',
-                            autoScrollingMode: AutoScrollingMode.start,
-                            minimum: 0,
-                            maximum: alertMaximum,
-                            // maximumLabels: 3,
-                            majorGridLines: MajorGridLines(
-                                width: 0.w,
-                                color: Provider.of<ThemeNotifier>(context)
-                                    .currentTheme
-                                    .gridLineColor),
-                            labelStyle: GoogleFonts.roboto(
-                              fontSize: ThemeNotifier.small.minSp,
-                              color: Provider.of<ThemeNotifier>(context)
-                                  .currentTheme
-                                  .basicAdvanceTextColor,
-                            ),
-                            title: AxisTitle(
-                              text: '',
-                              textStyle: TextStyle(
-                                color: Provider.of<ThemeNotifier>(context)
-                                    .currentTheme
-                                    .basicAdvanceTextColor,
-                                fontFamily: 'Roboto',
-                                fontSize: 12,
+                      child: isDaily && series.length == 0
+                          ? NoEntries()
+                          : SfCartesianChart(
+                              onAxisLabelTapped: (args) {
+                                if (args.axisName == 'primaryXAxis') {
+                                  if (!isDaily && switchToDaily != null) {
+                                    switchToDaily!(args.value + 1);
+                                  }
+                                }
+                              },
+                              plotAreaBorderWidth: 0,
+                              margin: const EdgeInsets.only(top: 0),
+                              legend: Legend(
+                                isVisible: true,
+                                textStyle: GoogleFonts.roboto(
+                                  fontSize: ThemeNotifier.small.minSp,
+                                  color: Provider.of<ThemeNotifier>(context)
+                                      .currentTheme
+                                      .basicAdvanceTextColor,
+                                ),
+                                position: LegendPosition.bottom,
+                                itemPadding: 10.w,
+                                orientation: LegendItemOrientation.horizontal,
+                                overflowMode: LegendItemOverflowMode.wrap,
                               ),
+                              zoomPanBehavior: ZoomPanBehavior(
+                                enablePanning: true,
+                                enablePinching: true,
+                                zoomMode: ZoomMode.x,
+                                enableMouseWheelZooming: true,
+                                enableDoubleTapZooming: false,
+                                enableSelectionZooming: false,
+                              ),
+                              primaryXAxis: CategoryAxis(
+                                // placeLabelsNearAxisLine: true,
+                                initialVisibleMinimum:
+                                    isFullScreen ? null : -0.5,
+                                // labelAlignment: LabelAlignment.start,
+                                initialVisibleMaximum: isFullScreen
+                                    ? null
+                                    : isDaily
+                                        ? 14
+                                        : 6,
+                                axisLine: AxisLine(
+                                    width: 1,
+                                    color: Provider.of<ThemeNotifier>(context)
+                                        .currentTheme
+                                        .gridLineColor),
+                                labelStyle: GoogleFonts.roboto(
+                                  fontSize: ThemeNotifier.small.minSp,
+                                  color: Provider.of<ThemeNotifier>(context)
+                                      .currentTheme
+                                      .basicAdvanceTextColor,
+                                ),
+                                desiredIntervals: isFullScreen
+                                    ? null
+                                    : isDaily
+                                        ? 14
+                                        : 6,
+                                labelPlacement: LabelPlacement.onTicks,
+
+                                majorGridLines: MajorGridLines(
+                                    width: 0.w,
+                                    color: Provider.of<ThemeNotifier>(context)
+                                        .currentTheme
+                                        .gridLineColor),
+                                minimum: 0,
+                                maximum: isDaily
+                                    ? DateTime(
+                                                2020,
+                                                NudronChartMap
+                                                        .selectedMonth.value +
+                                                    1,
+                                                0)
+                                            .day
+                                            .toDouble() -
+                                        1
+                                    : 11,
+                                // Adjusted for daily or monthly
+                                interval: 1,
+                              ),
+                              primaryYAxis: NumericAxis(
+                                axisLine: AxisLine(
+                                    width: 0,
+                                    color: Provider.of<ThemeNotifier>(context)
+                                        .currentTheme
+                                        .gridLineColor),
+                                numberFormat: NumberFormat.compact(),
+                                desiredIntervals: 4,
+
+                                majorGridLines: MajorGridLines(
+                                    width: 0.5.w,
+                                    color: Provider.of<ThemeNotifier>(context)
+                                        .currentTheme
+                                        .gridLineColor),
+                                labelStyle: GoogleFonts.roboto(
+                                  fontSize: ThemeNotifier.small.minSp,
+                                  color: Provider.of<ThemeNotifier>(context)
+                                      .currentTheme
+                                      .basicAdvanceTextColor,
+                                ),
+                                opposedPosition: false,
+                                name: 'waterUsage',
+                                minimum: 0,
+                                // maximumLabels: 3,
+                                maximum: usageMaximum,
+                                title: AxisTitle(
+                                  text: '',
+                                  textStyle: TextStyle(
+                                    color: Provider.of<ThemeNotifier>(context)
+                                        .currentTheme
+                                        .basicAdvanceTextColor,
+                                    fontFamily: 'Roboto',
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ),
+                              axes: <ChartAxis>[
+                                NumericAxis(
+                                  axisLine: AxisLine(
+                                      width: 0,
+                                      color: Provider.of<ThemeNotifier>(context)
+                                          .currentTheme
+                                          .gridLineColor),
+                                  numberFormat: NumberFormat.compact(),
+                                  opposedPosition: true,
+                                  desiredIntervals: 4,
+                                  // labelAlignment: LabelAlignment.end,
+                                  name: 'alert',
+                                  autoScrollingMode: AutoScrollingMode.start,
+                                  minimum: 0,
+                                  maximum: alertMaximum,
+                                  // maximumLabels: 3,
+                                  majorGridLines: MajorGridLines(
+                                      width: 0.w,
+                                      color: Provider.of<ThemeNotifier>(context)
+                                          .currentTheme
+                                          .gridLineColor),
+                                  labelStyle: GoogleFonts.roboto(
+                                    fontSize: ThemeNotifier.small.minSp,
+                                    color: Provider.of<ThemeNotifier>(context)
+                                        .currentTheme
+                                        .basicAdvanceTextColor,
+                                  ),
+                                  title: AxisTitle(
+                                    text: '',
+                                    textStyle: TextStyle(
+                                      color: Provider.of<ThemeNotifier>(context)
+                                          .currentTheme
+                                          .basicAdvanceTextColor,
+                                      fontFamily: 'Roboto',
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                              tooltipBehavior: tooltipBehavior,
+                              series: series,
                             ),
-                          ),
-                        ],
-                        tooltipBehavior: tooltipBehavior,
-                        series: series,
-                      ),
                     ),
                   ],
                 ),

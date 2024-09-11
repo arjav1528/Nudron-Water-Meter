@@ -20,7 +20,7 @@ class NudronChartMap {
     return _dataMap.keys.toList();
   }
 
-  String getMonthName(int month) {
+ static String getMonthName(int month) {
     DateTime date = DateTime(2020, month, 1);
     return DateFormat.MMM().format(date);
   }

@@ -217,7 +217,7 @@ class DataGridWidget extends StatelessWidget {
     syncScrollControllers(
         _horizontalScrollController1, _horizontalScrollController2);
 
-    if (data == null || data!.isEmpty) {
+    if (data == null || data!.isEmpty || data![1].isEmpty) {
       return Center(
         child: const NoEntries(),
       );
@@ -296,9 +296,8 @@ class DataGridWidget extends StatelessWidget {
 
                                       if (confirm == true) {
                                         BlocProvider.of<DashboardBloc>(context)
-                                            .exportDataToExcel(data!
-                                            ,
-                                                    exportToIncludeWholeData);
+                                            .exportDataToExcel(data!,
+                                                exportToIncludeWholeData);
                                       }
                                     },
                                   ),
