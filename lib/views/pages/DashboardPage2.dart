@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:water_metering/utils/pok.dart';
@@ -74,7 +75,7 @@ class _DashboardPageState extends State<DashboardPage> {
     CommonColors.blue2
   ];
 
-  List<String> bottomNavTabs = ['TRENDS', 'SUMMARY', 'PROFILE'];
+  List<String> bottomNavTabs = ['trends', 'summary', 'profile'];
 
   @override
   Widget build(BuildContext context) {
@@ -164,32 +165,33 @@ class _DashboardPageState extends State<DashboardPage> {
                                       mainAxisAlignment:
                                           MainAxisAlignment.center,
                                       children: [
-                                        Icon(
-                                          icons[index],
+                                        SvgPicture.asset(
+                                          "assets/icons/${bottomNavTabs[index]}.svg",
                                           color: currentPositionOfBottomNav ==
-                                                  index
+                                              index
                                               ? selectedColor[index]
                                               : Provider.of<ThemeNotifier>(
-                                                      context)
-                                                  .currentTheme
-                                                  .inactiveBottomNavbarIconColor,
-                                          size: 48.minSp,
+                                              context)
+                                              .currentTheme
+                                              .inactiveBottomNavbarIconColor,
+                                          width: 41.24.minSp,
+                                          height: 60.minSp,
                                         ),
-                                        SizedBox(height: 0.minSp),
-                                        Text(
-                                          bottomNavTabs[index],
-                                          style: GoogleFonts.roboto(
-                                            color: currentPositionOfBottomNav ==
-                                                    index
-                                                ? selectedColor[index]
-                                                : Provider.of<ThemeNotifier>(
-                                                        context)
-                                                    .currentTheme
-                                                    .inactiveBottomNavbarIconColor,
-                                            fontSize: 13.minSp,
-                                            fontWeight: FontWeight.w400,
-                                          ),
-                                        ),
+                                        // SizedBox(height: 0.minSp),
+                                        // Text(
+                                        //   bottomNavTabs[index],
+                                        //   style: GoogleFonts.roboto(
+                                        //     color: currentPositionOfBottomNav ==
+                                        //             index
+                                        //         ? selectedColor[index]
+                                        //         : Provider.of<ThemeNotifier>(
+                                        //                 context)
+                                        //             .currentTheme
+                                        //             .inactiveBottomNavbarIconColor,
+                                        //     fontSize: 13.minSp,
+                                        //     fontWeight: FontWeight.w400,
+                                        //   ),
+                                        // ),
                                       ],
                                     ));
                               },

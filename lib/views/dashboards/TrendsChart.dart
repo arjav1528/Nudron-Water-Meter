@@ -185,6 +185,7 @@ class _MonthlyChartState extends State<MonthlyChart> {
     int maxUsages = 0;
 
     List<int> years = dataMap.getYearKeys();
+
     for (int year in years) {
       List<Entries> monthlyEntries = [];
       for (int month = 1; month <= 12; month++) {
@@ -579,7 +580,7 @@ class _TrendsChartState extends State<TrendsChart> {
             key: repaintBoundaryKey,
             child: Scaffold(
               backgroundColor:
-              Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
+                  Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
               body: RotatedBox(
                 quarterTurns: 1, // Rotate 90 degrees
                 child: Column(
@@ -592,12 +593,12 @@ class _TrendsChartState extends State<TrendsChart> {
                     Expanded(
                       child: NudronChartMap.selectedMonth.value == -1
                           ? MonthlyChart(
-                          onMonthSelected: (a) {},
-                          isFullScreen: true,
-                          onSaveChart: () {})
+                              onMonthSelected: (a) {},
+                              isFullScreen: true,
+                              onSaveChart: () {})
                           : DailyChart(
-                          onSaveChart: () {},
-                          isFullScreen: widget.isFullScreen),
+                              onSaveChart: () {},
+                              isFullScreen: widget.isFullScreen),
                     ),
                   ],
                 ),
@@ -616,7 +617,8 @@ class _TrendsChartState extends State<TrendsChart> {
           .findRenderObject() as RenderRepaintBoundary;
 
       while (boundary.debugNeedsPaint) {
-        await Future.delayed(Duration(milliseconds: 100)); // Keep waiting until it's done painting
+        await Future.delayed(Duration(
+            milliseconds: 100)); // Keep waiting until it's done painting
       }
       completer.complete();
     });
@@ -624,7 +626,8 @@ class _TrendsChartState extends State<TrendsChart> {
     await completer.future;
 
     // Add custom delay to ensure rendering is complete
-    await Future.delayed(Duration(milliseconds: 300)); // Custom delay to ensure completeness
+    await Future.delayed(
+        Duration(milliseconds: 300)); // Custom delay to ensure completeness
 
     // Now take the screenshot
     RenderRepaintBoundary boundary = repaintBoundaryKey.currentContext!
@@ -905,21 +908,32 @@ class BasicChart extends StatelessWidget {
                           enableSelectionZooming: false,
                         ),
                         primaryXAxis: CategoryAxis(
-                          placeLabelsNearAxisLine: true,
-
+                          // placeLabelsNearAxisLine: true,
                           initialVisibleMinimum: isFullScreen ? null : -0.5,
+                          // labelAlignment: LabelAlignment.start,
                           initialVisibleMaximum: isFullScreen
                               ? null
                               : isDaily
-                                  ? 6
+                                  ? 14
                                   : 6,
-                          axisLine: const AxisLine(width: 0),
+                          axisLine: AxisLine(
+                              width: 1,
+                              color: Provider.of<ThemeNotifier>(context)
+                                  .currentTheme
+                                  .gridLineColor),
                           labelStyle: GoogleFonts.roboto(
                             fontSize: ThemeNotifier.small.minSp,
                             color: Provider.of<ThemeNotifier>(context)
                                 .currentTheme
                                 .basicAdvanceTextColor,
                           ),
+                          desiredIntervals: isFullScreen
+                              ? null
+                              : isDaily
+                                  ? 14
+                                  : 6,
+                          labelPlacement: LabelPlacement.onTicks,
+
                           majorGridLines: MajorGridLines(
                               width: 0.w,
                               color: Provider.of<ThemeNotifier>(context)
@@ -940,7 +954,11 @@ class BasicChart extends StatelessWidget {
                           interval: 1,
                         ),
                         primaryYAxis: NumericAxis(
-                          axisLine: const AxisLine(width: 0),
+                          axisLine: AxisLine(
+                              width: 0,
+                              color: Provider.of<ThemeNotifier>(context)
+                                  .currentTheme
+                                  .gridLineColor),
                           numberFormat: NumberFormat.compact(),
                           desiredIntervals: 4,
 
@@ -973,7 +991,11 @@ class BasicChart extends StatelessWidget {
                         ),
                         axes: <ChartAxis>[
                           NumericAxis(
-                            axisLine: const AxisLine(width: 0),
+                            axisLine: AxisLine(
+                                width: 0,
+                                color: Provider.of<ThemeNotifier>(context)
+                                    .currentTheme
+                                    .gridLineColor),
                             numberFormat: NumberFormat.compact(),
                             opposedPosition: true,
                             desiredIntervals: 4,

@@ -52,18 +52,17 @@ class _SummaryTableState extends State<SummaryTable> {
                 return false;
               },
               builder: (context, state) {
-                final data = BlocProvider.of<DashboardBloc>(context).summaryData;
+                final data =
+                    BlocProvider.of<DashboardBloc>(context).summaryData;
 
-                return Center(
-                  child: DataGridWidget(
-                    data: data,
-                    key: UniqueKey(),
-                    columnsToTakeHeaderWidthAndExtraPadding: {
-                      0: 0,
-                      1: 0,
-                    },
-                    frozenColumns: 2,
-                  ),
+                return DataGridWidget(
+                  data: data,
+                  key: UniqueKey(),
+                  columnsToTakeHeaderWidthAndExtraPadding: {
+                    0: 0,
+                    1: 0,
+                  },
+                  frozenColumns: 2,
                 );
               },
             ),

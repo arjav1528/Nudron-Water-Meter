@@ -122,11 +122,10 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
 
   getFiltersAndSummaryForProject(String project) async {
     return FilterAndSummaryForProject(
-        data: await DataPostRequests.getFilters(
-            project: project));
+        data: await DataPostRequests.getFilters(project: project));
   }
 
-  exportDataToExcel(var data) async {
+  exportDataToExcel(var data, bool exportToIncludeWholeData) async {
     // try {
     //   await DataPostRequests.exportDataToExcel(
     //       data: trendsData, fileName: "TrendsData");
@@ -136,7 +135,18 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     // }
     CustomAlert.showCustomScaffoldMessenger(mainNavigatorKey.currentContext!,
         "Preparing data for export...", AlertType.info);
-    String? path = await ExcelHelper.exportToExcel(data);
+    String? path;
+    if (exportToIncludeWholeData) {
+      path = await ExcelHelper.exportToExcel([
+        ["Selected Data", data],
+        ["Trends Data", nudronChartData?.getWholeData()]
+      ]);
+    } else {
+      path = await ExcelHelper.exportToExcel([
+        ["Selected Data", data]
+      ]);
+    }
+
     if (path != null) {
       CustomAlert.showCustomScaffoldMessenger(mainNavigatorKey.currentContext!,
           "Data exported successfully to $path", AlertType.success);
@@ -206,7 +216,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     }
 
     updateTrendsData(await DataPostRequests.getChartData(
-        project:project,
+        project: project,
         selectedLevels:
             currentFilters.length > 1 ? currentFilters.sublist(1) : [""]));
   }

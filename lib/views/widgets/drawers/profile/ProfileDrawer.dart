@@ -220,7 +220,7 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
               children: [
                 Container(
                   height: 3.h,
-                  color: CommonColors.blue,
+                  color: CommonColors.blue2,
                 ),
                 Container(
                   height: constraints.maxHeight - 6.h,
@@ -268,7 +268,7 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                                     children: [
                                       CustomTextField(
                                         controller: _nameController,
-                                        iconPath: 'assets/icons/profile.svg',
+                                        iconPath: 'assets/icons/profile2.svg',
                                         hintText: 'Enter Full Name',
                                         keyboardType: TextInputType.name,
                                       ),

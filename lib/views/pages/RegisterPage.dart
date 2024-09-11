@@ -80,7 +80,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   child: CustomTextField(
                     key: UniqueKey(),
                     controller: nameController,
-                    iconPath: 'assets/icons/profile.svg',
+                    iconPath: 'assets/icons/profile2.svg',
                     hintText: 'Enter Full Name',
                     keyboardType: TextInputType.name,
                   )),

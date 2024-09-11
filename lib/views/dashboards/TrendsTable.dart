@@ -19,22 +19,21 @@ class _TrendsTableState extends State<TrendsTable> {
   Widget build(BuildContext context) {
     return Container(
 
-      child: Center(
-        child: ValueListenableBuilder<int>(
-            valueListenable: NudronChartMap.selectedMonth,
-            builder: (context, value, child) {
-              return DataGridWidget(
-                data: BlocProvider.of<DashboardBloc>(context)
-                        .nudronChartData
-                        ?.getCurrentTableData() ??
-                    [],
-                columnsToTakeHeaderWidthAndExtraPadding: {
-                  0: 20,
-                },
-                key: UniqueKey(),
-              );
-            }),
-      ),
+      child: ValueListenableBuilder<int>(
+          valueListenable: NudronChartMap.selectedMonth,
+          builder: (context, value, child) {
+            return DataGridWidget(
+              data: BlocProvider.of<DashboardBloc>(context)
+                      .nudronChartData
+                      ?.getCurrentTableData() ??
+                  [],
+              exportToIncludeWholeData: true,
+              columnsToTakeHeaderWidthAndExtraPadding: {
+                0: 20,
+              },
+              key: UniqueKey(),
+            );
+          }),
     );
   }
 }

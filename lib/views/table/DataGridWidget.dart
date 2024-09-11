@@ -17,12 +17,14 @@ class DataGridWidget extends StatelessWidget {
   List<dynamic>? data;
   final int frozenColumns;
   Map<int, int> columnsToTakeHeaderWidthAndExtraPadding;
+  final bool exportToIncludeWholeData;
 
   DataGridWidget({
     super.key,
     required this.data,
     this.frozenColumns = 1,
     this.columnsToTakeHeaderWidthAndExtraPadding = const {},
+    this.exportToIncludeWholeData = false,
   });
 
   final ScrollController _verticalScrollController1 = ScrollController();
@@ -31,6 +33,8 @@ class DataGridWidget extends StatelessWidget {
   final ScrollController _horizontalScrollController2 = ScrollController();
 
   List<double> columnWidths = [];
+
+  double rowHeight = 41.h;
 
   double calculateTextWidth(String text,
       {bool isHeader = false, bool hasDownloadButton = false}) {
@@ -64,8 +68,21 @@ class DataGridWidget extends StatelessWidget {
         8 +
         3.minSp +
         (hasDownloadButton
-            ? 41.h
+            ? rowHeight
             : 0.0); // Add small padding to account for edges
+  }
+
+  num dummyRows = 0;
+
+  void init(double height) {
+    calculateColumnWidths();
+    if (height > rowHeight * data![1].length) {
+      //add dummy rows
+      dummyRows = (height / rowHeight).floor() - data![1].length - 1;
+      for (int i = 0; i < dummyRows; i++) {
+        data![1].add(List.generate(data![1][0].length, (index) => ''));
+      }
+    }
   }
 
   void calculateColumnWidths() {
@@ -116,7 +133,7 @@ class DataGridWidget extends StatelessWidget {
 
   _getHeaderWidget(int index, BuildContext context) {
     return Container(
-      height: 41.h,
+      height: rowHeight,
       width: columnWidths[index],
       decoration: BoxDecoration(
         color: Provider.of<ThemeNotifier>(context)
@@ -145,7 +162,7 @@ class DataGridWidget extends StatelessWidget {
   _getNormalWidget(int index, int index2, BuildContext context) {
     return Container(
       width: columnWidths[index2],
-      height: 41.h,
+      height: rowHeight,
       alignment: Alignment.center,
       padding: EdgeInsets.symmetric(horizontal: 4),
       decoration: BoxDecoration(
@@ -161,9 +178,12 @@ class DataGridWidget extends StatelessWidget {
             width: index2 == data![1][index].length - 1 ? 0 : 3.minSp,
           ),
           bottom: BorderSide(
-            color:
-                Provider.of<ThemeNotifier>(context).currentTheme.gridLineColor,
-            width: index == data![1]!.length - 1 ? 0 : 3.minSp,
+            color: index == data![1]!.length - 1
+                ? Colors.transparent
+                : Provider.of<ThemeNotifier>(context)
+                    .currentTheme
+                    .gridLineColor,
+            width: index == data![1]!.length - 1 ? 0.00 : 3.minSp,
           ),
         ),
       ),
@@ -192,8 +212,6 @@ class DataGridWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    calculateColumnWidths();
-
     syncScrollControllers(
         _verticalScrollController1, _verticalScrollController2);
     syncScrollControllers(
@@ -204,169 +222,175 @@ class DataGridWidget extends StatelessWidget {
         child: const NoEntries(),
       );
     } else {
-      return ScrollConfiguration(
-        behavior: NoBounceScrollBehavior(),
-        child: Stack(
-          children: [
-            IntrinsicHeight(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Header Row including the top-left cell
-                  Row(
-                    children: [
-                      if (frozenColumns > 0)
-                        Container(
-                          width: columnWidths[0],
-                          height: 41.h,
-                          decoration: BoxDecoration(
-                            color: Provider.of<ThemeNotifier>(context)
-                                .currentTheme
-                                .onSecondaryContainer,
-                            border: Border(
-                              right: BorderSide(
-                                color: Provider.of<ThemeNotifier>(context)
-                                    .currentTheme
-                                    .gridLineColor,
-                                width: 3.minSp,
-                              ),
-                              bottom: BorderSide(
-                                color: Provider.of<ThemeNotifier>(context)
-                                    .currentTheme
-                                    .gridLineColor,
-                                width: 3.minSp,
-                              ),
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              Material(
-                                color: Colors.transparent,
-                                child: InkWell(
-                                  splashColor:
-                                      Provider.of<ThemeNotifier>(context)
-                                          .currentTheme
-                                          .splashColor,
-                                  splashFactory: InkRipple.splashFactory,
-                                  radius: 20.minSp,
-                                  child: Container(
-                                    // height: 41.h,
-                                    // width: 41.h,
-                                    child: Icon(
-                                      Icons.download,
-                                      size: 30.minSp,
-                                      color: Provider.of<ThemeNotifier>(context)
-                                          .currentTheme
-                                          .basicAdvanceTextColor
-                                          .withOpacity(0.8),
-                                    ),
-                                  ),
-                                  onTap: () async {
-                                    bool confirm = await showDialog(
-                                      context: context,
-                                      builder: (context2) {
-                                        return ConfirmationDialog(
-                                          heading: "Export to Excel",
-                                          message: "Export table to excel?"
-                                              .toUpperCase(),
-                                        );
-                                      },
-                                    );
-
-                                    if (confirm == true) {
-                                      BlocProvider.of<DashboardBloc>(context)
-                                          .exportDataToExcel(data!);
-                                    }
-                                  },
-                                ),
-                              ),
-                              Container(
-                                alignment: Alignment.center,
-                                padding: EdgeInsets.symmetric(horizontal: 4),
-                                child: HeaderWidget(
-                                  title: data![0][0].toString(),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      Row(
-                        children: List.generate(
-                          frozenColumns - 1,
-                          (index) => _getHeaderWidget(index + 1, context),
-                        ),
-                      ),
-                      Expanded(
-                        child: SingleChildScrollView(
-                          controller: _horizontalScrollController1,
-                          scrollDirection: Axis.horizontal,
-                          child: Row(
-                            children: List.generate(
-                              data![0].length - frozenColumns,
-                              (index) => _getHeaderWidget(
-                                  index + frozenColumns, context),
-                            ),
-                          ),
-                        ),
-                      )
-                    ],
-                  ),
-                  // Main Grid Content with Scrollable Rows
-                  Expanded(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+      return LayoutBuilder(builder: (context, contraints) {
+        init(contraints.maxHeight);
+        return ScrollConfiguration(
+          behavior: NoBounceScrollBehavior(),
+          child: Stack(
+            children: [
+              IntrinsicHeight(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Header Row including the top-left cell
+                    Row(
                       children: [
-                        // First Column (Scrollable Vertically)
-                        SingleChildScrollView(
-                          controller: _verticalScrollController1,
-                          scrollDirection: Axis.vertical,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: List.generate(data![1].length, (index) {
-                              return Row(
-                                children: List.generate(
-                                  frozenColumns,
-                                  (index2) =>
-                                      _getNormalWidget(index, index2, context),
+                        if (frozenColumns > 0)
+                          Container(
+                            width: columnWidths[0],
+                            height: rowHeight,
+                            decoration: BoxDecoration(
+                              color: Provider.of<ThemeNotifier>(context)
+                                  .currentTheme
+                                  .onSecondaryContainer,
+                              border: Border(
+                                right: BorderSide(
+                                  color: Provider.of<ThemeNotifier>(context)
+                                      .currentTheme
+                                      .gridLineColor,
+                                  width: 3.minSp,
                                 ),
-                              );
-                            }),
+                                bottom: BorderSide(
+                                  color: Provider.of<ThemeNotifier>(context)
+                                      .currentTheme
+                                      .gridLineColor,
+                                  width: 3.minSp,
+                                ),
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Material(
+                                  color: Colors.transparent,
+                                  child: InkWell(
+                                    splashColor:
+                                        Provider.of<ThemeNotifier>(context)
+                                            .currentTheme
+                                            .splashColor,
+                                    splashFactory: InkRipple.splashFactory,
+                                    radius: 20.minSp,
+                                    child: Container(
+                                      // height: rowHeight,
+                                      // width: rowHeight,
+                                      child: Icon(
+                                        Icons.download,
+                                        size: 30.minSp,
+                                        color:
+                                            Provider.of<ThemeNotifier>(context)
+                                                .currentTheme
+                                                .basicAdvanceTextColor
+                                                .withOpacity(0.8),
+                                      ),
+                                    ),
+                                    onTap: () async {
+                                      bool confirm = await showDialog(
+                                        context: context,
+                                        builder: (context2) {
+                                          return ConfirmationDialog(
+                                            heading: "Export to Excel",
+                                            message: "Export table to excel?"
+                                                .toUpperCase(),
+                                          );
+                                        },
+                                      );
+
+                                      if (confirm == true) {
+                                        BlocProvider.of<DashboardBloc>(context)
+                                            .exportDataToExcel(data!
+                                            ,
+                                                    exportToIncludeWholeData);
+                                      }
+                                    },
+                                  ),
+                                ),
+                                Container(
+                                  alignment: Alignment.center,
+                                  padding: EdgeInsets.symmetric(horizontal: 4),
+                                  child: HeaderWidget(
+                                    title: data![0][0].toString(),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        Row(
+                          children: List.generate(
+                            frozenColumns - 1,
+                            (index) => _getHeaderWidget(index + 1, context),
                           ),
                         ),
-                        // Main Grid Content (excluding first column)
                         Expanded(
                           child: SingleChildScrollView(
-                            controller: _verticalScrollController2,
-                            scrollDirection: Axis.vertical,
-                            child: SingleChildScrollView(
-                              controller: _horizontalScrollController2,
-                              scrollDirection: Axis.horizontal,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children:
-                                    List.generate(data![1].length, (index) {
-                                  return Row(
-                                    children: List.generate(
-                                        data![1][index].length - frozenColumns,
-                                        (index2) {
-                                      return _getNormalWidget(index,
-                                          index2 + frozenColumns, context);
-                                    }),
-                                  );
-                                }),
+                            controller: _horizontalScrollController1,
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: List.generate(
+                                data![0].length - frozenColumns,
+                                (index) => _getHeaderWidget(
+                                    index + frozenColumns, context),
                               ),
                             ),
                           ),
-                        ),
+                        )
                       ],
                     ),
-                  ),
-                ],
+                    // Main Grid Content with Scrollable Rows
+                    Expanded(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // First Column (Scrollable Vertically)
+                          SingleChildScrollView(
+                            controller: _verticalScrollController1,
+                            scrollDirection: Axis.vertical,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: List.generate(data![1].length, (index) {
+                                return Row(
+                                  children: List.generate(
+                                    frozenColumns,
+                                    (index2) => _getNormalWidget(
+                                        index, index2, context),
+                                  ),
+                                );
+                              }),
+                            ),
+                          ),
+                          // Main Grid Content (excluding first column)
+                          Expanded(
+                            child: SingleChildScrollView(
+                              controller: _verticalScrollController2,
+                              scrollDirection: Axis.vertical,
+                              child: SingleChildScrollView(
+                                controller: _horizontalScrollController2,
+                                scrollDirection: Axis.horizontal,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children:
+                                      List.generate(data![1].length, (index) {
+                                    return Row(
+                                      children: List.generate(
+                                          data![1][index].length -
+                                              frozenColumns, (index2) {
+                                        return _getNormalWidget(index,
+                                            index2 + frozenColumns, context);
+                                      }),
+                                    );
+                                  }),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
-        ),
-      );
+            ],
+          ),
+        );
+      });
     }
   }
 }

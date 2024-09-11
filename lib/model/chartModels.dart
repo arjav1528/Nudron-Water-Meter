@@ -35,6 +35,30 @@ class NudronChartMap {
     return DateFormat('dd-MMM-yy').format(date);
   }
 
+  dynamic getWholeData() {
+    List toReturn = [
+      [...headers]
+    ];
+    List<dynamic> values = [];
+
+    List<int> years = getYearKeys();
+    //sort descending
+    years.sort((a, b) => b.compareTo(a));
+    for (var year in years) {
+      for (var month in _dataMap[year]!.keys) {
+        for (var day in _dataMap[year]![month]!.keys) {
+          if (day != 0)
+            values.add([
+              getddmmmyy(day, month, year),
+              ..._dataMap[year]![month]![day]!
+            ]);
+        }
+      }
+    }
+    toReturn.add(values);
+    return toReturn;
+  }
+
   dynamic getCurrentTableData() {
     if (selectedMonth.value == -1) {
       List toReturn = [

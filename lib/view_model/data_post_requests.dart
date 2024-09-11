@@ -96,26 +96,42 @@ class DataPostRequests {
 
   static Future<dynamic> getFilters({required String project}) async {
     String body = "00$project>Water Metering";
-    // final response =
-    //     await _makeRequest(body, url: wm1Url, contenttype: 'application/json');
-    final response = await getDummyFilters();
+    var response;
+    if (project.toLowerCase() == 'test') {
+      response = await getDummyFilters();
+    } else {
+      response = await _makeRequest(body,
+          url: wm1Url, contenttype: 'text/plain');
+    }
+
     return jsonDecode(response);
   }
 
   static Future<dynamic> getChartData(
       {required String project, required List<String> selectedLevels}) async {
     String body = "01$project>Water Metering|${selectedLevels.join('>')}";
-    // final response =
-    //     await _makeRequest(body, url: wm1Url, contenttype: 'application/json');
+    var response;
+    if (project.toLowerCase() == 'test') {
+      response = await getDummyChartData();
+    } else {
+      response = await _makeRequest(body,
+          url: wm1Url, contenttype: 'text/plain');
+    }
 
-    final response = await getDummyChartData();
     return jsonDecode(response);
   }
 
   static Future<dynamic> getBillingData(
       {required String project, required int monthNumber}) async {
     String body = "02$project>Water Metering|$monthNumber";
-    final response = await getDummyBillingData();
+    var response;
+
+    if (project.toLowerCase() == 'test') {
+      response = await getDummyBillingData();
+    } else {
+      response = await _makeRequest(body,
+          url: wm1Url, contenttype: 'text/plain');
+    }
     // final response =
     //     await _makeRequest(body, url: wm1Url, contenttype: 'application/json');
     return jsonDecode(response);
