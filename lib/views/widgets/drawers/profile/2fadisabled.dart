@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:water_metering/main.dart';
 import '../../../../bloc/dashboardBloc/dashboardBloc.dart';
 import '../../../../changeNotifiers/NudronChangeNotifiers.dart';
 import '../../../../theme/theme2.dart';
@@ -16,8 +17,8 @@ import '../../../../view_model/loginPostRequests.dart';
 import 'authenticator.dart';
 
 class TwoFADisabled extends StatefulWidget {
-  TwoFADisabled(
-      {super.key, required this.closeFunction});
+  TwoFADisabled({super.key, required this.closeFunction});
+
   Function closeFunction;
 
   @override
@@ -43,8 +44,8 @@ class _TwoFADisabledState extends State<TwoFADisabled> {
   checkIfAlreadyEnabled() async {
     if (NudronRandomStuff.isBiometricEnabled.value ||
         NudronRandomStuff.isAuthEnabled.value) {
-      CustomAlert.showCustomScaffoldMessenger(
-                   context,"Authentication already enabled", AlertType.error);
+      CustomAlert.showCustomScaffoldMessenger(mainNavigatorKey.currentContext!,
+          "Authentication already enabled", AlertType.error);
       return true;
     }
     return false;
@@ -58,19 +59,23 @@ class _TwoFADisabledState extends State<TwoFADisabled> {
         if (value) {
           await biometricHelper.toggleBiometric(true);
           CustomAlert.showCustomScaffoldMessenger(
-                   context,
-              "Biometric Authentication Enabled", AlertType.success);
+              mainNavigatorKey.currentContext!,
+              "Biometric Authentication Enabled",
+              AlertType.success);
         } else {
           CustomAlert.showCustomScaffoldMessenger(
-                   context,"Biometric Authentication Failed", AlertType.error);
+              mainNavigatorKey.currentContext!,
+              "Biometric Authentication Failed",
+              AlertType.error);
         }
       }).catchError((e) {
         CustomAlert.showCustomScaffoldMessenger(
-                   context,e.toString(), AlertType.error);
+            mainNavigatorKey.currentContext!, e.toString(), AlertType.error);
       });
     } else {
       CustomAlert.showCustomScaffoldMessenger(
-                   context,"Biometric Authentication is not set up on this device",
+          mainNavigatorKey.currentContext!,
+          "Biometric Authentication is not set up on this device",
           AlertType.error);
     }
   }
@@ -154,7 +159,9 @@ class _TwoFADisabledState extends State<TwoFADisabled> {
                           NudronRandomStuff.isAuthEnabled.value = true;
                         }).catchError((e) {
                           CustomAlert.showCustomScaffoldMessenger(
-                   context,e.toString(), AlertType.error);
+                              mainNavigatorKey.currentContext!,
+                              e.toString(),
+                              AlertType.error);
                         });
 
                         reset();
@@ -214,17 +221,22 @@ class _TwoFADisabledState extends State<TwoFADisabled> {
                     LoaderUtility.showLoader(
                             context, LoginPostRequests.enableTwoFactorAuth(2))
                         .then((s) async {
+                      print("SMS ENABLED");
                       CustomAlert.showCustomScaffoldMessenger(
-                   context,
+                          mainNavigatorKey.currentContext!,
                           "Two factor authentication (SMS) enabled",
                           AlertType.success);
-
                       NudronRandomStuff.isAuthEnabled.value = true;
                     }).catchError((e) {
                       CustomAlert.showCustomScaffoldMessenger(
-                   context,e.toString(), AlertType.error);
-                    });
-                    reset();
+                          mainNavigatorKey.currentContext!,
+                          e.toString(),
+                          AlertType.error);
+                    })
+                      ..whenComplete(() {
+                        reset();
+                        widget.closeFunction();
+                      });
                   },
                 ),
               ]),
@@ -271,6 +283,7 @@ class _TwoFADisabledState extends State<TwoFADisabled> {
                       if (await checkIfAlreadyEnabled()) return;
                       enableBiometric();
                       reset();
+                      widget.closeFunction();
                     }),
               ]),
             ),
@@ -289,6 +302,7 @@ class CustomtwofacRow extends StatefulWidget {
       this.subtitle = "",
       required this.onTap,
       this.customRichText});
+
   IconData icon;
   String title;
   String subtitle;

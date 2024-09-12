@@ -36,8 +36,7 @@ class ProfileDrawer extends StatefulWidget {
 
 class _ProfileDrawerState extends State<ProfileDrawer> {
   String dropdownValue = 'D';
-  bool is2FAEnabled = NudronRandomStuff.isAuthEnabled.value ||
-      NudronRandomStuff.isBiometricEnabled.value;
+
   CountryCode? selectedCountryCode = CountryCode(code: "IN");
   var newPasswordController = ObscuringTextEditingController();
   var oldPasswordController = ObscuringTextEditingController();
@@ -49,8 +48,6 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
   final TextEditingController _phoneController = TextEditingController();
   TextEditingController emailOtpFieldController = TextEditingController();
   TextEditingController phoneOtpFieldController = TextEditingController();
-  bool showAuthenticationDialog = false;
-  bool showDisableConfirm = false;
 
   // late String oldPhone;
   // late String oldEmail;
@@ -59,26 +56,6 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
   @override
   void initState() {
     super.initState();
-    NudronRandomStuff.isAuthEnabled.addListener(() {
-      print(
-          "isAuthEnabled changed to ${NudronRandomStuff.isAuthEnabled.value}");
-      if (mounted) {
-        setState(() {
-          is2FAEnabled = NudronRandomStuff.isAuthEnabled.value ||
-              NudronRandomStuff.isBiometricEnabled.value;
-        });
-      }
-    });
-    NudronRandomStuff.isBiometricEnabled.addListener(() {
-      if (mounted) {
-        print(
-            "isBiometricEnabled changed to ${NudronRandomStuff.isBiometricEnabled.value}");
-        setState(() {
-          is2FAEnabled = NudronRandomStuff.isBiometricEnabled.value ||
-              NudronRandomStuff.isAuthEnabled.value;
-        });
-      }
-    });
 
     _nameController.text =
         BlocProvider.of<DashboardBloc>(context, listen: false).userInfo.name;
@@ -102,36 +79,6 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
   //   return getPhoneNumberFull() !=
   //       BlocProvider.of<HomeBloc>(context, listen: false).userInfo.phone;
   // }
-  Future<bool> disableBiometric() async {
-    BiometricHelper biometricHelper = BiometricHelper();
-    bool isSetup = await biometricHelper.isBiometricSetup();
-    if (isSetup) {
-      await biometricHelper.isCorrectBiometric().then((value) async {
-        if (value) {
-          showDisableConfirm = false;
-          await biometricHelper.toggleBiometric(false);
-          CustomAlert.showCustomScaffoldMessenger(
-              context, "Biometric Authentication Disabled", AlertType.success);
-          return true;
-        } else {
-          CustomAlert.showCustomScaffoldMessenger(
-              context, "Biometric Authentication Failed", AlertType.error);
-          return false;
-        }
-      }).catchError((e) {
-        CustomAlert.showCustomScaffoldMessenger(
-            context, e.toString(), AlertType.error);
-        return false;
-      });
-    } else {
-      CustomAlert.showCustomScaffoldMessenger(
-          context,
-          "Biometric Authentication is not set up on this device",
-          AlertType.error);
-      return false;
-    }
-    return false;
-  }
 
   @override
   void dispose() {
@@ -440,176 +387,7 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                                           .currentTheme
                                           .profileBorderColor,
                                 ),
-                                Container(
-                                    padding: EdgeInsets.symmetric(
-                                        horizontal: 11.w, vertical: 13.h),
-                                    decoration: BoxDecoration(
-                                        border: Border.all(
-                                      color: Provider.of<ThemeNotifier>(context)
-                                          .currentTheme
-                                          .profileBorderColor,
-                                      width: 3.minSp,
-                                    )),
-                                    child: Column(
-                                      children: [
-                                        Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Padding(
-                                              padding:
-                                                  EdgeInsets.only(left: 8.w),
-                                              child: Text(
-                                                "Two Factor Authentication",
-                                                style: GoogleFonts.roboto(
-                                                  fontSize: ThemeNotifier
-                                                      .medium.minSp,
-                                                  color: Provider.of<
-                                                              ThemeNotifier>(
-                                                          context)
-                                                      .currentTheme
-                                                      .basicAdvanceTextColor,
-                                                ),
-                                              ),
-                                            ),
-                                            ToggleButtonCustom(
-                                              key: UniqueKey(),
-                                              index: is2FAEnabled ? 1 : 0,
-                                              dontChangeImmediately: true,
-                                              tabs: const ["NO", "YES"],
-                                              onTap: (int newIndex) {
-                                                if (newIndex == 1) {
-                                                  if (!is2FAEnabled) {
-                                                    setState(() {
-                                                      showAuthenticationDialog =
-                                                          true;
-                                                      showDisableConfirm =
-                                                          false;
-                                                    });
-                                                  }
-                                                } else {
-                                                  if (is2FAEnabled) {
-                                                    setState(() {
-                                                      showDisableConfirm = true;
-                                                      showAuthenticationDialog =
-                                                          false;
-                                                    });
-                                                  }
-                                                }
-                                              },
-                                              backgroundColor:
-                                                  Provider.of<ThemeNotifier>(
-                                                          context)
-                                                      .currentTheme
-                                                      .toggleColor,
-                                              selectedTextColor: Colors.white,
-                                              unselectedTextColor:
-                                                  Provider.of<ThemeNotifier>(
-                                                          context)
-                                                      .currentTheme
-                                                      .tableText,
-                                              width: 112,
-                                              height: 30,
-                                              smallerHeight: 25,
-                                              smallerWidth: 53,
-                                              fontSize:
-                                                  ThemeNotifier.extrasmall,
-                                              leftGap: 3,
-                                              verticalGap: 2.5,
-                                              tabColor: CommonColors.red,
-                                              tabColor2:
-                                                  const Color(0xFF00BC8A),
-                                            ),
-                                          ],
-                                        ),
-                                        Visibility(
-                                            visible: showDisableConfirm,
-                                            child: Padding(
-                                              padding: EdgeInsets.symmetric(
-                                                  vertical: 15.h),
-                                              child: Row(
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment.center,
-                                                  children: [
-                                                    CustomButton(
-                                                      text: "CANCEL",
-                                                      onPressed: () {
-                                                        setState(() {
-                                                          showDisableConfirm =
-                                                              false;
-                                                        });
-                                                      },
-                                                      isRed: true,
-                                                    ),
-                                                    SizedBox(width: 40.w),
-                                                    CustomButton(
-                                                      text: "CONFIRM",
-                                                      onPressed: () {
-                                                        if (NudronRandomStuff
-                                                            .isAuthEnabled
-                                                            .value) {
-                                                          LoaderUtility.showLoader(
-                                                                  context,
-                                                                  LoginPostRequests
-                                                                      .disableTwoFactorAuth())
-                                                              .then((s) {
-                                                            NudronRandomStuff
-                                                                .isAuthEnabled
-                                                                .value = false;
-                                                            setState(() {
-                                                              showDisableConfirm =
-                                                                  false;
-                                                              is2FAEnabled =
-                                                                  false;
-                                                            });
-                                                            CustomAlert
-                                                                .showCustomScaffoldMessenger(
-                                                                    context,
-                                                                    "Two Factor Authentication Disabled",
-                                                                    AlertType
-                                                                        .success);
-                                                          }).catchError((e) {
-                                                            CustomAlert
-                                                                .showCustomScaffoldMessenger(
-                                                                    context,
-                                                                    e
-                                                                        .toString(),
-                                                                    AlertType
-                                                                        .error);
-                                                          });
-                                                        } else if (NudronRandomStuff
-                                                            .isBiometricEnabled
-                                                            .value) {
-                                                          disableBiometric()
-                                                              .then((value) {})
-                                                              .catchError((e) {
-                                                            CustomAlert
-                                                                .showCustomScaffoldMessenger(
-                                                                    context,
-                                                                    e
-                                                                        .toString(),
-                                                                    AlertType
-                                                                        .error);
-                                                          });
-                                                          showDisableConfirm =
-                                                              false;
-                                                        }
-                                                      },
-                                                    ),
-                                                  ]),
-                                            )),
-                                        showAuthenticationDialog
-                                            ? TwoFADisabled(
-                                                closeFunction: () {
-                                                  setState(() {
-                                                    showAuthenticationDialog =
-                                                        false;
-                                                  });
-                                                },
-                                              )
-                                            : Container(),
-                                      ],
-                                    )),
+                                AuthenticationWidget(),
                               ],
                             ),
                             const SizedBox(
@@ -896,5 +674,209 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
         }),
       ),
     );
+  }
+}
+
+class AuthenticationWidget extends StatefulWidget {
+  const AuthenticationWidget({super.key});
+
+  @override
+  State<AuthenticationWidget> createState() => _AuthenticationWidgetState();
+}
+
+class _AuthenticationWidgetState extends State<AuthenticationWidget> {
+  bool showAuthenticationDialog = false;
+  bool showDisableConfirm = false;
+  bool is2FAEnabled = NudronRandomStuff.isAuthEnabled.value ||
+      NudronRandomStuff.isBiometricEnabled.value;
+
+  @override
+  void initState() {
+    NudronRandomStuff.isAuthEnabled.addListener(() {
+      print(
+          "isAuthEnabled changed to ${NudronRandomStuff.isAuthEnabled.value}");
+      if (mounted) {
+        setState(() {
+          is2FAEnabled = NudronRandomStuff.isAuthEnabled.value ||
+              NudronRandomStuff.isBiometricEnabled.value;
+        });
+      }
+    });
+    NudronRandomStuff.isBiometricEnabled.addListener(() {
+      if (mounted) {
+        print(
+            "isBiometricEnabled changed to ${NudronRandomStuff.isBiometricEnabled.value}");
+        setState(() {
+          is2FAEnabled = NudronRandomStuff.isBiometricEnabled.value ||
+              NudronRandomStuff.isAuthEnabled.value;
+        });
+      }
+    });
+    // TODO: implement initState
+    super.initState();
+  }
+
+  Future<bool> disableBiometric() async {
+    BiometricHelper biometricHelper = BiometricHelper();
+    bool isSetup = await biometricHelper.isBiometricSetup();
+    if (isSetup) {
+      await biometricHelper.isCorrectBiometric().then((value) async {
+        if (value) {
+          showDisableConfirm = false;
+          await biometricHelper.toggleBiometric(false);
+          CustomAlert.showCustomScaffoldMessenger(
+              context, "Biometric Authentication Disabled", AlertType.success);
+          return true;
+        } else {
+          CustomAlert.showCustomScaffoldMessenger(
+              context, "Biometric Authentication Failed", AlertType.error);
+          return false;
+        }
+      }).catchError((e) {
+        CustomAlert.showCustomScaffoldMessenger(
+            context, e.toString(), AlertType.error);
+        return false;
+      });
+    } else {
+      CustomAlert.showCustomScaffoldMessenger(
+          context,
+          "Biometric Authentication is not set up on this device",
+          AlertType.error);
+      return false;
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+        padding: EdgeInsets.symmetric(horizontal: 11.w, vertical: 13.h),
+        decoration: BoxDecoration(
+            border: Border.all(
+          color: Provider.of<ThemeNotifier>(context)
+              .currentTheme
+              .profileBorderColor,
+          width: 3.minSp,
+        )),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Padding(
+                  padding: EdgeInsets.only(left: 8.w),
+                  child: Text(
+                    "Two Factor Authentication",
+                    style: GoogleFonts.roboto(
+                      fontSize: ThemeNotifier.medium.minSp,
+                      color: Provider.of<ThemeNotifier>(context)
+                          .currentTheme
+                          .basicAdvanceTextColor,
+                    ),
+                  ),
+                ),
+                ToggleButtonCustom(
+                  key: UniqueKey(),
+                  index: is2FAEnabled ? 1 : 0,
+                  dontChangeImmediately: true,
+                  tabs: const ["NO", "YES"],
+                  onTap: (int newIndex) {
+                    if (newIndex == 1) {
+                      if (!is2FAEnabled) {
+                        setState(() {
+                          showAuthenticationDialog = true;
+                          showDisableConfirm = false;
+                        });
+                      }
+                    } else {
+                      if (is2FAEnabled) {
+                        setState(() {
+                          showDisableConfirm = true;
+                          showAuthenticationDialog = false;
+                        });
+                      }
+                    }
+                  },
+                  backgroundColor: Provider.of<ThemeNotifier>(context)
+                      .currentTheme
+                      .toggleColor,
+                  selectedTextColor: Colors.white,
+                  unselectedTextColor: Provider.of<ThemeNotifier>(context)
+                      .currentTheme
+                      .tableText,
+                  width: 112,
+                  height: 30,
+                  smallerHeight: 25,
+                  smallerWidth: 53,
+                  fontSize: ThemeNotifier.extrasmall,
+                  leftGap: 3,
+                  verticalGap: 2.5,
+                  tabColor: CommonColors.red,
+                  tabColor2: const Color(0xFF00BC8A),
+                ),
+              ],
+            ),
+            Visibility(
+                visible: showDisableConfirm,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: 15.h),
+                  child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        CustomButton(
+                          text: "CANCEL",
+                          onPressed: () {
+                            setState(() {
+                              showDisableConfirm = false;
+                            });
+                          },
+                          isRed: true,
+                        ),
+                        SizedBox(width: 40.w),
+                        CustomButton(
+                          text: "CONFIRM",
+                          onPressed: () {
+                            if (NudronRandomStuff.isAuthEnabled.value) {
+                              LoaderUtility.showLoader(context,
+                                      LoginPostRequests.disableTwoFactorAuth())
+                                  .then((s) {
+                                NudronRandomStuff.isAuthEnabled.value = false;
+                                setState(() {
+                                  showDisableConfirm = false;
+                                  is2FAEnabled = false;
+                                });
+                                CustomAlert.showCustomScaffoldMessenger(
+                                    context,
+                                    "Two Factor Authentication Disabled",
+                                    AlertType.success);
+                              }).catchError((e) {
+                                CustomAlert.showCustomScaffoldMessenger(
+                                    context, e.toString(), AlertType.error);
+                              });
+                            } else if (NudronRandomStuff
+                                .isBiometricEnabled.value) {
+                              disableBiometric()
+                                  .then((value) {})
+                                  .catchError((e) {
+                                CustomAlert.showCustomScaffoldMessenger(
+                                    context, e.toString(), AlertType.error);
+                              });
+                              showDisableConfirm = false;
+                            }
+                          },
+                        ),
+                      ]),
+                )),
+            showAuthenticationDialog
+                ? TwoFADisabled(
+                    closeFunction: () {
+                      setState(() {
+                        showAuthenticationDialog = false;
+                      });
+                    },
+                  )
+                : Container(),
+          ],
+        ));
   }
 }
