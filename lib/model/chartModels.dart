@@ -12,7 +12,7 @@ class NudronChartMap {
     selectedMonth.value = -1;
   }
 
-  getMonthNumberFromName(String month) {
+  static getMonthNumberFromName(String month) {
     return DateFormat.MMM().parse(month).month;
   }
 

@@ -15,11 +15,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 
 import 'package:syncfusion_flutter_charts/charts.dart';
+import 'package:water_metering/main.dart';
 import 'package:water_metering/utils/no_entries.dart';
 import 'package:water_metering/utils/pok.dart';
+import 'package:water_metering/view_model/custom_exception.dart';
 
 import '../../bloc/dashboardBloc/dashboardBloc.dart';
 import '../../model/chartModels.dart';
@@ -229,44 +232,77 @@ class _MonthlyChartState extends State<MonthlyChart> {
       allEntries[year] = monthlyEntries;
     }
 
-    // After all years have been processed, check for missing months
-    Set<int> allMonths = Set.from(List.generate(12, (index) => index + 1));
-    Set<int> missingMonths = allMonths.difference(doneMonths);
-
-    // If there are missing months, add them to the first year in the list
-    if (missingMonths.isNotEmpty) {
-      int firstYear = years.first;
-      List<Entries>? firstYearEntries = allEntries[firstYear];
-
-      for (int month in missingMonths) {
-        String monthLabel = NudronChartMap.getMonthName(month) +
-            (month == int.parse(currentMonth) ? "*" : "");
-        // Add dummy entry for the missing month
-        firstYearEntries?.add(Entries(
-          alerts: 0, // No data, so zero alerts
-          usages: 0, // No data, so zero usage
-          x: monthLabel,
-          x2: firstYear.toString(),
-        ));
-      }
-
-      // Sort the entries by month index to ensure the correct order
-      firstYearEntries?.sort((a, b) {
-        int monthA =
-            dataMap.getMonthNumberFromName(a.x.replaceAll('*', '').trim());
-        int monthB =
-            dataMap.getMonthNumberFromName(b.x.replaceAll('*', '').trim());
-        return monthA.compareTo(monthB);
-      });
-
-      // Update the allEntries map with the sorted data
-      allEntries[firstYear] = firstYearEntries!;
-    }
+    // if (doneMonths.isNotEmpty) {
+    //   int firstMonthWithData = doneMonths.reduce((a, b) => a < b ? a : b);
+    //   int lastMonthWithData = doneMonths.reduce((a, b) => a > b ? a : b);
+    //
+    //   // Find all months between the first and last month with data
+    //   Set<int> monthsToFill = Set.from(List.generate(
+    //       lastMonthWithData - firstMonthWithData + 1,
+    //       (index) => firstMonthWithData + index));
+    //   Set<int> missingMonths = monthsToFill.difference(doneMonths);
+    //
+    //   // Add missing months to the first year in the list
+    //   int firstYear = years.first;
+    //   List<Entries>? firstYearEntries = allEntries[firstYear];
+    //
+    //   if (missingMonths.isNotEmpty && firstYearEntries != null) {
+    //     for (int month in missingMonths) {
+    //       String monthLabel = NudronChartMap.getMonthName(month) +
+    //           (month == int.parse(currentMonth) ? "*" : "");
+    //       // Add dummy entry for the missing month
+    //       firstYearEntries.add(Entries(
+    //         alerts: 0, // No data, so zero alerts
+    //         usages: 0, // No data, so zero usage
+    //         x: monthLabel,
+    //         x2: firstYear.toString(),
+    //       ));
+    //     }
+    //
+    //     // Sort the entries by month index to ensure the correct order
+    //     firstYearEntries.sort((a, b) {
+    //       int monthA =
+    //           dataMap.getMonthNumberFromName(a.x.replaceAll('*', '').trim());
+    //       int monthB =
+    //           dataMap.getMonthNumberFromName(b.x.replaceAll('*', '').trim());
+    //       return monthA.compareTo(monthB);
+    //     });
+    //
+    //     // Update the allEntries map with the sorted data
+    //     allEntries[firstYear] = firstYearEntries;
+    //   }
+    // }
 
     alertMaximum = customRound(maxAlerts.toDouble() * 3);
     usageMaximum = customRound(maxUsages.toDouble() * 1.1);
     int colorIndex = 0;
+    if (allEntries.isNotEmpty) {
+      List<Entries> dummyEntries = [];
+      for (int month = 1; month <= 12; month++) {
+        String monthLabel = NudronChartMap.getMonthName(month) +
+            (month == int.parse(currentMonth) ? "*" : "");
+        dummyEntries.add(Entries(
+          alerts: 0,
+          usages: 0,
+          x: monthLabel,
+          x2: years.first.toString(),
+        ));
+      }
 
+      series.add(LineSeries<Entries, String>(
+        dataSource: dummyEntries,
+        xValueMapper: (Entries data, _) => data.x,
+        yValueMapper: (Entries data, _) => 0,
+        isVisibleInLegend: false,
+        // visible: false,
+        color: Colors.transparent,
+        // Fully transparent color
+        enableTooltip: false,
+        name: '',
+        // No label
+        markerSettings: MarkerSettings(isVisible: false), // No marker
+      ));
+    }
     // Generate the series from the allEntries map
     allEntries.forEach((year, entries) {
       series.add(ColumnSeries<Entries, String>(
@@ -274,7 +310,7 @@ class _MonthlyChartState extends State<MonthlyChart> {
         onPointDoubleTap: (ChartPointDetails details) async {
           final selectedMonthLabel = details.dataPoints![details.pointIndex!].x;
           final monthName = selectedMonthLabel.replaceAll('*', '').trim();
-          int selectedMonth = dataMap.getMonthNumberFromName(monthName);
+          int selectedMonth = NudronChartMap.getMonthNumberFromName(monthName);
           widget.onMonthSelected(selectedMonth);
         },
         dataSource: entries,
@@ -289,8 +325,13 @@ class _MonthlyChartState extends State<MonthlyChart> {
         markerSettings: MarkerSettings(
             color: listOfLineColor[colorIndex % listOfLineColor.length],
             isVisible: true),
-        onPointDoubleTap: (ChartPointDetails details) {
-          widget.onMonthSelected(details.pointIndex! + 1);
+        onPointDoubleTap: (ChartPointDetails details) async {
+          final selectedMonthLabel = details.dataPoints![details.pointIndex!].x;
+          final monthName = selectedMonthLabel.replaceAll('*', '').trim();
+          print(
+              "Selected month: $monthName, Selected month label: $selectedMonthLabel");
+          int selectedMonth = NudronChartMap.getMonthNumberFromName(monthName);
+          widget.onMonthSelected(selectedMonth);
         },
         dataSource: entries,
         xValueMapper: (Entries data, _) => data.x,
@@ -445,6 +486,8 @@ class _DailyChartState extends State<DailyChart> {
     int maxAlerts = 0;
     int maxUsages = 0;
 
+    int maxDays = DateTime(2024, indexMonth + 1, 0).day;
+
     for (int year in dataMap.getYearKeys()) {
       List<Entries> yearEntries = [];
       for (int day = 1; day <= DateTime(year, indexMonth + 1, 0).day; day++) {
@@ -457,28 +500,47 @@ class _DailyChartState extends State<DailyChart> {
             x: day.toString(),
             x2: year.toString(),
           ));
-
           // Update maximum values
           maxAlerts = dayData.alerts > maxAlerts ? dayData.alerts : maxAlerts;
           maxUsages = dayData.usage > maxUsages ? dayData.usage : maxUsages;
         }
-        else {
-          yearEntries.add(Entries(
-            alerts: 0,
-            usages: 0,
-            x: day.toString(),
-            x2: year.toString(),
-          ));
-        }
       }
+
       if (yearEntries.isNotEmpty) {
         allEntries[year] = yearEntries;
       }
     }
+
     alertMaximum = customRound(maxAlerts.toDouble() * 3);
     usageMaximum = customRound(maxUsages.toDouble() * 1.1);
 
-    // Generating series for each year
+    if (allEntries.isNotEmpty) {
+      List<Entries> dummyEntries = [];
+      for (int day = 1; day <= maxDays; day++) {
+        dummyEntries.add(Entries(
+          alerts: 0,
+          usages: 0,
+          x: day.toString(),
+          x2: '',
+        ));
+      }
+
+      series.add(LineSeries<Entries, String>(
+        dataSource: dummyEntries,
+        xValueMapper: (Entries data, _) => data.x,
+        yValueMapper: (Entries data, _) => 0,
+        isVisibleInLegend: false,
+        // Transparent at 0
+        color: Colors.transparent,
+        // Fully transparent color
+        enableTooltip: false,
+        name: '',
+        // No label
+        markerSettings: MarkerSettings(isVisible: false), // No marker
+      ));
+    }
+
+    // Generate the series for each year
     int seriesIndex = 0;
     allEntries.forEach((year, entries) {
       // Column series for alerts
@@ -509,9 +571,10 @@ class _DailyChartState extends State<DailyChart> {
       seriesIndex++;
     });
 
+    // Add a transparent series to ensure all days are shown
+
     setState(() {
       isShowingState = true;
-
       dailySeries = series;
     });
   }
@@ -614,8 +677,8 @@ class _TrendsChartState extends State<TrendsChart> {
         OpenFile.open(filePath, linuxByProcess: true);
       }).catchError((e) {
         CustomAlert.showCustomScaffoldMessenger(
-          context,
-          "Error in saving chart",
+          mainNavigatorKey.currentContext!,
+          "Error in saving chart $e",
           AlertType.error,
         );
       });
@@ -625,84 +688,88 @@ class _TrendsChartState extends State<TrendsChart> {
   }
 
   Future<String?> _performScreenshotCapture(BuildContext context) async {
-    // Push the fullscreen chart without awaiting the pop
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context2) => BlocProvider.value(
-          value: BlocProvider.of<DashboardBloc>(context),
-          child: RepaintBoundary(
-            key: repaintBoundaryKey,
-            child: Scaffold(
-              backgroundColor:
-                  Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
-              body: RotatedBox(
-                quarterTurns: 1, // Rotate 90 degrees
-                child: Column(
-                  children: [
-                    CustomMultipleSelectorHorizontal2(),
-                    Container(
-                      height: 3.minSp, // Divider
-                      color: CommonColors.yellow,
-                    ),
-                    Expanded(
-                      child: NudronChartMap.selectedMonth.value == -1
-                          ? MonthlyChart(
-                              onMonthSelected: (a) {},
-                              isFullScreen: true,
-                              onSaveChart: () {})
-                          : DailyChart(
-                              onSaveChart: () {},
-                              isFullScreen: widget.isFullScreen),
-                    ),
-                  ],
+    try {
+      // Push the fullscreen chart without awaiting the pop
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context2) => BlocProvider.value(
+            value: BlocProvider.of<DashboardBloc>(context),
+            child: RepaintBoundary(
+              key: repaintBoundaryKey,
+              child: Scaffold(
+                backgroundColor:
+                    Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
+                body: RotatedBox(
+                  quarterTurns: 1, // Rotate 90 degrees
+                  child: Column(
+                    children: [
+                      CustomMultipleSelectorHorizontal2(),
+                      Container(
+                        height: 3.minSp, // Divider
+                        color: CommonColors.yellow,
+                      ),
+                      Expanded(
+                        child: NudronChartMap.selectedMonth.value == -1
+                            ? MonthlyChart(
+                                onMonthSelected: (a) {},
+                                isFullScreen: true,
+                                onSaveChart: () {})
+                            : DailyChart(
+                                onSaveChart: () {}, isFullScreen: true),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
         ),
-      ),
-    );
+      );
 
-    // Wait for the widget to render completely
-    Completer<void> completer = Completer<void>();
-    WidgetsBinding.instance!.addPostFrameCallback((_) async {
-      // Ensure the repaint boundary is done painting
+      // Wait for the widget to render completely
+      Completer<void> completer = Completer<void>();
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        // Ensure the repaint boundary is done painting
+        RenderRepaintBoundary boundary = repaintBoundaryKey.currentContext!
+            .findRenderObject() as RenderRepaintBoundary;
+
+        while (boundary.debugNeedsPaint) {
+          await Future.delayed(Duration(
+              milliseconds: 300)); // Keep waiting until it's done painting
+        }
+        completer.complete();
+      });
+
+      await completer.future;
+
+      // Add custom delay to ensure rendering is complete
+      // await Future.delayed(
+      //     Duration(milliseconds: 300)); // Custom delay to ensure completeness
+
+      // Now take the screenshot
       RenderRepaintBoundary boundary = repaintBoundaryKey.currentContext!
           .findRenderObject() as RenderRepaintBoundary;
+      ui.Image image = await boundary.toImage(pixelRatio: 3);
+      ByteData? byteData =
+          await image.toByteData(format: ui.ImageByteFormat.png);
+      Uint8List pngBytes = byteData!.buffer.asUint8List();
 
-      while (boundary.debugNeedsPaint) {
-        await Future.delayed(Duration(
-            milliseconds: 100)); // Keep waiting until it's done painting
-      }
-      completer.complete();
-    });
+      // Pop the fullscreen chart after the screenshot is captured
+      Navigator.pop(context);
+      await Permission.storage.request();
+      // Save the image file in the external storage directory
+      Directory? directory = await getExternalStorageDirectory();
+      String filePath = "${directory?.path}/chart.png";
 
-    await completer.future;
+      File(filePath)
+        ..createSync(recursive: true)
+        ..writeAsBytesSync(pngBytes);
 
-    // Add custom delay to ensure rendering is complete
-    await Future.delayed(
-        Duration(milliseconds: 300)); // Custom delay to ensure completeness
-
-    // Now take the screenshot
-    RenderRepaintBoundary boundary = repaintBoundaryKey.currentContext!
-        .findRenderObject() as RenderRepaintBoundary;
-    ui.Image image = await boundary.toImage(pixelRatio: 3);
-    ByteData? byteData = await image.toByteData(format: ui.ImageByteFormat.png);
-    Uint8List pngBytes = byteData!.buffer.asUint8List();
-
-    // Pop the fullscreen chart after the screenshot is captured
-    Navigator.pop(context);
-
-    // Save the image file in the external storage directory
-    Directory? directory = await getExternalStorageDirectory();
-    String filePath = "${directory?.path}/chart.png";
-
-    File imgFile = File(filePath)
-      ..createSync(recursive: true)
-      ..writeAsBytesSync(pngBytes);
-
-    return filePath;
+      return filePath;
+    } catch (e) {
+      throw CustomException("Error in saving chart: $e");
+    }
   }
 
   void switchToDaily(int month) {
@@ -935,11 +1002,19 @@ class BasicChart extends StatelessWidget {
                           ? NoEntries()
                           : SfCartesianChart(
                               onAxisLabelTapped: (args) {
+                                // var a=DateTime.now();
                                 if (args.axisName == 'primaryXAxis') {
                                   if (!isDaily && switchToDaily != null) {
-                                    switchToDaily!(args.value + 1);
+                                    final monthName =
+                                        args.text.replaceAll('*', '').trim();
+                                    int selectedMonth =
+                                        NudronChartMap.getMonthNumberFromName(
+                                            monthName);
+                                    switchToDaily!(selectedMonth);
                                   }
                                 }
+                                // var b=DateTime.now();
+                                // print(b.difference(a).inMicroseconds);
                               },
                               plotAreaBorderWidth: 0,
                               margin: const EdgeInsets.only(top: 0),
@@ -965,6 +1040,8 @@ class BasicChart extends StatelessWidget {
                                 enableSelectionZooming: false,
                               ),
                               primaryXAxis: CategoryAxis(
+                                // plotOffset: 10,
+
                                 // placeLabelsNearAxisLine: true,
                                 initialVisibleMinimum:
                                     isFullScreen ? null : -0.5,
@@ -990,25 +1067,24 @@ class BasicChart extends StatelessWidget {
                                     : isDaily
                                         ? 14
                                         : 6,
-                                labelPlacement: LabelPlacement.onTicks,
-
+                                labelPlacement: LabelPlacement.betweenTicks,
                                 majorGridLines: MajorGridLines(
                                     width: 0.w,
                                     color: Provider.of<ThemeNotifier>(context)
                                         .currentTheme
                                         .gridLineColor),
-                                minimum: 0,
-                                maximum: isDaily
-                                    ? DateTime(
-                                                2020,
-                                                NudronChartMap
-                                                        .selectedMonth.value +
-                                                    1,
-                                                0)
-                                            .day
-                                            .toDouble() -
-                                        1
-                                    : 11,
+                                // minimum: 0,
+                                // maximum: isDaily
+                                //     ? DateTime(
+                                //                 2020,
+                                //                 NudronChartMap
+                                //                         .selectedMonth.value +
+                                //                     1,
+                                //                 0)
+                                //             .day
+                                //             .toDouble() -
+                                //         1
+                                //     : 11,
                                 // Adjusted for daily or monthly
                                 interval: 1,
                               ),

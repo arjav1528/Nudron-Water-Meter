@@ -65,7 +65,7 @@ class _EnterTwoFacCodeState extends State<EnterTwoFacCode> with CodeAutoFill {
               child: Column(
                 children: [
                   Container(
-                    height: 3.minSp,
+                    height: 3.h,
                     color: CommonColors.blue,
                   ),
                   Align(

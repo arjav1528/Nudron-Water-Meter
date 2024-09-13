@@ -93,7 +93,7 @@ class _LoginPageState extends State<LoginPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
-                        height: 3.minSp,
+                        height: 3.h,
                         color: CommonColors.blue,
                       ),
                       SizedBox(height: 20.h),

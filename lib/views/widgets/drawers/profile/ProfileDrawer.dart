@@ -459,6 +459,8 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                                         CustomButton(
                                           text: "SUBMIT",
                                           onPressed: () async {
+                                            FocusScope.of(context).unfocus();
+
                                             if (_activationCodeController
                                                 .text.isEmpty) {
                                               CustomAlert

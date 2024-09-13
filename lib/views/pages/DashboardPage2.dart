@@ -93,14 +93,15 @@ class _DashboardPageState extends State<DashboardPage> {
         Navigator.push(
           _scaffoldKey.currentContext!,
           MaterialPageRoute(
-            builder: (context) => BlocProvider.value(
-              value:
+            builder: (context) =>
+                BlocProvider.value(
+                  value:
                   BlocProvider.of<DashboardBloc>(_scaffoldKey.currentContext!),
-              child: DrawerWithAlert(
-                drawerIndex: choice,
-                drawerName: drawerName,
-              ),
-            ),
+                  child: DrawerWithAlert(
+                    drawerIndex: choice,
+                    drawerName: drawerName,
+                  ),
+                ),
           ),
         );
       }
@@ -116,7 +117,10 @@ class _DashboardPageState extends State<DashboardPage> {
       // CalibratePage(),
       // ActionsPage()
     ];
-    double width = MediaQuery.of(context).size.width;
+    double width = MediaQuery
+        .of(context)
+        .size
+        .width;
     return MultiProvider(
       providers: [
         BlocProvider(create: (context) => DashboardBloc()),
@@ -126,13 +130,13 @@ class _DashboardPageState extends State<DashboardPage> {
           resizeToAvoidBottomInset: false,
           body: BlocBuilder<DashboardBloc, DashboardState>(
               buildWhen: (previous, current) {
-            if ((current is DashboardPageError ||
+                if ((current is DashboardPageError ||
                     current is DashboardPageLoaded) &&
-                current != previous) {
-              return true;
-            }
-            return false;
-          }, builder: (context, state) {
+                    current != previous) {
+                  return true;
+                }
+                return false;
+              }, builder: (context, state) {
             if (state is DashboardPageLoaded) {
               return GestureDetector(
                 onTap: () => FocusScope.of(context).unfocus(),
@@ -140,7 +144,8 @@ class _DashboardPageState extends State<DashboardPage> {
                   bottomNavigationBar: BottomAppBar(
                     height: 67.h,
                     padding: const EdgeInsets.all(0),
-                    color: Provider.of<ThemeNotifier>(context)
+                    color: Provider
+                        .of<ThemeNotifier>(context)
                         .currentTheme
                         .bottomNavColor,
                     child: Row(
@@ -148,65 +153,73 @@ class _DashboardPageState extends State<DashboardPage> {
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: List.generate(
                           bottomNavTabs.length,
-                          (index) => GestureDetector(
-                            child: BlocBuilder<DashboardBloc, DashboardState>(
-                              buildWhen: (previous, current) =>
+                              (index) =>
+                              GestureDetector(
+                                child: BlocBuilder<DashboardBloc,
+                                    DashboardState>(
+                                  buildWhen: (previous, current) =>
                                   current is ChangeDashBoardNav,
-                              builder: (context, state) {
-                                int currentPositionOfBottomNav =
-                                    BlocProvider.of<DashboardBloc>(context)
-                                        .bottomNavPos;
-                                return Container(
-                                    color: Provider.of<ThemeNotifier>(context)
-                                        .currentTheme
-                                        .bottomNavColor,
-                                    width: width / bottomNavTabs.length,
-                                    child: Column(
-                                      mainAxisAlignment:
+                                  builder: (context, state) {
+                                    int currentPositionOfBottomNav =
+                                        BlocProvider
+                                            .of<DashboardBloc>(context)
+                                            .bottomNavPos;
+                                    return Container(
+                                        color: Provider
+                                            .of<ThemeNotifier>(context)
+                                            .currentTheme
+                                            .bottomNavColor,
+                                        width: width / bottomNavTabs.length,
+                                        child: Column(
+                                          mainAxisAlignment:
                                           MainAxisAlignment.center,
-                                      children: [
-                                        SvgPicture.asset(
-                                          "assets/icons/${bottomNavTabs[index]}.svg",
-                                          color: currentPositionOfBottomNav ==
-                                              index
-                                              ? selectedColor[index]
-                                              : Provider.of<ThemeNotifier>(
-                                              context)
-                                              .currentTheme
-                                              .inactiveBottomNavbarIconColor,
-                                          width: 41.24.minSp,
-                                          height: 60.minSp,
-                                        ),
-                                        // SizedBox(height: 0.minSp),
-                                        // Text(
-                                        //   bottomNavTabs[index],
-                                        //   style: GoogleFonts.roboto(
-                                        //     color: currentPositionOfBottomNav ==
-                                        //             index
-                                        //         ? selectedColor[index]
-                                        //         : Provider.of<ThemeNotifier>(
-                                        //                 context)
-                                        //             .currentTheme
-                                        //             .inactiveBottomNavbarIconColor,
-                                        //     fontSize: 13.minSp,
-                                        //     fontWeight: FontWeight.w400,
-                                        //   ),
-                                        // ),
-                                      ],
-                                    ));
-                              },
-                            ),
-                            onTap: () {
-                              BlocProvider.of<DashboardBloc>(context)
-                                  .switchBottomNavPos(index);
-                            },
-                          ),
+                                          children: [
+                                            SvgPicture.asset(
+                                              "assets/icons/${bottomNavTabs[index]}.svg",
+                                              color: currentPositionOfBottomNav ==
+                                                  index
+                                                  ? selectedColor[index]
+                                                  : Provider
+                                                  .of<ThemeNotifier>(
+                                                  context)
+                                                  .currentTheme
+                                                  .inactiveBottomNavbarIconColor,
+                                              width: 41.24.minSp,
+                                              height: 60.minSp,
+                                            ),
+                                            // SizedBox(height: 0.minSp),
+                                            // Text(
+                                            //   bottomNavTabs[index],
+                                            //   style: GoogleFonts.roboto(
+                                            //     color: currentPositionOfBottomNav ==
+                                            //             index
+                                            //         ? selectedColor[index]
+                                            //         : Provider.of<ThemeNotifier>(
+                                            //                 context)
+                                            //             .currentTheme
+                                            //             .inactiveBottomNavbarIconColor,
+                                            //     fontSize: 13.minSp,
+                                            //     fontWeight: FontWeight.w400,
+                                            //   ),
+                                            // ),
+                                          ],
+                                        ));
+                                  },
+                                ),
+                                onTap: () {
+                                  BlocProvider.of<DashboardBloc>(context)
+                                      .switchBottomNavPos(index);
+                                },
+                              ),
                         )),
                   ),
                   drawerEnableOpenDragGesture: false,
                   key: _scaffoldKey,
                   backgroundColor:
-                      Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
+                  Provider
+                      .of<ThemeNotifier>(context)
+                      .currentTheme
+                      .bgColor,
                   drawerEdgeDragWidth: 0.0,
                   // endDrawer: DrawerWithAlert(
                   //   drawerIndex: drawerIndex,
@@ -229,19 +242,20 @@ class _DashboardPageState extends State<DashboardPage> {
                                 // child: a[currentPositionOfLeftCarousel]
                                 //     [currentPositionOfCarousel],
                                 child:
-                                    BlocBuilder<DashboardBloc, DashboardState>(
-                                        buildWhen: (previous, current) =>
-                                            current is ChangeDashBoardNav,
-                                        builder: (context, state) {
-                                          int bottomNavPos =
-                                              BlocProvider.of<DashboardBloc>(
-                                                      context)
-                                                  .bottomNavPos;
-                                          return IndexedStack(
-                                            index: bottomNavPos,
-                                            children: list,
-                                          );
-                                        }),
+                                BlocBuilder<DashboardBloc, DashboardState>(
+                                    buildWhen: (previous, current) =>
+                                    current is ChangeDashBoardNav,
+                                    builder: (context, state) {
+                                      int bottomNavPos =
+                                          BlocProvider
+                                              .of<DashboardBloc>(
+                                              context)
+                                              .bottomNavPos;
+                                      return IndexedStack(
+                                        index: bottomNavPos,
+                                        children: list,
+                                      );
+                                    }),
                               ),
                             ],
                           ),
@@ -282,9 +296,9 @@ class _DashboardPageState extends State<DashboardPage> {
                           text: "REFRESH",
                           onPressed: () {
                             LoaderUtility.showLoader(
-                                    context,
-                                    BlocProvider.of<DashboardBloc>(context)
-                                        .loadInitialData())
+                                context,
+                                BlocProvider.of<DashboardBloc>(context)
+                                    .loadInitialData())
                                 .then((s) {})
                                 .catchError((e) {
                               CustomAlert.showCustomScaffoldMessenger(context,
