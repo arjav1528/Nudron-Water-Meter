@@ -1,6 +1,15 @@
+import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:open_file/open_file.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:water_metering/main.dart';
 import 'package:water_metering/utils/alert_message.dart';
 import 'package:water_metering/utils/excel_helpers.dart';
@@ -29,6 +38,84 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   FilterAndSummaryForProject? filterData;
   var summaryData;
   NudronChartMap? nudronChartData;
+  int screenIndex = 0;
+  GlobalKey repaintBoundaryKey = GlobalKey(); // Define a global key
+  changeKey(GlobalKey key) {
+    print("Key changed");
+    repaintBoundaryKey = key;
+  }
+
+  Future<void> captureSS() async {
+    try {
+      if (screenIndex == 0) {
+        screenIndex = 1;
+        emit(ChangeScreen());
+        await Future.delayed(Duration(milliseconds: 10));
+        screenIndex = 0;
+        emit(ChangeScreen());
+      }
+      await Future.delayed(Duration(milliseconds: 100));
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        RenderRepaintBoundary boundary = repaintBoundaryKey.currentContext!
+            .findRenderObject() as RenderRepaintBoundary;
+
+        // Retry mechanism: Check if boundary needs paint
+        while (boundary.debugNeedsPaint) {
+          // Wait for a bit and retry
+          await Future.delayed(Duration(milliseconds: 200));
+          boundary = repaintBoundaryKey.currentContext!.findRenderObject()
+              as RenderRepaintBoundary;
+        }
+
+        // If it still needs paint, show an error message
+        if (boundary.debugNeedsPaint) {
+          CustomAlert.showCustomScaffoldMessenger(
+              mainNavigatorKey.currentContext!,
+              "Error in capturing screenshot: Boundary is not ready to paint",
+              AlertType.error);
+          return;
+        }
+
+        ui.Image image = await boundary.toImage(pixelRatio: 3);
+        ByteData? byteData =
+            await image.toByteData(format: ui.ImageByteFormat.png);
+        if (byteData == null) {
+          CustomAlert.showCustomScaffoldMessenger(
+              mainNavigatorKey.currentContext!,
+              "Error in capturing screenshot: ByteData is null",
+              AlertType.error);
+          return;
+        }
+
+        Uint8List pngBytes = byteData.buffer.asUint8List();
+        await Permission.storage.request();
+
+        Directory? directory = await getExternalStorageDirectory();
+        if (directory == null) {
+          CustomAlert.showCustomScaffoldMessenger(
+              mainNavigatorKey.currentContext!,
+              "Error: External storage directory not available",
+              AlertType.error);
+          return;
+        }
+
+        String filePath = "${directory.path}/chart.png";
+        File file = File(filePath);
+        await file.create(recursive: true);
+        await file.writeAsBytes(pngBytes);
+
+        OpenFile.open(filePath, linuxByProcess: true);
+      });
+    } catch (e) {
+      CustomAlert.showCustomScaffoldMessenger(mainNavigatorKey.currentContext!,
+          "Error in capturing screenshot: ${e.toString()}", AlertType.error);
+    }
+  }
+
+  changeScreen() {
+    screenIndex = 1 - screenIndex;
+    emit(ChangeScreen());
+  }
 
   int selectedMonth = getCurrentMonth() - 1;
 

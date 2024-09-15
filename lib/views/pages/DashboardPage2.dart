@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -20,6 +21,7 @@ import '../dashboards/TrendsChartCombined.dart';
 import '../widgets/containers/CustomAppBar.dart';
 import '../widgets/containers/customButton.dart';
 import '../widgets/drawers/customDrawer.dart';
+import 'BackgroundChart.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -29,10 +31,7 @@ class DashboardPage extends StatefulWidget {
 }
 
 class _DashboardPageState extends State<DashboardPage> {
-  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   int drawerIndex = 0;
-
-  List<String> drawerName = ["PROFILE", "Settings"];
 
   @override
   void initState() {
@@ -44,83 +43,13 @@ class _DashboardPageState extends State<DashboardPage> {
     super.dispose();
   }
 
-  // switchLeftTab(int index) {
-  //   if (currentPositionOfLeftCarousel == index) {
-  //     return;
-  //   }
-  //   currentPositionOfLeftCarousel = index;
-  // }
-
-  // List<List<Widget>> a = [
-  //   [
-  //     const BillingDataGrid(),
-  //     BillingHistoryDataGrid(),
-  //     const ChartView(key: Key("billing"))
-  //   ],
-  //   [
-  //     DeviceDataGrid(),
-  //     DeviceHistoryDataGrid(),
-  //     const ChartView(key: Key("device"))
-  //   ],
-  // ];
-  List<IconData> icons = [
-    Icons.trending_up_sharp,
-    Icons.summarize_outlined,
-    Icons.person_outline_rounded,
-  ];
-
-  List<Color> selectedColor = [
-    const Color(0xFFDFAC46),
-    CommonColors.green,
-    CommonColors.blue2
-  ];
-
-  List<String> bottomNavTabs = ['trends', 'summary', 'profile'];
-
   @override
   Widget build(BuildContext context) {
-    void choiceAction(dynamic choice) async {
-      print(choice);
-      // put comments as to what each choice does
-      if (choice == 1) {
-        //logout
-        await NudronRandomStuff.logout();
-      } else {
-        Future.delayed(const Duration(milliseconds: 10), () {
-          FocusScope.of(context).unfocus();
-        });
-
-        Navigator.push(
-          _scaffoldKey.currentContext!,
-          MaterialPageRoute(
-            builder: (context) =>
-                BlocProvider.value(
-                  value:
-                  BlocProvider.of<DashboardBloc>(_scaffoldKey.currentContext!),
-                  child: DrawerWithAlert(
-                    drawerIndex: choice,
-                    drawerName: drawerName,
-                  ),
-                ),
-          ),
-        );
-      }
-    }
-
-    List<Widget> list = [
-      TrendsChartCombined(key: UniqueKey()),
-      SummaryTable(key: UniqueKey()),
-      ProfileDrawer()
-      //trends and summary
-      // ReadCombined(),
-      // WriteTab(),
-      // CalibratePage(),
-      // ActionsPage()
+    var fullScreens = [
+      MainDashboardPage(),
+      BackgroundChart(),
     ];
-    double width = MediaQuery
-        .of(context)
-        .size
-        .width;
+
     return MultiProvider(
       providers: [
         BlocProvider(create: (context) => DashboardBloc()),
@@ -130,154 +59,22 @@ class _DashboardPageState extends State<DashboardPage> {
           resizeToAvoidBottomInset: false,
           body: BlocBuilder<DashboardBloc, DashboardState>(
               buildWhen: (previous, current) {
-                if ((current is DashboardPageError ||
-                    current is DashboardPageLoaded) &&
-                    current != previous) {
-                  return true;
-                }
-                return false;
-              }, builder: (context, state) {
-            if (state is DashboardPageLoaded) {
+            if ((current is DashboardPageError ||
+                current is DashboardPageLoaded ||
+                current is ChangeScreen)) {
+              return true;
+            }
+            return false;
+          }, builder: (context, state) {
+            if (state is DashboardPageLoaded || state is ChangeScreen) {
               return GestureDetector(
-                onTap: () => FocusScope.of(context).unfocus(),
-                child: Scaffold(
-                  bottomNavigationBar: BottomAppBar(
-                    height: 67.h,
-                    padding: const EdgeInsets.all(0),
-                    color: Provider
-                        .of<ThemeNotifier>(context)
-                        .currentTheme
-                        .bottomNavColor,
-                    child: Row(
-                        mainAxisSize: MainAxisSize.max,
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: List.generate(
-                          bottomNavTabs.length,
-                              (index) =>
-                              GestureDetector(
-                                child: BlocBuilder<DashboardBloc,
-                                    DashboardState>(
-                                  buildWhen: (previous, current) =>
-                                  current is ChangeDashBoardNav,
-                                  builder: (context, state) {
-                                    int currentPositionOfBottomNav =
-                                        BlocProvider
-                                            .of<DashboardBloc>(context)
-                                            .bottomNavPos;
-                                    return Container(
-                                        color: Provider
-                                            .of<ThemeNotifier>(context)
-                                            .currentTheme
-                                            .bottomNavColor,
-                                        width: width / bottomNavTabs.length,
-                                        child: Column(
-                                          mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                          children: [
-                                            SvgPicture.asset(
-                                              "assets/icons/${bottomNavTabs[index]}.svg",
-                                              color: currentPositionOfBottomNav ==
-                                                  index
-                                                  ? selectedColor[index]
-                                                  : Provider
-                                                  .of<ThemeNotifier>(
-                                                  context)
-                                                  .currentTheme
-                                                  .inactiveBottomNavbarIconColor,
-                                              width: 41.24.minSp,
-                                              height: 60.minSp,
-                                            ),
-                                            // SizedBox(height: 0.minSp),
-                                            // Text(
-                                            //   bottomNavTabs[index],
-                                            //   style: GoogleFonts.roboto(
-                                            //     color: currentPositionOfBottomNav ==
-                                            //             index
-                                            //         ? selectedColor[index]
-                                            //         : Provider.of<ThemeNotifier>(
-                                            //                 context)
-                                            //             .currentTheme
-                                            //             .inactiveBottomNavbarIconColor,
-                                            //     fontSize: 13.minSp,
-                                            //     fontWeight: FontWeight.w400,
-                                            //   ),
-                                            // ),
-                                          ],
-                                        ));
-                                  },
-                                ),
-                                onTap: () {
-                                  BlocProvider.of<DashboardBloc>(context)
-                                      .switchBottomNavPos(index);
-                                },
-                              ),
-                        )),
-                  ),
-                  drawerEnableOpenDragGesture: false,
-                  key: _scaffoldKey,
-                  backgroundColor:
-                  Provider
-                      .of<ThemeNotifier>(context)
-                      .currentTheme
-                      .bgColor,
-                  drawerEdgeDragWidth: 0.0,
-                  // endDrawer: DrawerWithAlert(
-                  //   drawerIndex: drawerIndex,
-                  //   drawerName: drawerName,
-                  // ),
-                  appBar: CustomAppBar(choiceAction: choiceAction),
-                  body: Row(
-                    children: [
-                      LayoutBuilder(builder:
-                          (BuildContext context, BoxConstraints constraints) {
-                        return SizedBox(
-                          height: constraints.maxHeight,
-                          width: width,
-                          child: Column(
-                            children: [
-                              Container(
-                                padding: EdgeInsets.symmetric(
-                                    vertical: 0.h, horizontal: 0.w),
-                                height: constraints.maxHeight,
-                                // child: a[currentPositionOfLeftCarousel]
-                                //     [currentPositionOfCarousel],
-                                child:
-                                BlocBuilder<DashboardBloc, DashboardState>(
-                                    buildWhen: (previous, current) =>
-                                    current is ChangeDashBoardNav,
-                                    builder: (context, state) {
-                                      int bottomNavPos =
-                                          BlocProvider
-                                              .of<DashboardBloc>(
-                                              context)
-                                              .bottomNavPos;
-                                      return IndexedStack(
-                                        index: bottomNavPos,
-                                        children: list,
-                                      );
-                                    }),
-                              ),
-                            ],
-                          ),
-                        );
-                      })
-                    ],
-                  ),
-                ),
-              );
+                  onTap: () => FocusScope.of(context).unfocus(),
+                  child: IndexedStack(
+                    index: BlocProvider.of<DashboardBloc>(context).screenIndex,
+                    children: fullScreens,
+                  ));
             } else if (state is DashboardPageError) {
-              //pop
-              // WidgetsBinding.instance.addPostFrameCallback((_) {
-              //   Navigator.pop(context);
-              //   CustomAlert.showCustomScaffoldMessenger(
-              //       context, state.message, AlertType.error);
-              // });
               return Scaffold(
-                // appBar: CustomAppBar(choiceAction: choiceAction),
-                // endDrawer: DrawerWithAlert(
-                //   drawerIndex: drawerIndex,
-                //   drawerName: drawerName,
-                // ),
                 body: Center(
                   child: SizedBox(
                     height: 600.h,
@@ -296,9 +93,9 @@ class _DashboardPageState extends State<DashboardPage> {
                           text: "REFRESH",
                           onPressed: () {
                             LoaderUtility.showLoader(
-                                context,
-                                BlocProvider.of<DashboardBloc>(context)
-                                    .loadInitialData())
+                                    context,
+                                    BlocProvider.of<DashboardBloc>(context)
+                                        .loadInitialData())
                                 .then((s) {})
                                 .catchError((e) {
                               CustomAlert.showCustomScaffoldMessenger(context,
@@ -315,6 +112,151 @@ class _DashboardPageState extends State<DashboardPage> {
             return const CustomLoader();
           }),
         ),
+      ),
+    );
+  }
+}
+
+class MainDashboardPage extends StatefulWidget {
+  const MainDashboardPage({super.key});
+
+  @override
+  State<MainDashboardPage> createState() => _MainDashboardPageState();
+}
+
+class _MainDashboardPageState extends State<MainDashboardPage> {
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  int drawerIndex = 0;
+  List<IconData> icons = [
+    Icons.trending_up_sharp,
+    Icons.summarize_outlined,
+    Icons.person_outline_rounded,
+  ];
+
+  List<Color> selectedColor = [
+    const Color(0xFFDFAC46),
+    CommonColors.green,
+    CommonColors.blue2
+  ];
+
+  List<String> bottomNavTabs = ['trends', 'summary', 'profile'];
+
+  @override
+  Widget build(BuildContext context) {
+    double width = MediaQuery.of(context).size.width;
+    List<Widget> list = [
+      TrendsChartCombined(key: UniqueKey()),
+      SummaryTable(key: UniqueKey()),
+      ProfileDrawer()
+      //trends and summary
+      // ReadCombined(),
+      // WriteTab(),
+      // CalibratePage(),
+      // ActionsPage()
+    ];
+    return Scaffold(
+      bottomNavigationBar: BottomAppBar(
+        height: 67.h,
+        padding: const EdgeInsets.all(0),
+        color: Provider.of<ThemeNotifier>(context).currentTheme.bottomNavColor,
+        child: Row(
+            mainAxisSize: MainAxisSize.max,
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: List.generate(
+              bottomNavTabs.length,
+              (index) => GestureDetector(
+                child: BlocBuilder<DashboardBloc, DashboardState>(
+                  buildWhen: (previous, current) =>
+                      current is ChangeDashBoardNav,
+                  builder: (context, state) {
+                    int currentPositionOfBottomNav =
+                        BlocProvider.of<DashboardBloc>(context).bottomNavPos;
+                    return Container(
+                        color: Provider.of<ThemeNotifier>(context)
+                            .currentTheme
+                            .bottomNavColor,
+                        width: width / bottomNavTabs.length,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            SvgPicture.asset(
+                              "assets/icons/${bottomNavTabs[index]}.svg",
+                              color: currentPositionOfBottomNav == index
+                                  ? selectedColor[index]
+                                  : Provider.of<ThemeNotifier>(context)
+                                      .currentTheme
+                                      .inactiveBottomNavbarIconColor,
+                              width: 41.24.minSp,
+                              height: 60.minSp,
+                            ),
+                            // SizedBox(height: 0.minSp),
+                            // Text(
+                            //   bottomNavTabs[index],
+                            //   style: GoogleFonts.roboto(
+                            //     color: currentPositionOfBottomNav ==
+                            //             index
+                            //         ? selectedColor[index]
+                            //         : Provider.of<ThemeNotifier>(
+                            //                 context)
+                            //             .currentTheme
+                            //             .inactiveBottomNavbarIconColor,
+                            //     fontSize: 13.minSp,
+                            //     fontWeight: FontWeight.w400,
+                            //   ),
+                            // ),
+                          ],
+                        ));
+                  },
+                ),
+                onTap: () {
+                  BlocProvider.of<DashboardBloc>(context)
+                      .switchBottomNavPos(index);
+                },
+              ),
+            )),
+      ),
+      drawerEnableOpenDragGesture: false,
+      key: _scaffoldKey,
+      backgroundColor: Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
+      drawerEdgeDragWidth: 0.0,
+      // endDrawer: DrawerWithAlert(
+      //   drawerIndex: drawerIndex,
+      //   drawerName: drawerName,
+      // ),
+      appBar: CustomAppBar(choiceAction: null),
+      body: Row(
+        children: [
+          LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints constraints) {
+            return SizedBox(
+              height: constraints.maxHeight,
+              width: width,
+              child: Column(
+                children: [
+                  Container(
+                    padding:
+                        EdgeInsets.symmetric(vertical: 0.h, horizontal: 0.w),
+                    height: constraints.maxHeight,
+                    // child: a[currentPositionOfLeftCarousel]
+                    //     [currentPositionOfCarousel],
+                    child: BlocBuilder<DashboardBloc, DashboardState>(
+                        buildWhen: (previous, current) =>
+                            current is ChangeDashBoardNav,
+                        builder: (context, state) {
+                          int bottomNavPos =
+                              BlocProvider.of<DashboardBloc>(context)
+                                  .bottomNavPos;
+                          return IndexedStack(
+                            index: bottomNavPos,
+                            children: list,
+                          );
+                        }),
+                  ),
+                ],
+              ),
+            );
+          })
+        ],
       ),
     );
   }

@@ -658,117 +658,11 @@ class TrendsChart extends StatefulWidget {
 }
 
 class _TrendsChartState extends State<TrendsChart> {
-  // final GlobalKey chartKey = GlobalKey();
-
-  GlobalKey repaintBoundaryKey = GlobalKey(); // Define a global key
-
   Future<void> _saveChartAsImage(BuildContext context) async {
     try {
-      // Show the loader while we perform background operations
-      await LoaderUtility.showLoader(
-        context,
-        _performScreenshotCapture(context),
-      ).then((filePath) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Chart saved to $filePath')),
-        );
-
-        // Open the saved image file
-        OpenFile.open(filePath, linuxByProcess: true);
-      }).catchError((e) {
-        CustomAlert.showCustomScaffoldMessenger(
-          mainNavigatorKey.currentContext!,
-          "Error in saving chart $e",
-          AlertType.error,
-        );
-      });
+      await BlocProvider.of<DashboardBloc>(context).captureSS();
     } catch (e) {
-      print("Error during screenshot capture: $e");
-    }
-  }
-
-  Future<String?> _performScreenshotCapture(BuildContext context) async {
-    try {
-      // Push the fullscreen chart without awaiting the pop
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context2) => BlocProvider.value(
-            value: BlocProvider.of<DashboardBloc>(context),
-            child: RepaintBoundary(
-              key: repaintBoundaryKey,
-              child: Scaffold(
-                backgroundColor:
-                    Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
-                body: RotatedBox(
-                  quarterTurns: 1, // Rotate 90 degrees
-                  child: Column(
-                    children: [
-                      CustomMultipleSelectorHorizontal2(),
-                      Container(
-                        height: 3.minSp, // Divider
-                        color: CommonColors.yellow,
-                      ),
-                      Expanded(
-                        child: NudronChartMap.selectedMonth.value == -1
-                            ? MonthlyChart(
-                                onMonthSelected: (a) {},
-                                isFullScreen: true,
-                                onSaveChart: () {})
-                            : DailyChart(
-                                onSaveChart: () {}, isFullScreen: true),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-
-      // Wait for the widget to render completely
-      Completer<void> completer = Completer<void>();
-      WidgetsBinding.instance.addPostFrameCallback((_) async {
-        // Ensure the repaint boundary is done painting
-        RenderRepaintBoundary boundary = repaintBoundaryKey.currentContext!
-            .findRenderObject() as RenderRepaintBoundary;
-
-        while (boundary.debugNeedsPaint) {
-          await Future.delayed(Duration(
-              milliseconds: 300)); // Keep waiting until it's done painting
-        }
-        completer.complete();
-      });
-
-      await completer.future;
-
-      // Add custom delay to ensure rendering is complete
-      // await Future.delayed(
-      //     Duration(milliseconds: 300)); // Custom delay to ensure completeness
-
-      // Now take the screenshot
-      RenderRepaintBoundary boundary = repaintBoundaryKey.currentContext!
-          .findRenderObject() as RenderRepaintBoundary;
-      ui.Image image = await boundary.toImage(pixelRatio: 3);
-      ByteData? byteData =
-          await image.toByteData(format: ui.ImageByteFormat.png);
-      Uint8List pngBytes = byteData!.buffer.asUint8List();
-
-      // Pop the fullscreen chart after the screenshot is captured
-      Navigator.pop(context);
-      await Permission.storage.request();
-      // Save the image file in the external storage directory
-      Directory? directory = await getExternalStorageDirectory();
-      String filePath = "${directory?.path}/chart.png";
-
-      File(filePath)
-        ..createSync(recursive: true)
-        ..writeAsBytesSync(pngBytes);
-
-      return filePath;
-    } catch (e) {
-      throw CustomException("Error in saving chart: $e");
+      print(e);
     }
   }
 
@@ -883,11 +777,14 @@ class BasicChart extends StatelessWidget {
                                     bool confirm = await showDialog(
                                       context: context,
                                       builder: (context2) {
-                                        return ConfirmationDialog(
-                                          heading: "Export image",
-                                          message:
-                                              "Do you want to save this chart as an image?"
-                                                  .toUpperCase(),
+                                        return RotatedBox(
+                                          quarterTurns: isFullScreen ? 1 : 0,
+                                          child: ConfirmationDialog(
+                                            heading: "Export image",
+                                            message:
+                                                "Do you want to save this chart as an image?"
+                                                    .toUpperCase(),
+                                          ),
                                         );
                                       },
                                     );
@@ -922,59 +819,62 @@ class BasicChart extends StatelessWidget {
                                       ),
                                     ),
                                     onTap: () async {
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context2) =>
-                                              BlocProvider.value(
-                                            value:
-                                                BlocProvider.of<DashboardBloc>(
-                                                    context),
-                                            child: Scaffold(
-                                              backgroundColor:
-                                                  Provider.of<ThemeNotifier>(
-                                                          context)
-                                                      .currentTheme
-                                                      .bgColor,
-                                              appBar: AppBar(
-                                                backgroundColor:
-                                                    Provider.of<ThemeNotifier>(
-                                                            context)
-                                                        .currentTheme
-                                                        .bgColor,
-                                                leading: IconButton(
-                                                  icon: Icon(
-                                                    Icons.arrow_back,
-                                                    color: Provider.of<
-                                                                ThemeNotifier>(
-                                                            context)
-                                                        .currentTheme
-                                                        .basicAdvanceTextColor,
-                                                  ),
-                                                  onPressed: () {
-                                                    Navigator.pop(context2);
-                                                  },
-                                                ),
-                                                title: Text('Fullscreen Chart',
-                                                    style: TextStyle(
-                                                        color: Provider.of<
-                                                                    ThemeNotifier>(
-                                                                context)
-                                                            .currentTheme
-                                                            .basicAdvanceTextColor)),
-                                              ),
-                                              body: Center(
-                                                child: RotatedBox(
-                                                  quarterTurns: 1,
-                                                  // Rotate 90 degrees
-                                                  child: TrendsChart(
-                                                      isFullScreen: true),
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      );
+                                      BlocProvider.of<DashboardBloc>(context)
+                                          .changeScreen();
+
+                                      // Navigator.push(
+                                      //   context,
+                                      //   MaterialPageRoute(
+                                      //     builder: (context2) =>
+                                      //         BlocProvider.value(
+                                      //       value:
+                                      //           BlocProvider.of<DashboardBloc>(
+                                      //               context),
+                                      //       child: Scaffold(
+                                      //         backgroundColor:
+                                      //             Provider.of<ThemeNotifier>(
+                                      //                     context)
+                                      //                 .currentTheme
+                                      //                 .bgColor,
+                                      //         appBar: AppBar(
+                                      //           backgroundColor:
+                                      //               Provider.of<ThemeNotifier>(
+                                      //                       context)
+                                      //                   .currentTheme
+                                      //                   .bgColor,
+                                      //           leading: IconButton(
+                                      //             icon: Icon(
+                                      //               Icons.arrow_back,
+                                      //               color: Provider.of<
+                                      //                           ThemeNotifier>(
+                                      //                       context)
+                                      //                   .currentTheme
+                                      //                   .basicAdvanceTextColor,
+                                      //             ),
+                                      //             onPressed: () {
+                                      //               Navigator.pop(context2);
+                                      //             },
+                                      //           ),
+                                      //           title: Text('Fullscreen Chart',
+                                      //               style: TextStyle(
+                                      //                   color: Provider.of<
+                                      //                               ThemeNotifier>(
+                                      //                           context)
+                                      //                       .currentTheme
+                                      //                       .basicAdvanceTextColor)),
+                                      //         ),
+                                      //         body: Center(
+                                      //           child: RotatedBox(
+                                      //             quarterTurns: 1,
+                                      //             // Rotate 90 degrees
+                                      //             child: TrendsChart(
+                                      //                 isFullScreen: true),
+                                      //           ),
+                                      //         ),
+                                      //       ),
+                                      //     ),
+                                      //   ),
+                                      // );
                                     },
                                   ),
                                 ),
