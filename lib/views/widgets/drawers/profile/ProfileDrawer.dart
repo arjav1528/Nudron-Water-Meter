@@ -155,7 +155,6 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
         body: BlocBuilder<DashboardBloc, DashboardState>(
             buildWhen: (previous, current) {
           if (current is UserInfoUpdate) {
-            print("Profile Updated Successfully!");
             CustomAlert.showCustomScaffoldMessenger(
                 context, "Profile Updated Successfully!", AlertType.success);
             return true;
@@ -312,6 +311,8 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                                       CustomButton(
                                         text: "SUBMIT",
                                         onPressed: () async {
+                                          FocusScope.of(context).unfocus();
+
                                           try {
                                             if (kDebugMode) {
                                               print("Checking all text fields");

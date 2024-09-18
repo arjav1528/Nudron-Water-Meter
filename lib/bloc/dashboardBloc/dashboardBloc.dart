@@ -41,7 +41,6 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   int screenIndex = 0;
   GlobalKey repaintBoundaryKey = GlobalKey(); // Define a global key
   changeKey(GlobalKey key) {
-    print("Key changed");
     repaintBoundaryKey = key;
   }
 
@@ -54,49 +53,30 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
         screenIndex = 0;
         emit(ChangeScreen());
       }
+
+      // Allow some time for the UI to render fully
       await Future.delayed(Duration(milliseconds: 100));
+
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         RenderRepaintBoundary boundary = repaintBoundaryKey.currentContext!
             .findRenderObject() as RenderRepaintBoundary;
 
-        // Retry mechanism: Check if boundary needs paint
-        while (boundary.debugNeedsPaint) {
-          // Wait for a bit and retry
-          await Future.delayed(Duration(milliseconds: 200));
-          boundary = repaintBoundaryKey.currentContext!.findRenderObject()
-              as RenderRepaintBoundary;
-        }
-
-        // If it still needs paint, show an error message
-        if (boundary.debugNeedsPaint) {
-          CustomAlert.showCustomScaffoldMessenger(
-              mainNavigatorKey.currentContext!,
-              "Error in capturing screenshot: Boundary is not ready to paint",
-              AlertType.error);
-          return;
-        }
-
+        // Try to capture the screenshot
         ui.Image image = await boundary.toImage(pixelRatio: 3);
-        ByteData? byteData =
-            await image.toByteData(format: ui.ImageByteFormat.png);
+        ByteData? byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+
         if (byteData == null) {
-          CustomAlert.showCustomScaffoldMessenger(
-              mainNavigatorKey.currentContext!,
-              "Error in capturing screenshot: ByteData is null",
-              AlertType.error);
-          return;
+          throw Exception("Error in capturing screenshot: ByteData is null");
         }
 
         Uint8List pngBytes = byteData.buffer.asUint8List();
+
+        // Request storage permission
         await Permission.storage.request();
 
         Directory? directory = await getExternalStorageDirectory();
         if (directory == null) {
-          CustomAlert.showCustomScaffoldMessenger(
-              mainNavigatorKey.currentContext!,
-              "Error: External storage directory not available",
-              AlertType.error);
-          return;
+          throw Exception("Error: External storage directory not available");
         }
 
         String filePath = "${directory.path}/chart.png";
@@ -104,11 +84,15 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
         await file.create(recursive: true);
         await file.writeAsBytes(pngBytes);
 
+        // Open the saved file
         OpenFile.open(filePath, linuxByProcess: true);
       });
     } catch (e) {
-      CustomAlert.showCustomScaffoldMessenger(mainNavigatorKey.currentContext!,
-          "Error in capturing screenshot: ${e.toString()}", AlertType.error);
+      CustomAlert.showCustomScaffoldMessenger(
+        mainNavigatorKey.currentContext!,
+        "Error in capturing screenshot: ${e.toString()}",
+        AlertType.error,
+      );
     }
   }
 
@@ -325,7 +309,6 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   }
 
   initUserInfo() async {
-    print("Init called");
     try {
       Map<dynamic, dynamic> json = await LoginPostRequests.tokenCheck();
       this.projects.clear();
@@ -373,8 +356,6 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
       emit(DashboardPageLoaded());
     } catch (e) {
       if (kDebugMode) {
-        print("Error in loading initial data");
-
         print(e);
       }
       emit(DashboardPageError(message: e.toString()));

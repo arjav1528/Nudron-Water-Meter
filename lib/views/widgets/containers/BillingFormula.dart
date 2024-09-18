@@ -148,7 +148,6 @@ class _BillingFormulaDialogState extends State<BillingFormulaDialog> {
   }
 
   void _initializeControllers(int length) {
-    print("Initializing controllers, length: $length");
     for (int i = 0; i < length; i++) {
       amountControllers.add(TextEditingController());
       tierControllers.add(TextEditingController());
@@ -211,7 +210,6 @@ class _BillingFormulaDialogState extends State<BillingFormulaDialog> {
       double nextVal = double.tryParse(nextThreshold) ?? 0;
 
       if (currentVal >= nextVal) {
-        print("Current: $currentVal, Next: $nextVal");
         return false;
       }
     }

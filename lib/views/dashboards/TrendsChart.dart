@@ -328,8 +328,7 @@ class _MonthlyChartState extends State<MonthlyChart> {
         onPointDoubleTap: (ChartPointDetails details) async {
           final selectedMonthLabel = details.dataPoints![details.pointIndex!].x;
           final monthName = selectedMonthLabel.replaceAll('*', '').trim();
-          print(
-              "Selected month: $monthName, Selected month label: $selectedMonthLabel");
+
           int selectedMonth = NudronChartMap.getMonthNumberFromName(monthName);
           widget.onMonthSelected(selectedMonth);
         },
@@ -399,7 +398,6 @@ double customRound(double value) {
 
   // Round down to the nearest multiple of the calculated base
   var a = ((value / base).ceil() * base).toDouble();
-  print("$value, $a");
   return a;
 }
 
@@ -430,8 +428,7 @@ class _DailyChartState extends State<DailyChart> {
 
     NudronChartMap.selectedMonth.addListener(() {
       if (mounted) {
-        print(
-            "Selected month changed to ${NudronChartMap.selectedMonth.value}");
+
         _getSeriesDaily(NudronChartMap.selectedMonth.value);
       }
     });
@@ -667,7 +664,6 @@ class _TrendsChartState extends State<TrendsChart> {
   }
 
   void switchToDaily(int month) {
-    print("Switching to daily chart for month $month");
     NudronChartMap.selectedMonth.value = month;
   }
 
@@ -774,7 +770,7 @@ class BasicChart extends StatelessWidget {
                                     ),
                                   ),
                                   onTap: () async {
-                                    bool confirm = await showDialog(
+                                    bool? confirm = await showDialog(
                                       context: context,
                                       builder: (context2) {
                                         return RotatedBox(

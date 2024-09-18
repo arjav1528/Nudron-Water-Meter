@@ -453,17 +453,20 @@ class CustomMultipleSelectorHorizontal2 extends StatefulWidget {
   const CustomMultipleSelectorHorizontal2({super.key});
 
   @override
-  State<CustomMultipleSelectorHorizontal2> createState() => _CustomMultipleSelectorHorizontal2State();
+  State<CustomMultipleSelectorHorizontal2> createState() =>
+      _CustomMultipleSelectorHorizontal2State();
 }
 
-class _CustomMultipleSelectorHorizontal2State extends State<CustomMultipleSelectorHorizontal2> {
+class _CustomMultipleSelectorHorizontal2State
+    extends State<CustomMultipleSelectorHorizontal2> {
+
+
   @override
   Widget build(BuildContext context) {
-    final themeNotifier = Provider.of<ThemeNotifier>(context);
-    final currentTheme = themeNotifier.currentTheme;
+
 
     return Material(
-      color: Colors.transparent,
+      color: Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
       child: Container(
         decoration: BoxDecoration(
           border: Border(
@@ -485,7 +488,7 @@ class _CustomMultipleSelectorHorizontal2State extends State<CustomMultipleSelect
                         context, BlocProvider.of<DashboardBloc>(context)),
                     divider: Icon(
                       Icons.chevron_right,
-                      color: currentTheme.basicAdvanceTextColor,
+                      color: Provider.of<ThemeNotifier>(context).currentTheme.basicAdvanceTextColor,
                     ),
                     overflow: const WrapOverflow(
                       keepLastDivider: false,

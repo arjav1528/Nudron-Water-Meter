@@ -26,7 +26,6 @@ class _ConfirmationDialogState extends State<ConfirmationDialog> {
   @override
   Widget build(BuildContext context) {
 
-    print("This one only right??");
     return Dialog(
       insetPadding: const EdgeInsets.all(0),
       shape: RoundedRectangleBorder(

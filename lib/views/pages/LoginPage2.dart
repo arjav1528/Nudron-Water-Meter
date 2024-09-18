@@ -342,7 +342,6 @@ class _SigninPageState extends State<SigninPage> {
                           // width: 147.64.w,
                           // height: 58.h,
                           onPressed: () async {
-                            print(getPassword());
                             FocusScope.of(context).unfocus();
                             if (ConfigurationCustom.skipAnyAuths == false) {
                               if (emailController.text.isEmpty ||

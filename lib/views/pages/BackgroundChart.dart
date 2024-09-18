@@ -108,7 +108,6 @@ class _BackgroundChartState extends State<BackgroundChart> {
             child: BlocBuilder<DashboardBloc, DashboardState>(
                 buildWhen: (previous, current) {
               if (current is RefreshDashboard2 || current is RefreshDashboard) {
-                print("Rebuilding ...");
                 return true;
               }
               return false;
@@ -119,7 +118,7 @@ class _BackgroundChartState extends State<BackgroundChart> {
                 key: key,
                 child: Column(
                   children: [
-                    CustomMultipleSelectorHorizontal2(key: UniqueKey()),
+                    CustomMultipleSelectorHorizontal2(),
                     Container(
                       height: 3.minSp, // Divider
                       color: CommonColors.yellow,
