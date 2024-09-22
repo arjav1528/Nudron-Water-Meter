@@ -725,7 +725,7 @@ class _AuthenticationWidgetState extends State<AuthenticationWidget> {
     if (isSetup) {
       await biometricHelper.isCorrectBiometric().then((value) async {
         if (value) {
-          showDisableConfirm = false;
+          // showDisableConfirm = false;
           await biometricHelper.toggleBiometric(false);
           CustomAlert.showCustomScaffoldMessenger(
               context, "Biometric Authentication Disabled", AlertType.success);
@@ -741,11 +741,12 @@ class _AuthenticationWidgetState extends State<AuthenticationWidget> {
         return false;
       });
     } else {
-      CustomAlert.showCustomScaffoldMessenger(
-          context,
-          "Biometric Authentication is not set up on this device",
-          AlertType.error);
-      return false;
+      await biometricHelper.toggleBiometric(false);
+      // CustomAlert.showCustomScaffoldMessenger(
+      //     context,
+      //     "Biometric Authentication is not set up on this device. Removing 2FA",
+      //     AlertType.error);
+      return true;
     }
     return false;
   }
@@ -864,7 +865,9 @@ class _AuthenticationWidgetState extends State<AuthenticationWidget> {
                                 CustomAlert.showCustomScaffoldMessenger(
                                     context, e.toString(), AlertType.error);
                               });
-                              showDisableConfirm = false;
+                              setState(() {
+                                showDisableConfirm = false;
+                              });
                             }
                           },
                         ),

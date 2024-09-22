@@ -1,35 +1,17 @@
 import 'dart:async';
 import 'dart:math';
-import 'dart:typed_data';
-import 'dart:ui' as ui;
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/scheduler.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:open_file/open_file.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:flutter/rendering.dart';
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
-
 import 'package:syncfusion_flutter_charts/charts.dart';
-import 'package:water_metering/main.dart';
 import 'package:water_metering/utils/no_entries.dart';
 import 'package:water_metering/utils/pok.dart';
-import 'package:water_metering/view_model/custom_exception.dart';
-
 import '../../bloc/dashboardBloc/dashboardBloc.dart';
 import '../../model/chartModels.dart';
 import '../../theme/theme2.dart';
-import '../../utils/alert_message.dart';
-import '../../utils/new_loader.dart';
-import '../widgets/containers/CustomMultipleSelectorHorizontal.dart';
 import '../widgets/containers/exportToExcel.dart';
 
 List<Color> listOfBarColor = [
@@ -428,7 +410,6 @@ class _DailyChartState extends State<DailyChart> {
 
     NudronChartMap.selectedMonth.addListener(() {
       if (mounted) {
-
         _getSeriesDaily(NudronChartMap.selectedMonth.value);
       }
     });
@@ -484,17 +465,25 @@ class _DailyChartState extends State<DailyChart> {
     int maxUsages = 0;
 
     int maxDays = DateTime(2024, indexMonth + 1, 0).day;
+    DateTime now = DateTime.now();
+
+    int currentMonth = now.month;
+    int currentDay = now.day;
 
     for (int year in dataMap.getYearKeys()) {
       List<Entries> yearEntries = [];
       for (int day = 1; day <= DateTime(year, indexMonth + 1, 0).day; day++) {
+        String dayLabel=day.toString()+((currentMonth==indexMonth && currentDay==day)?'*':'');
+
         NudronChartData2? dayData =
             dataMap.getDayDataChart(year, indexMonth, day);
+        // int todayDate=
+        // String dayLabel = day.toString();
         if (dayData != null) {
           yearEntries.add(Entries(
             alerts: dayData.alerts,
             usages: dayData.usage,
-            x: day.toString(),
+            x: dayLabel,
             x2: year.toString(),
           ));
           // Update maximum values
@@ -514,10 +503,12 @@ class _DailyChartState extends State<DailyChart> {
     if (allEntries.isNotEmpty) {
       List<Entries> dummyEntries = [];
       for (int day = 1; day <= maxDays; day++) {
+        String dayLabel=day.toString()+((currentMonth==indexMonth && currentDay==day)?'*':'');
+
         dummyEntries.add(Entries(
           alerts: 0,
           usages: 0,
-          x: day.toString(),
+          x: dayLabel,
           x2: '',
         ));
       }

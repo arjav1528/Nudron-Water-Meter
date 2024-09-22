@@ -78,7 +78,7 @@ class DataGridWidget extends StatelessWidget {
     calculateColumnWidths();
     if (height > rowHeight * data![1].length) {
       //add dummy rows
-      dummyRows = (height / rowHeight).floor() - data![1].length - 1;
+      dummyRows = (height / rowHeight).ceil() - data![1].length - 1;
       for (int i = 0; i < dummyRows; i++) {
         data![1].add(List.generate(data![1][0].length, (index) => ''));
       }

@@ -7,7 +7,6 @@ import 'package:water_metering/bloc/dashboardBloc/dashboardBloc.dart';
 import 'package:water_metering/bloc/dashboardBloc/dashboardState.dart';
 import 'package:water_metering/utils/pok.dart';
 
-import '../../model/chartModels.dart';
 import '../../theme/theme2.dart';
 import '../dashboards/TrendsChart.dart';
 import '../widgets/containers/CustomMultipleSelectorHorizontal.dart';

@@ -11,6 +11,7 @@ import '../changeNotifiers/NudronChangeNotifiers.dart';
 import '../config.dart';
 import '../main.dart';
 import '../utils/biometric_helper.dart';
+import '../utils/getDeviceID.dart';
 import 'custom_exception.dart';
 
 class LoginPostRequests {
@@ -93,7 +94,7 @@ class LoginPostRequests {
 
   static bool isTokenExpired(String accessToken) {
     DateTime expiryDateTime = getExpiryTime(accessToken);
-    DateTime now = DateTime.now().toUtc(); // use UTC time for comparisons
+    DateTime now = DateTime.now().toUtc();
     return now.add(const Duration(minutes: 5)).isAfter(expiryDateTime);
   }
 
@@ -407,8 +408,11 @@ class LoginPostRequests {
       throw CustomException('No internet connection');
     }
     final jwt = (url == au3Url) ? await getAccessToken() : null;
+    String userAgent=await DeviceInfoUtil.getUserAgent();
 
     final headers = {
+      'User-Agent': userAgent,
+
       'medium': 'phone',
       'Content-Type': 'text/plain',
       if (jwt != null) 'Authorization': 'Bearer $jwt',

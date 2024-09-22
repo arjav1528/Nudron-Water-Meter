@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -575,6 +574,17 @@ class _AutoLoginState extends State<AutoLogin> {
                   onPressed: () async {
                     // Initiating biometric authentication
                     BiometricHelper biometricHelper = BiometricHelper();
+
+                    if(!await biometricHelper.isBiometricSetup()){
+                      CustomAlert.showCustomScaffoldMessenger(
+                        context,
+                        "Biometric authentication not available. Please enable biometrics on your device first.",
+                        AlertType.error,
+                      );
+                      Navigator.of(context).pop();
+                      return;
+                    }
+
                     bool isCorrectBiometric =
                         await biometricHelper.isCorrectBiometric();
 

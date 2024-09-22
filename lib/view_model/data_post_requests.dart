@@ -6,6 +6,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../main.dart';
+import '../utils/getDeviceID.dart';
 import 'custom_exception.dart';
 import 'loginPostRequests.dart';
 
@@ -155,9 +156,12 @@ class DataPostRequests {
       throw CustomException('No internet connection');
     }
     final jwt = await LoginPostRequests.getAccessToken();
+    String userAgent=await DeviceInfoUtil.getUserAgent();
 
     final headers = {
       // 'medium': 'phone',
+      'User-Agent': userAgent,
+
       'Content-Type': contenttype ?? 'text/plain',
       'Authorization': 'Bearer $jwt',
     };
