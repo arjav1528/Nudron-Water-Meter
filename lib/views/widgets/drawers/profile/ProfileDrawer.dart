@@ -23,6 +23,7 @@ import '../../../../view_model/custom_exception.dart';
 import '../../../../view_model/loginPostRequests.dart';
 import '../../containers/PasswordController.dart';
 import '2fadisabled.dart';
+import 'activeDevices.dart';
 import 'country_code_picker2.dart';
 
 class ProfileDrawer extends StatefulWidget {
@@ -584,7 +585,7 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 ChamferedTextWidget(
-                                  text: "GLOBAL LOGOUT",
+                                  text: "ACTIVE SESSIONS",
                                   fillColor: Provider.of<ThemeNotifier>(context)
                                       .currentTheme
                                       .bgColor,
@@ -610,50 +611,60 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                                           .profileBorderColor,
                                       width: 3.minSp,
                                     )),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Padding(
-                                          padding: EdgeInsets.only(left: 8.w),
-                                          child: Text(
-                                            "Log out of all devices",
-                                            style: GoogleFonts.roboto(
-                                              fontSize:
-                                                  ThemeNotifier.medium.minSp,
-                                              color: Provider.of<ThemeNotifier>(
+                                    child: Padding(
+                                      padding: EdgeInsets.only(left: 8.w),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          ActiveDevices(key: UniqueKey()),
+                                          SizedBox(height: 16.h),
+                                          Row(
+                                            mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text(
+                                                "Log out from all devices",
+                                                style: GoogleFonts.roboto(
+                                                  fontSize: ThemeNotifier
+                                                      .medium.minSp,
+                                                  color: Provider.of<
+                                                      ThemeNotifier>(
                                                       context)
-                                                  .currentTheme
-                                                  .basicAdvanceTextColor,
-                                            ),
+                                                      .currentTheme
+                                                      .basicAdvanceTextColor,
+                                                ),
+                                              ),
+                                              CustomButton(
+                                                text: "GLOBAL LOGOUT",
+                                                dynamicWidth: true,
+                                                // width: 154.w,
+                                                onPressed: () async {
+                                                  LoaderUtility.showLoader(
+                                                      context,
+                                                      LoginPostRequests
+                                                          .globalLogout())
+                                                      .then((s) {
+                                                    CustomAlert
+                                                        .showCustomScaffoldMessenger(
+                                                        context,
+                                                        "Logged out of all devices",
+                                                        AlertType.success);
+                                                  }).catchError((e) {
+                                                    CustomAlert
+                                                        .showCustomScaffoldMessenger(
+                                                        context,
+                                                        e.toString(),
+                                                        AlertType.error);
+                                                  });
+                                                },
+                                                isRed: true,
+                                              ),
+                                            ],
                                           ),
-                                        ),
-                                        CustomButton(
-                                          text: "GLOBAL LOGOUT",
-                                          dynamicWidth: true,
-                                          // width: 154.w,
-                                          onPressed: () async {
-                                            LoaderUtility.showLoader(
-                                                    context,
-                                                    LoginPostRequests
-                                                        .globalLogout())
-                                                .then((s) {
-                                              CustomAlert
-                                                  .showCustomScaffoldMessenger(
-                                                      context,
-                                                      "Logged out of all devices",
-                                                      AlertType.success);
-                                            }).catchError((e) {
-                                              CustomAlert
-                                                  .showCustomScaffoldMessenger(
-                                                      context,
-                                                      e.toString(),
-                                                      AlertType.error);
-                                            });
-                                          },
-                                          isRed: true,
-                                        ),
-                                      ],
+
+                                        ],
+                                      ),
                                     )),
 
                                 // const MenuBarContainer(
@@ -715,7 +726,6 @@ class _AuthenticationWidgetState extends State<AuthenticationWidget> {
         });
       }
     });
-    // TODO: implement initState
     super.initState();
   }
 

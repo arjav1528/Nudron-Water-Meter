@@ -1,12 +1,15 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
+import 'package:in_app_update/in_app_update.dart';
 import 'package:sms_autofill/sms_autofill.dart';
+import 'package:water_metering/bloc/dashboardBloc/dashboardBloc.dart';
 import '../changeNotifiers/NudronChangeNotifiers.dart';
 import '../config.dart';
 import '../main.dart';
@@ -24,6 +27,34 @@ class LoginPostRequests {
     await secureStorage.write(
         key: 'two_factor', value: twoFAEnabled.toString());
     NudronRandomStuff.isAuthEnabled.value = twoFAEnabled;
+  }
+
+  static Future<void> updateApp() async {
+    if (Platform.isAndroid&&kReleaseMode) {
+      try {
+        AppUpdateInfo updateInfo = await InAppUpdate.checkForUpdate();
+
+        if (updateInfo.updateAvailability ==
+            UpdateAvailability.updateAvailable) {
+          try {
+            AppUpdateResult result = await InAppUpdate.performImmediateUpdate();
+            if (result == AppUpdateResult.inAppUpdateFailed) {
+              await InAppUpdate.startFlexibleUpdate();
+            }
+          } catch (e) {
+            print('Failed to update the app: $e');
+            rethrow;
+          }
+        }
+      } catch (e) {
+        // print("Failed to check for update: $e");
+        await deleteStoredData();
+        mainNavigatorKey.currentState
+            ?.pushNamedAndRemoveUntil('/login', (route) => false);
+        throw CustomException(
+            "Redirecting to login page.. Please update app and login again");
+      }
+    }
   }
 
   static Future<Map<dynamic, dynamic>> tokenCheck() async {
@@ -216,6 +247,7 @@ class LoginPostRequests {
   /// Stores new access_token and refresh_token using Flutter Secure Storage if successful,
   /// otherwise throws an CustomException
   static Future<String> getNewAccessToken(String refToken) async {
+    await updateApp();
     final body = '04$refToken';
     final response = await _makeRequest(body);
     final splitResponse = response.split('|');
@@ -224,6 +256,7 @@ class LoginPostRequests {
     } else if (splitResponse.length == 2) {
       await secureStorage.write(key: 'access_token', value: splitResponse[0]);
       await secureStorage.write(key: 'refresh_token', value: splitResponse[1]);
+      DashboardBloc.toUpdateProfile.notifyListeners();
       return splitResponse[0];
     } else {
       throw CustomException('Unexpected response');
@@ -408,16 +441,15 @@ class LoginPostRequests {
       throw CustomException('No internet connection');
     }
     final jwt = (url == au3Url) ? await getAccessToken() : null;
-    String userAgent=await DeviceInfoUtil.getUserAgent();
+    String userAgent = await DeviceInfoUtil.getUserAgent();
 
     final headers = {
       'User-Agent': userAgent,
-
       'medium': 'phone',
       'Content-Type': 'text/plain',
       if (jwt != null) 'Authorization': 'Bearer $jwt',
       if (url == au1Url) 'tenantID': "d14b3819-5e90-4b1e-8821-9fcb72684627",
-      if (url == au1Url) 'clientID': "WaterMeteringMobile",
+      if (url == au1Url) 'clientID': "WaterMeteringMobile2",
     };
     var request = http.Request('POST', Uri.parse(url));
     request.body = body;

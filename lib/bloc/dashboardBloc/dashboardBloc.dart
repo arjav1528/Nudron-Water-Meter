@@ -24,6 +24,8 @@ import 'dashboardEvent.dart';
 import 'dashboardState.dart';
 
 class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
+  static ChangeNotifier toUpdateProfile = ChangeNotifier();
+
   UserInfo userInfo = const UserInfo(
     id: "1234",
     name: "Fake name",
@@ -34,6 +36,8 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   );
 
   List<String> projects = [];
+  List<Session> sessions = [];
+
   FilterAndSummaryForProject? filterData;
   var summaryData;
   NudronChartMap? nudronChartData;
@@ -62,7 +66,8 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
 
         // Try to capture the screenshot
         ui.Image image = await boundary.toImage(pixelRatio: 3);
-        ByteData? byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+        ByteData? byteData =
+            await image.toByteData(format: ui.ImageByteFormat.png);
 
         if (byteData == null) {
           throw Exception("Error in capturing screenshot: ByteData is null");
@@ -238,7 +243,6 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     }
     this.filterData = filterData;
     await loadTrendsData(currentFilters.firstOrNull);
-    //TODO: Check if this is needed
     try {
       await loadTrendsData(currentFilters.firstOrNull);
     } catch (e) {
@@ -311,12 +315,21 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     try {
       Map<dynamic, dynamic> json = await LoginPostRequests.tokenCheck();
       this.projects.clear();
+      this.sessions.clear();
       var projects = json["projects"];
       for (var project in projects) {
         if (project["project"] != null) {
           checkAndAddProject(project["project"]);
         }
       }
+
+      var sessions = json["profile"]?["sessions"];
+      if (sessions != null) {
+        for (var session in sessions) {
+          this.sessions.add(Session.fromJson(session));
+        }
+      }
+
       userInfo = UserInfo.fromJson(json["profile"]);
       String mfa = json["profile"]["multiFactor"] ?? '0';
       await LoginPostRequests.twoFAToggleVal(mfa == 'app' || mfa == 'sms');
@@ -362,6 +375,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   }
 
   DashboardBloc() : super(DashboardPageInitial()) {
+    toUpdateProfile.addListener(updateProfile);
     loadInitialData();
   }
 }
