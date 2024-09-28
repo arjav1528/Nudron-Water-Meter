@@ -42,7 +42,18 @@
 	<key>CFBundleName</key>
 	<string>Water Meter</string>
 	<key>NSFaceIDUsageDescription</key>
-    <string>Why is my app authenticating using face id?</string>
+    <string>We use Face ID to authenticate your login if enabled.</string>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLName</key>
+            <string>com.nudron.meterconfig2</string> <!-- Your app's bundle ID or a description -->
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>otpauth</string> <!-- The scheme you want to handle -->
+            </array>
+        </dict>
+    </array>
 
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
