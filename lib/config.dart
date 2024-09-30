@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:water_metering/views/widgets/containers/BillingFormula.dart';
 
 class ConfigurationCustom {
   static bool isTest = false;

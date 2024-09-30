@@ -6,6 +6,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../main.dart';
+import '../utils/getDeviceID.dart';
 import 'custom_exception.dart';
 import 'loginPostRequests.dart';
 
@@ -91,31 +92,66 @@ class DataPostRequests {
 
   static getDummyBillingData() async {
     await Future.delayed(const Duration(seconds: 1));
-    return '''[ [ "Building", "  Flat  ", "Days", "Usage", "#Alerts", "!Al0","!Al1", "!Al2", "!Al3", "!Al4", "!Al5", "!Al6", "!Al7",  "#Status", "!St1", "!St2", "!St3", "!St7" ], [[ "Building", "Flat", 48, 30972, 12, 0, 0, 0, 8, 4, 0, 0, 0, 0, 0, 0, 0, 0 ],[ "Building", "Flat", 48, 30972, 12, 0, 0, 0, 8, 4, 0, 0, 0, 0, 0, 0, 0, 0 ],[ "Buildwdwdwdwding", "Flddddddddddddddat", 48, 30972, 12, 0, 0, 0, 8, 4, 0, 0, 0, 0, 0, 0, 0, 0 ],[ "Bwddddddddddddddduilding", "Flat", 48, 30972, 12, 0, 0, 0, 8, 4, 0, 0, 0, 0, 0, 0, 0, 0 ],[ "Building", "Flat", 48, 30972, 12, 0, 0, 0, 8, 4, 0, 0, 0, 0, 0, 0, 0, 0 ],[ "Building", "Flat", 48, 30972, 12, 0, 0, 0, 8, 4, 0, 0, 0, 0, 0, 0, 0, 0 ],[ "Building", "Flat", 48, 30972, 12, 0, 0, 0, 8, 4, 0, 0, 0, 0, 0, 0, 0, 0 ],[ "Building", "Flat", 48, 30972, 12, 0, 0, 0, 8, 4, 0, 0, 0, 0, 0, 0, 0, 0 ],[ "Building", "Flat", 48, 30972, 12, 0, 0, 0, 8, 4, 0, 0, 0, 0, 0, 0, 0, 0 ],[ "Building", "Flat", 48, 30972, 12, 0, 0, 0, 8, 4, 0, 0, 0, 0, 0, 0, 0, 0 ],[ "Building", "Flat", 48, 30972, 12, 0, 0, 0, 8, 4, 0, 0, 0, 0, 0, 0, 0, 0 ],[ "Building", "Flat", 48, 30972, 12, 0, 0, 0, 8, 4, 0, 0, 0, 0, 0, 0, 0, 0 ],[ "Building", "Flat", 48, 30972, 12, 0, 0, 0, 8, 4, 0, 0, 0, 0, 0, 0, 0, 0 ],[ "Building", "Flat", 48, 30972, 12, 0, 0, 0, 8, 4, 0, 0, 0, 0, 0, 0, 0, 0 ],[ "Building", "Flat", 48, 30972, 12, 0, 0, 0, 8, 4, 0, 0, 0, 0, 0, 0, 0, 0 ], [ "Building", "Flat", 48, 30972, 12, 0, 0, 0, 8, 4, 0, 0, 0, 0, 0, 0, 0, 0 ], [ "Building", "Flat", 28, 0, 2, 22, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 22, 0 ], [ "Building", "Flat", 56, 162714, 40, 0, 0, 0, 0, 10, 30, 0, 0, 0, 0, 0, 0, 0 ], [ "Building", "Flat", 52, 22, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0 ] ] ]''';
+    return '''[
+  [ "Building", "Flat", "Usage", "#Al", "!Al0", "!Al1", "!Al2", "!Al3", "!Al4", "!Al5", "!Al6", "!Al7", "#Status", "!St1", "!St2", "!St3", "!St7" ],
+  [
+    [ "Lakeside Residency", "101",  12000, 2, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0 ],
+    [ "Lakeside Residency", "102",  11000, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0 ],
+    [ "Lakeside Residency", "103",  15000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
+    [ "Oak Towers", "201",  18000, 3, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0 ],
+    [ "Oak Towers", "202",  19000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
+    [ "Pine Apartments", "301",  9500, 2, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 ],
+    [ "Pine Apartments", "302",  8700, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0 ],
+    [ "Cedar Heights", "401",  23000, 5, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0 ],
+    [ "Cedar Heights", "402",  22000, 3, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0 ],
+    [ "Willow Estates", "501",  14000, 2, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0 ],
+    [ "Willow Estates", "502",  13500, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1 ],
+    [ "Spruce Residences", "601",  20000, 4, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 ],
+    [ "Spruce Residences", "602",  21000, 2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0 ],
+    [ "Elm Grove", "701",  16000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
+    [ "Elm Grove", "702",  15500, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0 ]
+  ]
+]''';
   }
 
   static Future<dynamic> getFilters({required String project}) async {
     String body = "00$project>Water Metering";
-    // final response =
-    //     await _makeRequest(body, url: wm1Url, contenttype: 'application/json');
-    final response = await getDummyFilters();
+    var response;
+    if (project.toLowerCase() == 'test') {
+      response = await getDummyFilters();
+    } else {
+      response =
+          await _makeRequest(body, url: wm1Url,);
+    }
+
     return jsonDecode(response);
   }
 
   static Future<dynamic> getChartData(
       {required String project, required List<String> selectedLevels}) async {
     String body = "01$project>Water Metering|${selectedLevels.join('>')}";
-    // final response =
-    //     await _makeRequest(body, url: wm1Url, contenttype: 'application/json');
+    var response;
+    if (project.toLowerCase() == 'test') {
+      response = await getDummyChartData();
+    } else {
+      response =
+          await _makeRequest(body, url: wm1Url, );
+    }
 
-    final response = await getDummyChartData();
     return jsonDecode(response);
   }
 
   static Future<dynamic> getBillingData(
       {required String project, required int monthNumber}) async {
     String body = "02$project>Water Metering|$monthNumber";
-    final response = await getDummyBillingData();
+    var response;
+
+    if (project.toLowerCase() == 'test') {
+      response = await getDummyBillingData();
+    } else {
+      response =
+          await _makeRequest(body, url: wm1Url);
+    }
     // final response =
     //     await _makeRequest(body, url: wm1Url, contenttype: 'application/json');
     return jsonDecode(response);
@@ -125,12 +161,12 @@ class DataPostRequests {
       {required String project, required String formulaString}) async {
     String body = "03$project>Water Metering|$formulaString";
     final response =
-        await _makeRequest(body, url: wm1Url, contenttype: 'text/plain');
+        await _makeRequest(body, url: wm1Url, );
     return jsonDecode(response);
   }
 
   static Future<String> _makeRequest(String requestBody,
-      {String url = wm1Url, Duration? timeout, String? contenttype}) async {
+      {String url = wm1Url, Duration? timeout}) async {
     DateTime now = DateTime.now();
 
     final List<ConnectivityResult> connectivityResult =
@@ -139,10 +175,11 @@ class DataPostRequests {
       throw CustomException('No internet connection');
     }
     final jwt = await LoginPostRequests.getAccessToken();
-
+    String userAgent = await DeviceInfoUtil.getUserAgent();
     final headers = {
-      // 'medium': 'phone',
-      'Content-Type': contenttype ?? 'text/plain',
+      'User-Agent': userAgent,
+      'medium': 'phone',
+      'Content-Type': 'text/plain',
       'Authorization': 'Bearer $jwt',
     };
     var request = http.Request('POST', Uri.parse(url));
@@ -158,7 +195,6 @@ class DataPostRequests {
     try {
       http.StreamedResponse response =
           await request.send().timeout(timeout ?? const Duration(seconds: 5));
-
       DateTime later = DateTime.now();
 
       if (kDebugMode) {

@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -93,7 +92,7 @@ class _LoginPageState extends State<LoginPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
-                        height: 3.minSp,
+                        height: 3.h,
                         color: CommonColors.blue,
                       ),
                       SizedBox(height: 20.h),
@@ -342,7 +341,6 @@ class _SigninPageState extends State<SigninPage> {
                           // width: 147.64.w,
                           // height: 58.h,
                           onPressed: () async {
-                            print(getPassword());
                             FocusScope.of(context).unfocus();
                             if (ConfigurationCustom.skipAnyAuths == false) {
                               if (emailController.text.isEmpty ||
@@ -576,6 +574,17 @@ class _AutoLoginState extends State<AutoLogin> {
                   onPressed: () async {
                     // Initiating biometric authentication
                     BiometricHelper biometricHelper = BiometricHelper();
+
+                    if(!await biometricHelper.isBiometricSetup()){
+                      CustomAlert.showCustomScaffoldMessenger(
+                        context,
+                        "Biometric authentication not available. Please enable biometrics on your device first.",
+                        AlertType.error,
+                      );
+                      Navigator.of(context).pop();
+                      return;
+                    }
+
                     bool isCorrectBiometric =
                         await biometricHelper.isCorrectBiometric();
 

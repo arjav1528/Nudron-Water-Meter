@@ -9,6 +9,7 @@ class ChangeDashBoardNav extends DashboardState {}
 class RefreshDashboard extends DashboardState {}
 
 class DashboardPageLoaded extends DashboardState {}
+class ChangeScreen extends DashboardState {}
 
 class RefreshDashboard2 extends DashboardState {}
 class RefreshSummaryPage extends DashboardState {}

@@ -347,7 +347,7 @@ class _EnterTwoFacCodeSignUpState extends State<EnterTwoFacCodeSignUp>
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               CustomButton(
-                text: "Cancel",
+                text: "CANCEL",
                 isRed: true,
                 onPressed: () {
                   passwordController.clear();
@@ -358,7 +358,7 @@ class _EnterTwoFacCodeSignUpState extends State<EnterTwoFacCodeSignUp>
                 },
               ),
               CustomButton(
-                text: "Verify",
+                text: "VERIFY",
                 onPressed: () async {
                   if (checkAllTextFields()) {
                     LoaderUtility.showLoader(

@@ -9,10 +9,10 @@ class NudronRandomStuff {
   static ValueNotifier<bool> isSignIn = ValueNotifier(true);
 
   static Future<void> logout() async {
-    try {
+    // try {
       await LoginPostRequests.logout();
-    } catch (e) {
-      print(e);
-    }
+    // } catch (e) {
+    //   print(e);
+    // }
   }
 }

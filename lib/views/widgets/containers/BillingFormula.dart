@@ -11,7 +11,6 @@ import '../../../bloc/dashboardBloc/dashboardBloc.dart';
 import '../../../main.dart';
 import '../../../theme/theme2.dart';
 import '../../../utils/alert_message.dart';
-import '../../../utils/edit_icon.dart';
 import '../../../utils/new_loader.dart';
 import '../../../view_model/custom_exception.dart';
 import '../../table/fields/ChamferedTextWidget.dart';
@@ -148,7 +147,6 @@ class _BillingFormulaDialogState extends State<BillingFormulaDialog> {
   }
 
   void _initializeControllers(int length) {
-    print("Initializing controllers, length: $length");
     for (int i = 0; i < length; i++) {
       amountControllers.add(TextEditingController());
       tierControllers.add(TextEditingController());
@@ -211,7 +209,6 @@ class _BillingFormulaDialogState extends State<BillingFormulaDialog> {
       double nextVal = double.tryParse(nextThreshold) ?? 0;
 
       if (currentVal >= nextVal) {
-        print("Current: $currentVal, Next: $nextVal");
         return false;
       }
     }

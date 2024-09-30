@@ -1,6 +1,14 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:open_file/open_file.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:water_metering/main.dart';
 import 'package:water_metering/utils/alert_message.dart';
 import 'package:water_metering/utils/excel_helpers.dart';
@@ -16,6 +24,8 @@ import 'dashboardEvent.dart';
 import 'dashboardState.dart';
 
 class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
+  static ChangeNotifier toUpdateProfile = ChangeNotifier();
+
   UserInfo userInfo = const UserInfo(
     id: "1234",
     name: "Fake name",
@@ -26,9 +36,74 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   );
 
   List<String> projects = [];
+  List<Session> sessions = [];
+
   FilterAndSummaryForProject? filterData;
   var summaryData;
   NudronChartMap? nudronChartData;
+  int screenIndex = 0;
+  GlobalKey repaintBoundaryKey = GlobalKey(); // Define a global key
+  changeKey(GlobalKey key) {
+    repaintBoundaryKey = key;
+  }
+
+  Future<void> captureSS() async {
+    try {
+      if (screenIndex == 0) {
+        screenIndex = 1;
+        emit(ChangeScreen());
+        await Future.delayed(Duration(milliseconds: 10));
+        screenIndex = 0;
+        emit(ChangeScreen());
+      }
+
+      // Allow some time for the UI to render fully
+      await Future.delayed(Duration(milliseconds: 100));
+
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        RenderRepaintBoundary boundary = repaintBoundaryKey.currentContext!
+            .findRenderObject() as RenderRepaintBoundary;
+
+        // Try to capture the screenshot
+        ui.Image image = await boundary.toImage(pixelRatio: 3);
+        ByteData? byteData =
+            await image.toByteData(format: ui.ImageByteFormat.png);
+
+        if (byteData == null) {
+          throw Exception("Error in capturing screenshot: ByteData is null");
+        }
+
+        Uint8List pngBytes = byteData.buffer.asUint8List();
+
+        // Request storage permission
+        await Permission.storage.request();
+
+        Directory? directory = await getExternalStorageDirectory();
+        if (directory == null) {
+          throw Exception("Error: External storage directory not available");
+        }
+
+        String filePath = "${directory.path}/chart.png";
+        File file = File(filePath);
+        await file.create(recursive: true);
+        await file.writeAsBytes(pngBytes);
+
+        // Open the saved file
+        OpenFile.open(filePath, linuxByProcess: true);
+      });
+    } catch (e) {
+      CustomAlert.showCustomScaffoldMessenger(
+        mainNavigatorKey.currentContext!,
+        "Error in capturing screenshot: ${e.toString()}",
+        AlertType.error,
+      );
+    }
+  }
+
+  changeScreen() {
+    screenIndex = 1 - screenIndex;
+    emit(ChangeScreen());
+  }
 
   int selectedMonth = getCurrentMonth() - 1;
 
@@ -122,11 +197,10 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
 
   getFiltersAndSummaryForProject(String project) async {
     return FilterAndSummaryForProject(
-        data: await DataPostRequests.getFilters(
-            project: project));
+        data: await DataPostRequests.getFilters(project: project));
   }
 
-  exportDataToExcel(var data) async {
+  exportDataToExcel(var data, bool exportToIncludeWholeData) async {
     // try {
     //   await DataPostRequests.exportDataToExcel(
     //       data: trendsData, fileName: "TrendsData");
@@ -136,7 +210,18 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     // }
     CustomAlert.showCustomScaffoldMessenger(mainNavigatorKey.currentContext!,
         "Preparing data for export...", AlertType.info);
-    String? path = await ExcelHelper.exportToExcel(data);
+    String? path;
+    if (exportToIncludeWholeData) {
+      path = await ExcelHelper.exportToExcel([
+        ["Selected Data", data],
+        ["Trends Data", nudronChartData?.getWholeData()]
+      ]);
+    } else {
+      path = await ExcelHelper.exportToExcel([
+        ["Selected Data", data]
+      ]);
+    }
+
     if (path != null) {
       CustomAlert.showCustomScaffoldMessenger(mainNavigatorKey.currentContext!,
           "Data exported successfully to $path", AlertType.success);
@@ -158,7 +243,6 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     }
     this.filterData = filterData;
     await loadTrendsData(currentFilters.firstOrNull);
-    //TODO: Check if this is needed
     try {
       await loadTrendsData(currentFilters.firstOrNull);
     } catch (e) {
@@ -206,7 +290,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     }
 
     updateTrendsData(await DataPostRequests.getChartData(
-        project:project,
+        project: project,
         selectedLevels:
             currentFilters.length > 1 ? currentFilters.sublist(1) : [""]));
   }
@@ -228,16 +312,24 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   }
 
   initUserInfo() async {
-    print("Init called");
     try {
       Map<dynamic, dynamic> json = await LoginPostRequests.tokenCheck();
       this.projects.clear();
+      this.sessions.clear();
       var projects = json["projects"];
       for (var project in projects) {
         if (project["project"] != null) {
           checkAndAddProject(project["project"]);
         }
       }
+
+      var sessions = json["profile"]?["sessions"];
+      if (sessions != null) {
+        for (var session in sessions) {
+          this.sessions.add(Session.fromJson(session));
+        }
+      }
+
       userInfo = UserInfo.fromJson(json["profile"]);
       String mfa = json["profile"]["multiFactor"] ?? '0';
       await LoginPostRequests.twoFAToggleVal(mfa == 'app' || mfa == 'sms');
@@ -276,8 +368,6 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
       emit(DashboardPageLoaded());
     } catch (e) {
       if (kDebugMode) {
-        print("Error in loading initial data");
-
         print(e);
       }
       emit(DashboardPageError(message: e.toString()));
@@ -285,6 +375,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   }
 
   DashboardBloc() : super(DashboardPageInitial()) {
+    toUpdateProfile.addListener(updateProfile);
     loadInitialData();
   }
 }

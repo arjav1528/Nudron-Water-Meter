@@ -12,7 +12,7 @@ class NudronChartMap {
     selectedMonth.value = -1;
   }
 
-  getMonthNumberFromName(String month) {
+  static getMonthNumberFromName(String month) {
     return DateFormat.MMM().parse(month).month;
   }
 
@@ -20,7 +20,7 @@ class NudronChartMap {
     return _dataMap.keys.toList();
   }
 
-  String getMonthName(int month) {
+ static String getMonthName(int month) {
     DateTime date = DateTime(2020, month, 1);
     return DateFormat.MMM().format(date);
   }
@@ -33,6 +33,30 @@ class NudronChartMap {
   String getddmmmyy(int day, int month, int year) {
     DateTime date = DateTime(year, month, day);
     return DateFormat('dd-MMM-yy').format(date);
+  }
+
+  dynamic getWholeData() {
+    List toReturn = [
+      [...headers]
+    ];
+    List<dynamic> values = [];
+
+    List<int> years = getYearKeys();
+    //sort descending
+    years.sort((a, b) => b.compareTo(a));
+    for (var year in years) {
+      for (var month in _dataMap[year]!.keys) {
+        for (var day in _dataMap[year]![month]!.keys) {
+          if (day != 0)
+            values.add([
+              getddmmmyy(day, month, year),
+              ..._dataMap[year]![month]![day]!
+            ]);
+        }
+      }
+    }
+    toReturn.add(values);
+    return toReturn;
   }
 
   dynamic getCurrentTableData() {

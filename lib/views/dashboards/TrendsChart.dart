@@ -1,28 +1,17 @@
-import 'package:screenshot/screenshot.dart';
+import 'dart:async';
 import 'dart:math';
-import 'dart:typed_data';
-import 'dart:ui' as ui;
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/widgets.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:open_file/open_file.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:flutter/rendering.dart';
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-
 import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:water_metering/utils/no_entries.dart';
 import 'package:water_metering/utils/pok.dart';
-
 import '../../bloc/dashboardBloc/dashboardBloc.dart';
 import '../../model/chartModels.dart';
 import '../../theme/theme2.dart';
-import '../widgets/containers/CustomMultipleSelectorHorizontal.dart';
 import '../widgets/containers/exportToExcel.dart';
 
 List<Color> listOfBarColor = [
@@ -101,6 +90,20 @@ TooltipBehavior createCustomTooltipBehavior({
 
       tooltipContent.sort();
 
+      if (tooltipContent.isEmpty)
+        return Container(
+          padding: const EdgeInsets.all(4.0),
+          child: Text(
+            "No data available",
+            style: GoogleFonts.roboto(
+              fontSize: ThemeNotifier.small.minSp,
+              color: Provider.of<ThemeNotifier>(context)
+                  .currentTheme
+                  .basicAdvanceTextColor,
+            ),
+          ),
+        );
+
       return Padding(
         padding: const EdgeInsets.all(4.0),
         child: Column(
@@ -173,7 +176,6 @@ class _MonthlyChartState extends State<MonthlyChart> {
   }
 
   void _getSeriesMonthly(NudronChartMap dataMap) {
-    print("Rendering now");
     List<CartesianSeries<Entries, String>> series = [];
     String currentMonth = DateFormat('MM').format(DateTime.now());
 
@@ -182,50 +184,119 @@ class _MonthlyChartState extends State<MonthlyChart> {
     int maxUsages = 0;
 
     List<int> years = dataMap.getYearKeys();
+    Set<int> doneMonths =
+        {}; // To keep track of months that have data across all years
+
+    // Collect data entries for all years without adding missing months
     for (int year in years) {
       List<Entries> monthlyEntries = [];
+
       for (int month = 1; month <= 12; month++) {
         var monthData = dataMap.getMonthDataChart(year, month);
-        String monthLabel = dataMap.getMonthName(month) +
+        String monthLabel = NudronChartMap.getMonthName(month) +
             (month == int.parse(currentMonth) ? "*" : "");
-        if (monthData == null) continue;
-        monthlyEntries.add(Entries(
-          alerts: monthData.alerts,
-          usages: monthData.usage,
-          x: monthLabel,
-          x2: year.toString(),
-        ));
-        maxAlerts = monthData.alerts > maxAlerts ? monthData.alerts : maxAlerts;
-        maxUsages = monthData.usage > maxUsages ? monthData.usage : maxUsages;
+
+        if (monthData != null) {
+          // Add data if available
+          monthlyEntries.add(Entries(
+            alerts: monthData.alerts,
+            usages: monthData.usage,
+            x: monthLabel,
+            x2: year.toString(),
+          ));
+          doneMonths.add(month); // Track months that have data
+          maxAlerts =
+              monthData.alerts > maxAlerts ? monthData.alerts : maxAlerts;
+          maxUsages = monthData.usage > maxUsages ? monthData.usage : maxUsages;
+        }
       }
+
       allEntries[year] = monthlyEntries;
     }
+
+    // if (doneMonths.isNotEmpty) {
+    //   int firstMonthWithData = doneMonths.reduce((a, b) => a < b ? a : b);
+    //   int lastMonthWithData = doneMonths.reduce((a, b) => a > b ? a : b);
+    //
+    //   // Find all months between the first and last month with data
+    //   Set<int> monthsToFill = Set.from(List.generate(
+    //       lastMonthWithData - firstMonthWithData + 1,
+    //       (index) => firstMonthWithData + index));
+    //   Set<int> missingMonths = monthsToFill.difference(doneMonths);
+    //
+    //   // Add missing months to the first year in the list
+    //   int firstYear = years.first;
+    //   List<Entries>? firstYearEntries = allEntries[firstYear];
+    //
+    //   if (missingMonths.isNotEmpty && firstYearEntries != null) {
+    //     for (int month in missingMonths) {
+    //       String monthLabel = NudronChartMap.getMonthName(month) +
+    //           (month == int.parse(currentMonth) ? "*" : "");
+    //       // Add dummy entry for the missing month
+    //       firstYearEntries.add(Entries(
+    //         alerts: 0, // No data, so zero alerts
+    //         usages: 0, // No data, so zero usage
+    //         x: monthLabel,
+    //         x2: firstYear.toString(),
+    //       ));
+    //     }
+    //
+    //     // Sort the entries by month index to ensure the correct order
+    //     firstYearEntries.sort((a, b) {
+    //       int monthA =
+    //           dataMap.getMonthNumberFromName(a.x.replaceAll('*', '').trim());
+    //       int monthB =
+    //           dataMap.getMonthNumberFromName(b.x.replaceAll('*', '').trim());
+    //       return monthA.compareTo(monthB);
+    //     });
+    //
+    //     // Update the allEntries map with the sorted data
+    //     allEntries[firstYear] = firstYearEntries;
+    //   }
+    // }
 
     alertMaximum = customRound(maxAlerts.toDouble() * 3);
     usageMaximum = customRound(maxUsages.toDouble() * 1.1);
     int colorIndex = 0;
+    if (allEntries.isNotEmpty) {
+      List<Entries> dummyEntries = [];
+      for (int month = 1; month <= 12; month++) {
+        String monthLabel = NudronChartMap.getMonthName(month) +
+            (month == int.parse(currentMonth) ? "*" : "");
+        dummyEntries.add(Entries(
+          alerts: 0,
+          usages: 0,
+          x: monthLabel,
+          x2: years.first.toString(),
+        ));
+      }
+
+      series.add(LineSeries<Entries, String>(
+        dataSource: dummyEntries,
+        xValueMapper: (Entries data, _) => data.x,
+        yValueMapper: (Entries data, _) => 0,
+        isVisibleInLegend: false,
+        // visible: false,
+        color: Colors.transparent,
+        // Fully transparent color
+        enableTooltip: false,
+        name: '',
+        // No label
+        markerSettings: MarkerSettings(isVisible: false), // No marker
+      ));
+    }
+    // Generate the series from the allEntries map
     allEntries.forEach((year, entries) {
       series.add(ColumnSeries<Entries, String>(
         animationDuration: animationDuration,
         onPointDoubleTap: (ChartPointDetails details) async {
           final selectedMonthLabel = details.dataPoints![details.pointIndex!].x;
-
-          // Extract the month part from the label (assuming your month label format is "MonthName*")
           final monthName = selectedMonthLabel.replaceAll('*', '').trim();
-
-          // If you need to map the month name to a numerical value, you can do it here
-          int selectedMonth = dataMap.getMonthNumberFromName(monthName);
-
-          // print(details.seriesIndex);
-          // print(details.pointIndex);
-          // print(details.dataPoints);
-          // print(details.pointIndex);
+          int selectedMonth = NudronChartMap.getMonthNumberFromName(monthName);
           widget.onMonthSelected(selectedMonth);
         },
         dataSource: entries,
-        xValueMapper: (Entries data, _) {
-          return data.x;
-        },
+        xValueMapper: (Entries data, _) => data.x,
         yValueMapper: (Entries data, _) => data.alerts,
         name: getLabelName(year, true, widget.isFullScreen),
         yAxisName: 'alert',
@@ -236,8 +307,12 @@ class _MonthlyChartState extends State<MonthlyChart> {
         markerSettings: MarkerSettings(
             color: listOfLineColor[colorIndex % listOfLineColor.length],
             isVisible: true),
-        onPointDoubleTap: (ChartPointDetails details) {
-          widget.onMonthSelected(details.pointIndex! + 1);
+        onPointDoubleTap: (ChartPointDetails details) async {
+          final selectedMonthLabel = details.dataPoints![details.pointIndex!].x;
+          final monthName = selectedMonthLabel.replaceAll('*', '').trim();
+
+          int selectedMonth = NudronChartMap.getMonthNumberFromName(monthName);
+          widget.onMonthSelected(selectedMonth);
         },
         dataSource: entries,
         xValueMapper: (Entries data, _) => data.x,
@@ -250,7 +325,6 @@ class _MonthlyChartState extends State<MonthlyChart> {
     });
 
     setState(() {
-      print("Setting state");
       monthlySeries = series;
     });
   }
@@ -305,8 +379,7 @@ double customRound(double value) {
   }
 
   // Round down to the nearest multiple of the calculated base
-  var a = ((value ~/ base) * base).toDouble();
-  print("$value, $a");
+  var a = ((value / base).ceil() * base).toDouble();
   return a;
 }
 
@@ -391,32 +464,71 @@ class _DailyChartState extends State<DailyChart> {
     int maxAlerts = 0;
     int maxUsages = 0;
 
+    int maxDays = DateTime(2024, indexMonth + 1, 0).day;
+    DateTime now = DateTime.now();
+
+    int currentMonth = now.month;
+    int currentDay = now.day;
+
     for (int year in dataMap.getYearKeys()) {
       List<Entries> yearEntries = [];
       for (int day = 1; day <= DateTime(year, indexMonth + 1, 0).day; day++) {
+        String dayLabel=day.toString()+((currentMonth==indexMonth && currentDay==day)?'*':'');
+
         NudronChartData2? dayData =
             dataMap.getDayDataChart(year, indexMonth, day);
+        // int todayDate=
+        // String dayLabel = day.toString();
         if (dayData != null) {
           yearEntries.add(Entries(
             alerts: dayData.alerts,
             usages: dayData.usage,
-            x: day.toString(),
+            x: dayLabel,
             x2: year.toString(),
           ));
-
           // Update maximum values
           maxAlerts = dayData.alerts > maxAlerts ? dayData.alerts : maxAlerts;
           maxUsages = dayData.usage > maxUsages ? dayData.usage : maxUsages;
         }
       }
+
       if (yearEntries.isNotEmpty) {
         allEntries[year] = yearEntries;
       }
     }
+
     alertMaximum = customRound(maxAlerts.toDouble() * 3);
     usageMaximum = customRound(maxUsages.toDouble() * 1.1);
 
-    // Generating series for each year
+    if (allEntries.isNotEmpty) {
+      List<Entries> dummyEntries = [];
+      for (int day = 1; day <= maxDays; day++) {
+        String dayLabel=day.toString()+((currentMonth==indexMonth && currentDay==day)?'*':'');
+
+        dummyEntries.add(Entries(
+          alerts: 0,
+          usages: 0,
+          x: dayLabel,
+          x2: '',
+        ));
+      }
+
+      series.add(LineSeries<Entries, String>(
+        dataSource: dummyEntries,
+        xValueMapper: (Entries data, _) => data.x,
+        yValueMapper: (Entries data, _) => 0,
+        isVisibleInLegend: false,
+        // Transparent at 0
+        color: Colors.transparent,
+        // Fully transparent color
+        enableTooltip: false,
+        name: '',
+        // No label
+        markerSettings: MarkerSettings(isVisible: false), // No marker
+      ));
+    }
+
+    // Generate the series for each year
     int seriesIndex = 0;
     allEntries.forEach((year, entries) {
       // Column series for alerts
@@ -447,9 +559,10 @@ class _DailyChartState extends State<DailyChart> {
       seriesIndex++;
     });
 
+    // Add a transparent series to ensure all days are shown
+
     setState(() {
       isShowingState = true;
-
       dailySeries = series;
     });
   }
@@ -462,98 +575,64 @@ class _DailyChartState extends State<DailyChart> {
   Widget build(BuildContext context) {
     return !isShowingState
         ? Container()
-        : dailySeries.isEmpty
-            ? NoEntries() // Placeholder before data is loaded
-            : BasicChart(
-                key: UniqueKey(),
-                isFullScreen: widget.isFullScreen,
-                onSaveChart: widget.onSaveChart,
-                middleWidget: Builder(
-                  builder: (context) {
-                    final themeNotifier = Provider.of<ThemeNotifier>(context);
-                    return Row(
-                      children: [
-                        Material(
-                          color: Colors.transparent,
-                          child: InkWell(
-                            splashColor: Provider.of<ThemeNotifier>(context)
-                                .currentTheme
-                                .splashColor,
-                            splashFactory: InkRipple.splashFactory,
-                            radius: 20.minSp,
-                            child: Container(
-                              height: 41.minSp,
-                              width: 41.minSp,
-                              child: Icon(
-                                Icons.arrow_back_sharp,
-                                size: 30.minSp,
-                                color: Provider.of<ThemeNotifier>(context)
-                                    .currentTheme
-                                    .basicAdvanceTextColor
-                                    .withOpacity(0.8),
-                              ),
-                            ),
-                            onTap: () async {
-                              switchBackToMonthly();
-                            },
-                          ),
-                        ),
-                        Text(
-                          "${xLabelsMonthly[NudronChartMap.selectedMonth.value - 1]} Trend"
-                              .toUpperCase(),
-                          style: GoogleFonts.robotoMono(
-                            fontSize: ThemeNotifier.small.minSp,
+        : BasicChart(
+            key: UniqueKey(),
+            isFullScreen: widget.isFullScreen,
+            onSaveChart: widget.onSaveChart,
+            middleWidget: Builder(
+              builder: (context) {
+                return Row(
+                  children: [
+                    Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        splashColor: Provider.of<ThemeNotifier>(context)
+                            .currentTheme
+                            .splashColor,
+                        splashFactory: InkRipple.splashFactory,
+                        radius: 20.minSp,
+                        child: Container(
+                          height: 41.minSp,
+                          width: 41.minSp,
+                          child: Icon(
+                            Icons.arrow_back_sharp,
+                            size: 30.minSp,
                             color: Provider.of<ThemeNotifier>(context)
                                 .currentTheme
-                                .basicAdvanceTextColor,
-                            fontWeight: FontWeight.bold,
+                                .basicAdvanceTextColor
+                                .withOpacity(0.8),
                           ),
                         ),
-                      ],
-                    );
-                  },
-                ),
-                series: dailySeries,
-                usageMaximum: usageMaximum,
-                alertMaximum: alertMaximum,
-                tooltipBehavior: createCustomTooltipBehavior(
-                  dataMap:
-                      BlocProvider.of<DashboardBloc>(context).nudronChartData,
-                  indexMonth: NudronChartMap.selectedMonth.value,
-                  context: context,
-                ),
-                isDaily: true,
-              );
-  }
-}
-
-class MyLongWidget extends StatelessWidget {
-  const MyLongWidget({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-        height: 1.5.sw,
-        width: 1.sh,
-        child: Column(
-          children: [
-            // Selector takes as much height as it needs
-            Flexible(
-                fit: FlexFit.loose, child: CustomMultipleSelectorHorizontal2()),
-            // Chart takes the remaining height
-            Expanded(
-              child: RepaintBoundary(
-                key: GlobalKey(),
-                child: NudronChartMap.selectedMonth.value == -1
-                    ? MonthlyChart(
-                        onMonthSelected: (v) {},
-                        onSaveChart: () {},
-                        isFullScreen: false)
-                    : DailyChart(onSaveChart: () {}, isFullScreen: false),
-              ),
+                        onTap: () async {
+                          switchBackToMonthly();
+                        },
+                      ),
+                    ),
+                    Text(
+                      "${xLabelsMonthly[NudronChartMap.selectedMonth.value - 1]} Trend"
+                          .toUpperCase(),
+                      style: GoogleFonts.robotoMono(
+                        fontSize: ThemeNotifier.small.minSp,
+                        color: Provider.of<ThemeNotifier>(context)
+                            .currentTheme
+                            .basicAdvanceTextColor,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
-          ],
-        ));
+            series: dailySeries,
+            usageMaximum: usageMaximum,
+            alertMaximum: alertMaximum,
+            tooltipBehavior: createCustomTooltipBehavior(
+              dataMap: BlocProvider.of<DashboardBloc>(context).nudronChartData,
+              indexMonth: NudronChartMap.selectedMonth.value,
+              context: context,
+            ),
+            isDaily: true,
+          );
   }
 }
 
@@ -567,61 +646,15 @@ class TrendsChart extends StatefulWidget {
 }
 
 class _TrendsChartState extends State<TrendsChart> {
-  final GlobalKey chartKey = GlobalKey();
-
   Future<void> _saveChartAsImage(BuildContext context) async {
-    ScreenshotController screenshotController = ScreenshotController();
-
-    screenshotController
-        .captureFromLongWidget(
-      InheritedTheme.captureAll(
-        context,
-        MultiProvider(
-          providers: [
-            ChangeNotifierProvider.value(
-              value: Provider.of<ThemeNotifier>(context, listen: false),
-            ),
-            BlocProvider.value(
-              value: BlocProvider.of<DashboardBloc>(context),
-            ),
-          ],
-          child: MediaQuery(
-            data: MediaQueryData.fromWindow(WidgetsBinding.instance.window),
-            child: Material(
-              type: MaterialType.transparency,
-              child: MyLongWidget(), // No Scaffold required here
-            ),
-          ),
-        ),
-      ),
-      delay: Duration(milliseconds: 500),
-      context: context,
-    )
-        .then((image) async {
-      Directory? directory = await getExternalStorageDirectory();
-      String filePath = "${directory?.path}/chart.png";
-
-      // Save the image file in the external storage directory
-      File imgFile = File(filePath)
-        ..createSync(recursive: true)
-        ..writeAsBytesSync(image);
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Chart saved to $filePath')),
-      );
-
-      // Open the saved image file
-      await OpenFile.open(imgFile.path, linuxByProcess: true);
-    }).catchError((error) {
-      print(error);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error saving chart')),
-      );
-    });
+    try {
+      await BlocProvider.of<DashboardBloc>(context).captureSS();
+    } catch (e) {
+      print(e);
+    }
   }
 
   void switchToDaily(int month) {
-    print("Switching to daily chart for month $month");
     NudronChartMap.selectedMonth.value = month;
   }
 
@@ -675,13 +708,12 @@ class BasicChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    print("Going into basic chart");
     return GestureDetector(
       onTap: () {
         FocusScope.of(context).unfocus();
       },
       child: LayoutBuilder(builder: (context, constriants) {
-        return series.isEmpty
+        return series.isEmpty && !isDaily
             ? NoEntries()
             : Container(
                 color: Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
@@ -729,14 +761,17 @@ class BasicChart extends StatelessWidget {
                                     ),
                                   ),
                                   onTap: () async {
-                                    bool confirm = await showDialog(
+                                    bool? confirm = await showDialog(
                                       context: context,
                                       builder: (context2) {
-                                        return ConfirmationDialog(
-                                          heading: "Export image",
-                                          message:
-                                              "Do you want to save this chart as an image?"
-                                                  .toUpperCase(),
+                                        return RotatedBox(
+                                          quarterTurns: isFullScreen ? 1 : 0,
+                                          child: ConfirmationDialog(
+                                            heading: "Export image",
+                                            message:
+                                                "Do you want to save this chart as an image?"
+                                                    .toUpperCase(),
+                                          ),
                                         );
                                       },
                                     );
@@ -771,59 +806,62 @@ class BasicChart extends StatelessWidget {
                                       ),
                                     ),
                                     onTap: () async {
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context2) =>
-                                              BlocProvider.value(
-                                            value:
-                                                BlocProvider.of<DashboardBloc>(
-                                                    context),
-                                            child: Scaffold(
-                                              backgroundColor:
-                                                  Provider.of<ThemeNotifier>(
-                                                          context)
-                                                      .currentTheme
-                                                      .bgColor,
-                                              appBar: AppBar(
-                                                backgroundColor:
-                                                    Provider.of<ThemeNotifier>(
-                                                            context)
-                                                        .currentTheme
-                                                        .bgColor,
-                                                leading: IconButton(
-                                                  icon: Icon(
-                                                    Icons.arrow_back,
-                                                    color: Provider.of<
-                                                                ThemeNotifier>(
-                                                            context)
-                                                        .currentTheme
-                                                        .basicAdvanceTextColor,
-                                                  ),
-                                                  onPressed: () {
-                                                    Navigator.pop(context2);
-                                                  },
-                                                ),
-                                                title: Text('Fullscreen Chart',
-                                                    style: TextStyle(
-                                                        color: Provider.of<
-                                                                    ThemeNotifier>(
-                                                                context)
-                                                            .currentTheme
-                                                            .basicAdvanceTextColor)),
-                                              ),
-                                              body: Center(
-                                                child: RotatedBox(
-                                                  quarterTurns: 1,
-                                                  // Rotate 90 degrees
-                                                  child: TrendsChart(
-                                                      isFullScreen: true),
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      );
+                                      BlocProvider.of<DashboardBloc>(context)
+                                          .changeScreen();
+
+                                      // Navigator.push(
+                                      //   context,
+                                      //   MaterialPageRoute(
+                                      //     builder: (context2) =>
+                                      //         BlocProvider.value(
+                                      //       value:
+                                      //           BlocProvider.of<DashboardBloc>(
+                                      //               context),
+                                      //       child: Scaffold(
+                                      //         backgroundColor:
+                                      //             Provider.of<ThemeNotifier>(
+                                      //                     context)
+                                      //                 .currentTheme
+                                      //                 .bgColor,
+                                      //         appBar: AppBar(
+                                      //           backgroundColor:
+                                      //               Provider.of<ThemeNotifier>(
+                                      //                       context)
+                                      //                   .currentTheme
+                                      //                   .bgColor,
+                                      //           leading: IconButton(
+                                      //             icon: Icon(
+                                      //               Icons.arrow_back,
+                                      //               color: Provider.of<
+                                      //                           ThemeNotifier>(
+                                      //                       context)
+                                      //                   .currentTheme
+                                      //                   .basicAdvanceTextColor,
+                                      //             ),
+                                      //             onPressed: () {
+                                      //               Navigator.pop(context2);
+                                      //             },
+                                      //           ),
+                                      //           title: Text('Fullscreen Chart',
+                                      //               style: TextStyle(
+                                      //                   color: Provider.of<
+                                      //                               ThemeNotifier>(
+                                      //                           context)
+                                      //                       .currentTheme
+                                      //                       .basicAdvanceTextColor)),
+                                      //         ),
+                                      //         body: Center(
+                                      //           child: RotatedBox(
+                                      //             quarterTurns: 1,
+                                      //             // Rotate 90 degrees
+                                      //             child: TrendsChart(
+                                      //                 isFullScreen: true),
+                                      //           ),
+                                      //         ),
+                                      //       ),
+                                      //     ),
+                                      //   ),
+                                      // );
                                     },
                                   ),
                                 ),
@@ -847,142 +885,174 @@ class BasicChart extends StatelessWidget {
                     //     : constriants.maxWidth * 1.5,
                     Expanded(
                       // height: constriants.maxHeight -25,
-                      child: SfCartesianChart(
-                        onAxisLabelTapped: (args) {
-                          if (args.axisName == 'primaryXAxis') {
-                            if (!isDaily && switchToDaily != null) {
-                              switchToDaily!(args.value + 1);
-                            }
-                          }
-                        },
-                        plotAreaBorderWidth: 0,
-                        margin: const EdgeInsets.only(top: 0),
-                        legend: Legend(
-                          isVisible: true,
-                          textStyle: GoogleFonts.roboto(
-                            fontSize: ThemeNotifier.small.minSp,
-                            color: Provider.of<ThemeNotifier>(context)
-                                .currentTheme
-                                .basicAdvanceTextColor,
-                          ),
-                          position: LegendPosition.bottom,
-                          itemPadding: 10.w,
-                          orientation: LegendItemOrientation.horizontal,
-                          overflowMode: LegendItemOverflowMode.wrap,
-                        ),
-                        zoomPanBehavior: ZoomPanBehavior(
-                          enablePanning: true,
-                          enablePinching: true,
-                          zoomMode: ZoomMode.x,
-                          enableMouseWheelZooming: true,
-                          enableDoubleTapZooming: false,
-                          enableSelectionZooming: false,
-                        ),
-                        primaryXAxis: CategoryAxis(
-                          placeLabelsNearAxisLine: true,
-
-                          initialVisibleMinimum: isFullScreen ? null : -0.5,
-                          initialVisibleMaximum: isFullScreen
-                              ? null
-                              : isDaily
-                                  ? 6
-                                  : 6,
-                          axisLine: const AxisLine(width: 0),
-                          labelStyle: GoogleFonts.roboto(
-                            fontSize: ThemeNotifier.small.minSp,
-                            color: Provider.of<ThemeNotifier>(context)
-                                .currentTheme
-                                .basicAdvanceTextColor,
-                          ),
-                          majorGridLines: MajorGridLines(
-                              width: 0.w,
-                              color: Provider.of<ThemeNotifier>(context)
-                                  .currentTheme
-                                  .gridLineColor),
-                          minimum: 0,
-                          maximum: isDaily
-                              ? DateTime(
-                                          2020,
-                                          NudronChartMap.selectedMonth.value +
-                                              1,
-                                          0)
-                                      .day
-                                      .toDouble() -
-                                  1
-                              : 11,
-                          // Adjusted for daily or monthly
-                          interval: 1,
-                        ),
-                        primaryYAxis: NumericAxis(
-                          axisLine: const AxisLine(width: 0),
-                          numberFormat: NumberFormat.compact(),
-                          desiredIntervals: 4,
-
-                          majorGridLines: MajorGridLines(
-                              width: 0.5.w,
-                              color: Provider.of<ThemeNotifier>(context)
-                                  .currentTheme
-                                  .gridLineColor),
-                          labelStyle: GoogleFonts.roboto(
-                            fontSize: ThemeNotifier.small.minSp,
-                            color: Provider.of<ThemeNotifier>(context)
-                                .currentTheme
-                                .basicAdvanceTextColor,
-                          ),
-                          opposedPosition: false,
-                          name: 'waterUsage',
-                          minimum: 0,
-                          // maximumLabels: 3,
-                          maximum: usageMaximum,
-                          title: AxisTitle(
-                            text: '',
-                            textStyle: TextStyle(
-                              color: Provider.of<ThemeNotifier>(context)
-                                  .currentTheme
-                                  .basicAdvanceTextColor,
-                              fontFamily: 'Roboto',
-                              fontSize: 12,
-                            ),
-                          ),
-                        ),
-                        axes: <ChartAxis>[
-                          NumericAxis(
-                            axisLine: const AxisLine(width: 0),
-                            numberFormat: NumberFormat.compact(),
-                            opposedPosition: true,
-                            desiredIntervals: 4,
-                            // labelAlignment: LabelAlignment.end,
-                            name: 'alert',
-                            autoScrollingMode: AutoScrollingMode.start,
-                            minimum: 0,
-                            maximum: alertMaximum,
-                            // maximumLabels: 3,
-                            majorGridLines: MajorGridLines(
-                                width: 0.w,
-                                color: Provider.of<ThemeNotifier>(context)
-                                    .currentTheme
-                                    .gridLineColor),
-                            labelStyle: GoogleFonts.roboto(
-                              fontSize: ThemeNotifier.small.minSp,
-                              color: Provider.of<ThemeNotifier>(context)
-                                  .currentTheme
-                                  .basicAdvanceTextColor,
-                            ),
-                            title: AxisTitle(
-                              text: '',
-                              textStyle: TextStyle(
-                                color: Provider.of<ThemeNotifier>(context)
-                                    .currentTheme
-                                    .basicAdvanceTextColor,
-                                fontFamily: 'Roboto',
-                                fontSize: 12,
+                      child: isDaily && series.length == 0
+                          ? NoEntries()
+                          : SfCartesianChart(
+                              onAxisLabelTapped: (args) {
+                                // var a=DateTime.now();
+                                if (args.axisName == 'primaryXAxis') {
+                                  if (!isDaily && switchToDaily != null) {
+                                    final monthName =
+                                        args.text.replaceAll('*', '').trim();
+                                    int selectedMonth =
+                                        NudronChartMap.getMonthNumberFromName(
+                                            monthName);
+                                    switchToDaily!(selectedMonth);
+                                  }
+                                }
+                                // var b=DateTime.now();
+                                // print(b.difference(a).inMicroseconds);
+                              },
+                              plotAreaBorderWidth: 0,
+                              margin: const EdgeInsets.only(top: 0),
+                              legend: Legend(
+                                isVisible: true,
+                                textStyle: GoogleFonts.roboto(
+                                  fontSize: ThemeNotifier.small.minSp,
+                                  color: Provider.of<ThemeNotifier>(context)
+                                      .currentTheme
+                                      .basicAdvanceTextColor,
+                                ),
+                                position: LegendPosition.bottom,
+                                itemPadding: 10.w,
+                                orientation: LegendItemOrientation.horizontal,
+                                overflowMode: LegendItemOverflowMode.wrap,
                               ),
+                              zoomPanBehavior: ZoomPanBehavior(
+                                enablePanning: true,
+                                enablePinching: true,
+                                zoomMode: ZoomMode.x,
+                                enableMouseWheelZooming: true,
+                                enableDoubleTapZooming: false,
+                                enableSelectionZooming: false,
+                              ),
+                              primaryXAxis: CategoryAxis(
+                                // plotOffset: 10,
+
+                                // placeLabelsNearAxisLine: true,
+                                initialVisibleMinimum:
+                                    isFullScreen ? null : -0.5,
+                                // labelAlignment: LabelAlignment.start,
+                                initialVisibleMaximum: isFullScreen
+                                    ? null
+                                    : isDaily
+                                        ? 14
+                                        : 6,
+                                axisLine: AxisLine(
+                                    width: 1,
+                                    color: Provider.of<ThemeNotifier>(context)
+                                        .currentTheme
+                                        .gridLineColor),
+                                labelStyle: GoogleFonts.roboto(
+                                  fontSize: ThemeNotifier.small.minSp,
+                                  color: Provider.of<ThemeNotifier>(context)
+                                      .currentTheme
+                                      .basicAdvanceTextColor,
+                                ),
+                                desiredIntervals: isFullScreen
+                                    ? null
+                                    : isDaily
+                                        ? 14
+                                        : 6,
+                                labelPlacement: LabelPlacement.betweenTicks,
+                                majorGridLines: MajorGridLines(
+                                    width: 0.w,
+                                    color: Provider.of<ThemeNotifier>(context)
+                                        .currentTheme
+                                        .gridLineColor),
+                                // minimum: 0,
+                                // maximum: isDaily
+                                //     ? DateTime(
+                                //                 2020,
+                                //                 NudronChartMap
+                                //                         .selectedMonth.value +
+                                //                     1,
+                                //                 0)
+                                //             .day
+                                //             .toDouble() -
+                                //         1
+                                //     : 11,
+                                // Adjusted for daily or monthly
+                                interval: 1,
+                              ),
+                              primaryYAxis: NumericAxis(
+                                axisLine: AxisLine(
+                                    width: 0,
+                                    color: Provider.of<ThemeNotifier>(context)
+                                        .currentTheme
+                                        .gridLineColor),
+                                numberFormat: NumberFormat.compact(),
+                                desiredIntervals: 4,
+
+                                majorGridLines: MajorGridLines(
+                                    width: 0.5.w,
+                                    color: Provider.of<ThemeNotifier>(context)
+                                        .currentTheme
+                                        .gridLineColor),
+                                labelStyle: GoogleFonts.roboto(
+                                  fontSize: ThemeNotifier.small.minSp,
+                                  color: Provider.of<ThemeNotifier>(context)
+                                      .currentTheme
+                                      .basicAdvanceTextColor,
+                                ),
+                                opposedPosition: false,
+                                name: 'waterUsage',
+                                minimum: 0,
+                                // maximumLabels: 3,
+                                maximum: usageMaximum,
+                                title: AxisTitle(
+                                  text: '',
+                                  textStyle: TextStyle(
+                                    color: Provider.of<ThemeNotifier>(context)
+                                        .currentTheme
+                                        .basicAdvanceTextColor,
+                                    fontFamily: 'Roboto',
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ),
+                              axes: <ChartAxis>[
+                                NumericAxis(
+                                  axisLine: AxisLine(
+                                      width: 0,
+                                      color: Provider.of<ThemeNotifier>(context)
+                                          .currentTheme
+                                          .gridLineColor),
+                                  numberFormat: NumberFormat.compact(),
+                                  opposedPosition: true,
+                                  desiredIntervals: 4,
+                                  // labelAlignment: LabelAlignment.end,
+                                  name: 'alert',
+                                  autoScrollingMode: AutoScrollingMode.start,
+                                  minimum: 0,
+                                  maximum: alertMaximum,
+                                  // maximumLabels: 3,
+                                  majorGridLines: MajorGridLines(
+                                      width: 0.w,
+                                      color: Provider.of<ThemeNotifier>(context)
+                                          .currentTheme
+                                          .gridLineColor),
+                                  labelStyle: GoogleFonts.roboto(
+                                    fontSize: ThemeNotifier.small.minSp,
+                                    color: Provider.of<ThemeNotifier>(context)
+                                        .currentTheme
+                                        .basicAdvanceTextColor,
+                                  ),
+                                  title: AxisTitle(
+                                    text: '',
+                                    textStyle: TextStyle(
+                                      color: Provider.of<ThemeNotifier>(context)
+                                          .currentTheme
+                                          .basicAdvanceTextColor,
+                                      fontFamily: 'Roboto',
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                              tooltipBehavior: tooltipBehavior,
+                              series: series,
                             ),
-                          ),
-                        ],
-                        tooltipBehavior: tooltipBehavior,
-                        series: series,
-                      ),
                     ),
                   ],
                 ),

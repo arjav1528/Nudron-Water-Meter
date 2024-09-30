@@ -20,8 +20,7 @@ class CustomStrikethrough extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    print(
-        'Old value: $oldValue, New value: $newValue, isPreviousChange: $isPreviousChange');
+
     // Measure the width of the oldValue text
     final textPainter = TextPainter(
       text: TextSpan(

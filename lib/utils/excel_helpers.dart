@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:excel/excel.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:open_file/open_file.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../view_model/data_post_requests.dart';
 
@@ -14,56 +15,62 @@ class ExcelHelper {
         : title;
   }
 
-  static Future<String?> exportToExcel(List<dynamic> data) async {
+  static Future<String?> exportToExcel(List<List<dynamic>> sheetsData) async {
     // Create a new Excel document
     var excel = Excel.createExcel();
 
-    // Create a sheet
-    String sheetName = "Sheet1";
-    Sheet sheetObject = excel[sheetName];
+    // Loop over each sheet's data
+    for (var sheetInfo in sheetsData) {
+      String sheetName = sheetInfo[0]; // First element is the sheet name
+      List<dynamic> data = sheetInfo[1]; // Second element is the data
 
-    // Add column names (first row) and apply formatting
-    List<dynamic> columnNames = data[0];
-    List<TextCellValue> textColumnNames = columnNames
-        .map((e) => TextCellValue(getActualTitle(e.toString())))
-        .toList();
-    sheetObject.insertRowIterables(textColumnNames, 0);
+      // Create or get the sheet
+      Sheet sheetObject = excel[sheetName];
 
-    // Add rows of data (subsequent rows)
-    List<dynamic> rows = data[1];
-    for (int i = 0; i < rows.length; i++) {
-      List<TextCellValue> row = [];
-      for (int j = 0; j < rows[i].length; j++) {
-        row.add(TextCellValue(rows[i][j].toString()));
+      // Add column names (first row) and apply formatting
+      List<dynamic> columnNames = data[0];
+      List<TextCellValue> textColumnNames = columnNames
+          .map((e) => TextCellValue(getActualTitle(e.toString())))
+          .toList();
+      sheetObject.insertRowIterables(textColumnNames, 0);
+
+      // Add rows of data (subsequent rows)
+      List<dynamic> rows = data[1];
+      for (int i = 0; i < rows.length; i++) {
+        List<TextCellValue> row = [];
+        for (int j = 0; j < rows[i].length; j++) {
+          row.add(TextCellValue(rows[i][j].toString()));
+        }
+        sheetObject.insertRowIterables(row, i + 1);
       }
-      sheetObject.insertRowIterables(row, i + 1);
-    }
 
-    // Apply formatting
-    for (var i = 0; i < columnNames.length; i++) {
-      var cell = sheetObject.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 0));
-      cell.cellStyle = CellStyle(
-        bold: true,
-        horizontalAlign: HorizontalAlign.Center,
-      );
-      sheetObject..setColumnAutoFit(i);
-    }
-
-    for (var i = 1; i <= rows.length; i++) {
-      for (var j = 0; j < rows[0].length; j++) {
-        var cell = sheetObject.cell(CellIndex.indexByColumnRow(columnIndex: j, rowIndex: i));
+      // Apply formatting
+      for (var i = 0; i < columnNames.length; i++) {
+        var cell = sheetObject
+            .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 0));
         cell.cellStyle = CellStyle(
+          bold: true,
           horizontalAlign: HorizontalAlign.Center,
         );
+        sheetObject.setColumnAutoFit(i);
+      }
+
+      for (var i = 1; i <= rows.length; i++) {
+        for (var j = 0; j < rows[0].length; j++) {
+          var cell = sheetObject
+              .cell(CellIndex.indexByColumnRow(columnIndex: j, rowIndex: i));
+          cell.cellStyle = CellStyle(
+            horizontalAlign: HorizontalAlign.Center,
+          );
+        }
       }
     }
-
-    // Freeze the first row and first column
-    // sheetObject.(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: 1));
+    excel.delete('Sheet1');
 
     // Save the file
     var fileBytes = excel.save();
     if (fileBytes != null) {
+      await Permission.storage.request();
       // Save the file in the application's external storage (Downloads directory)
       Directory? directory = await getExternalStorageDirectory();
       String filePath = "${directory?.path}/output.xlsx";
@@ -79,4 +86,3 @@ class ExcelHelper {
     return null;
   }
 }
-
