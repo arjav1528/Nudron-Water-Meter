@@ -95,7 +95,7 @@ class SessionWidget extends StatelessWidget {
           ),
         ),
         Text(
-          'IP: ${session.ip}',
+          'Location: ${session.location}',
           style: GoogleFonts.roboto(
             fontSize: ThemeNotifier.medium.minSp,
             color: Provider.of<ThemeNotifier>(context)

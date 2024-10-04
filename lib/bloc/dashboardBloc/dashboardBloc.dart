@@ -340,7 +340,11 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
 
   updateProfile() async {
     await initUserInfo();
-    emit(UserInfoUpdate());
+    if (state is UserInfoUpdate) {
+      emit(UserInfoUpdate2());
+    } else {
+      emit(UserInfoUpdate());
+    }
   }
 
   switchBottomNavPos(int index) {

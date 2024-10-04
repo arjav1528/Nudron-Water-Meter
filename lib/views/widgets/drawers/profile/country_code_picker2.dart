@@ -15,12 +15,14 @@ class CountryCodePicker2 extends StatefulWidget {
   final Function(String phoneNumber) getPhoneNumberWithoutCountryCode;
   final bool isEditable;
   final Color dropDownColor;
+  final ValueNotifier<String>? refreshPhoneCode;
 
   const CountryCodePicker2({
     required this.height,
     required this.decoration,
     super.key,
     required this.initialSelection,
+    this.refreshPhoneCode,
     required this.allowedCountryCodes,
     required this.onChanged,
     required this.getPhoneNumberWithoutCountryCode,
@@ -38,29 +40,44 @@ class _CountryCodePicker2State extends State<CountryCodePicker2> {
   OverlayEntry? _overlayEntry;
   final LayerLink _layerLink = LayerLink();
 
+  refresh(String selection) {
+    print('refreshing');
+    selectedItem = allowedCountries.firstWhere(
+      (country) => selection.startsWith(country.code!),
+      orElse: () => allowedCountries.first,
+    );
+    print('selectedItem: $selectedItem');
+    widget.onChanged(selectedItem!);
+    //remove selected item.dialcode from the initialSelection
+    widget.getPhoneNumberWithoutCountryCode(
+        selectedItem!.dialCode!.length < selection.length
+            ? selection.substring(selectedItem!.dialCode!.length)
+            : '');
+    if(mounted) setState(() {});
+  }
+
   @override
   void initState() {
     super.initState();
     allowedCountries = widget.allowedCountryCodes
         .map((countryCode) => CountryCode.fromCountryCode(countryCode))
         .toList();
+    refresh(widget.initialSelection);
+    if (widget.refreshPhoneCode != null) {
+      widget.refreshPhoneCode!.addListener(() {
+        refresh(widget.refreshPhoneCode!.value);
+      });
+    }
     //in allowed countries check if initial selection is there. but only the initial part of the code is checked
-    selectedItem = allowedCountries.firstWhere(
-      (country) => widget.initialSelection.startsWith(country.code!),
-      orElse: () => allowedCountries.first,
-    );
-    widget.onChanged(selectedItem!);
-    //remove selected item.dialcode from the initialSelection
-    widget.getPhoneNumberWithoutCountryCode(
-        selectedItem!.dialCode!.length < widget.initialSelection.length
-            ? widget.initialSelection.substring(selectedItem!.dialCode!.length)
-            : '');
   }
 
   @override
   void dispose() {
     _overlayEntry
         ?.remove(); // Make sure to remove the entry to prevent memory leaks.
+    if (widget.refreshPhoneCode != null) {
+      widget.refreshPhoneCode!.dispose();
+    }
     super.dispose();
   }
 

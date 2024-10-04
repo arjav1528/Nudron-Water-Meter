@@ -57,13 +57,29 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
   @override
   void initState() {
     super.initState();
+    initControllers();
+  }
 
+  ValueNotifier<String> refreshPhoneCode = ValueNotifier<String>("");
+
+  initControllers() {
     _nameController.text =
         BlocProvider.of<DashboardBloc>(context, listen: false).userInfo.name;
     _emailController.text =
         BlocProvider.of<DashboardBloc>(context, listen: false).userInfo.email;
     _phoneController.text =
         BlocProvider.of<DashboardBloc>(context, listen: false).userInfo.phone;
+    emailOtpFieldController.clear();
+    phoneOtpFieldController.clear();
+    clearPasswords();
+    refreshPhoneCode.value = _phoneController.text;
+    refreshPhoneCode.notifyListeners();
+  }
+
+  clearPasswords() {
+    newPasswordController.clear();
+    oldPasswordController.clear();
+    confirmNewPasswordController.clear();
   }
 
   // bool emailChanged() {
@@ -155,7 +171,8 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
       child: Scaffold(
         body: BlocBuilder<DashboardBloc, DashboardState>(
             buildWhen: (previous, current) {
-          if (current is UserInfoUpdate) {
+          if (current is UserInfoUpdate || current is UserInfoUpdate2) {
+            initControllers();
             CustomAlert.showCustomScaffoldMessenger(
                 context, "Profile Updated Successfully!", AlertType.success);
             return true;
@@ -249,6 +266,8 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                                           // width: 42.w,
                                           // height: 51.h,
                                           child: CountryCodePicker2(
+                                            // key: UniqueKey(),
+                                            refreshPhoneCode: refreshPhoneCode,
                                             dropDownColor:
                                                 Provider.of<ThemeNotifier>(
                                                         context)
@@ -268,6 +287,7 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                                             },
                                             getPhoneNumberWithoutCountryCode:
                                                 (String phoneNumber) async {
+                                              // print("This is executed");
                                               await Future.delayed(
                                                   const Duration(
                                                       milliseconds: 100));
@@ -279,7 +299,7 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                                                 _phoneController.text,
                                             allowedCountryCodes: const [
                                               'IN',
-                                              'US'
+                                              'GB'
                                             ],
                                           ),
                                         ),
@@ -348,10 +368,7 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                                                       newPasswordController
                                                           .text))
                                               .then((s) async {
-                                            oldPasswordController.clear();
-                                            newPasswordController.clear();
-                                            confirmNewPasswordController
-                                                .clear();
+                                            clearPasswords();
 
                                             updateProfile(context);
                                           }).catchError((e) {
@@ -621,7 +638,7 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                                           SizedBox(height: 16.h),
                                           Row(
                                             mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
+                                                MainAxisAlignment.spaceBetween,
                                             children: [
                                               Text(
                                                 "Log out from all devices",
@@ -629,8 +646,8 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                                                   fontSize: ThemeNotifier
                                                       .medium.minSp,
                                                   color: Provider.of<
-                                                      ThemeNotifier>(
-                                                      context)
+                                                              ThemeNotifier>(
+                                                          context)
                                                       .currentTheme
                                                       .basicAdvanceTextColor,
                                                 ),
@@ -641,28 +658,27 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                                                 // width: 154.w,
                                                 onPressed: () async {
                                                   LoaderUtility.showLoader(
-                                                      context,
-                                                      LoginPostRequests
-                                                          .globalLogout())
+                                                          context,
+                                                          LoginPostRequests
+                                                              .globalLogout())
                                                       .then((s) {
                                                     CustomAlert
                                                         .showCustomScaffoldMessenger(
-                                                        context,
-                                                        "Logged out of all devices",
-                                                        AlertType.success);
+                                                            context,
+                                                            "Logged out of all devices",
+                                                            AlertType.success);
                                                   }).catchError((e) {
                                                     CustomAlert
                                                         .showCustomScaffoldMessenger(
-                                                        context,
-                                                        e.toString(),
-                                                        AlertType.error);
+                                                            context,
+                                                            e.toString(),
+                                                            AlertType.error);
                                                   });
                                                 },
                                                 isRed: true,
                                               ),
                                             ],
                                           ),
-
                                         ],
                                       ),
                                     )),

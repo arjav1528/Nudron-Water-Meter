@@ -3,23 +3,22 @@ import 'package:flutter/foundation.dart';
 class Session {
   final String clientID;
   final String deviceInfo;
-  final String ip;
+  final String location;
   final DateTime lastRefresh;
 
   Session({
     required this.clientID,
     required this.deviceInfo,
-    required this.ip,
+    required this.location,
     required this.lastRefresh,
   });
 
   factory Session.fromJson(Map<dynamic, dynamic> json) {
     return Session(
-      clientID: json["clientID"] ?? '',
-      deviceInfo: json["deviceInfo"] ?? '',
-      ip: json["ip"] ?? '',
-      lastRefresh: DateTime.fromMillisecondsSinceEpoch(json["lastRefresh"])
-    );
+        clientID: json["clientID"] ?? '',
+        deviceInfo: json["deviceInfo"] ?? '',
+        location: json["location"] ?? 'Unknown',
+        lastRefresh: DateTime.fromMillisecondsSinceEpoch(json["lastRefresh"]));
   }
 }
 

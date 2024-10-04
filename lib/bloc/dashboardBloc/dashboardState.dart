@@ -3,6 +3,7 @@ abstract class DashboardState {}
 class DashboardPageInitial extends DashboardState {}
 
 class UserInfoUpdate extends DashboardState {}
+class UserInfoUpdate2 extends DashboardState {}
 
 class ChangeDashBoardNav extends DashboardState {}
 

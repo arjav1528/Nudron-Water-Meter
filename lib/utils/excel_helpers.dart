@@ -15,6 +15,7 @@ class ExcelHelper {
         : title;
   }
 
+
   static Future<String?> exportToExcel(List<List<dynamic>> sheetsData) async {
     // Create a new Excel document
     var excel = Excel.createExcel();
@@ -37,14 +38,16 @@ class ExcelHelper {
       // Add rows of data (subsequent rows)
       List<dynamic> rows = data[1];
       for (int i = 0; i < rows.length; i++) {
-        List<TextCellValue> row = [];
+        List<CellValue> row = [];
         for (int j = 0; j < rows[i].length; j++) {
-          row.add(TextCellValue(rows[i][j].toString()));
+          var cellValue = rows[i][j];
+          // Check if the value is a number, add directly; otherwise, convert to string
+          row.add((cellValue is num ? DoubleCellValue(cellValue.toDouble()) : TextCellValue(cellValue.toString())));
         }
         sheetObject.insertRowIterables(row, i + 1);
       }
 
-      // Apply formatting
+      // Apply formatting to the title row
       for (var i = 0; i < columnNames.length; i++) {
         var cell = sheetObject
             .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 0));
@@ -55,6 +58,7 @@ class ExcelHelper {
         sheetObject.setColumnAutoFit(i);
       }
 
+      // Apply formatting to data rows
       for (var i = 1; i <= rows.length; i++) {
         for (var j = 0; j < rows[0].length; j++) {
           var cell = sheetObject
