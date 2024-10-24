@@ -17,7 +17,7 @@ class Session {
     return Session(
         clientID: json["clientID"] ?? '',
         deviceInfo: json["deviceInfo"] ?? '',
-        location: json["location"] ?? 'Unknown',
+        location: json["location"] ?? json['ip']??'Unknown',
         lastRefresh: DateTime.fromMillisecondsSinceEpoch(json["lastRefresh"]));
   }
 }
