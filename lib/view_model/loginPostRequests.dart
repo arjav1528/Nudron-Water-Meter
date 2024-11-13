@@ -30,7 +30,7 @@ class LoginPostRequests {
   }
 
   static Future<void> updateApp() async {
-    if (Platform.isAndroid&&kReleaseMode) {
+    if (Platform.isAndroid && kReleaseMode) {
       try {
         AppUpdateInfo updateInfo = await InAppUpdate.checkForUpdate();
 
@@ -100,8 +100,10 @@ class LoginPostRequests {
   }
 
   static Future<String> getAccessToken() async {
+    if (kDebugMode) print("Getting access token");
     String? accessToken = await secureStorage.read(key: 'access_token');
     if (accessToken == null || isTokenExpired(accessToken)) {
+      if (kDebugMode) print("Access token expired");
       String? refreshToken = await getRefreshToken();
       if (refreshToken == null) {
         throw CustomException('Please login again');
@@ -247,7 +249,9 @@ class LoginPostRequests {
   /// Stores new access_token and refresh_token using Flutter Secure Storage if successful,
   /// otherwise throws an CustomException
   static Future<String> getNewAccessToken(String refToken) async {
+    if (kDebugMode) print("Before updateApp");
     await updateApp();
+    if (kDebugMode) print("Getting new access token");
     final body = '04$refToken';
     final response = await _makeRequest(body);
     final splitResponse = response.split('|');

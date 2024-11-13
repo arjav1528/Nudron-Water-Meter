@@ -46,7 +46,6 @@ class _CountryCodePicker2State extends State<CountryCodePicker2> {
       (country) => selection.startsWith(country.code!),
       orElse: () => allowedCountries.first,
     );
-    print('selectedItem: $selectedItem');
     widget.onChanged(selectedItem!);
     //remove selected item.dialcode from the initialSelection
     widget.getPhoneNumberWithoutCountryCode(
