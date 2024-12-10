@@ -57,6 +57,7 @@ class _EnterTwoFacCodeState extends State<EnterTwoFacCode> with CodeAutoFill {
       },
       child: SafeArea(
         child: Scaffold(
+          resizeToAvoidBottomInset: true,
           backgroundColor:
               Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
           appBar: CustomAppBar(choiceAction: null),
@@ -212,7 +213,7 @@ class _EnterTwoFacCodeState extends State<EnterTwoFacCode> with CodeAutoFill {
                             },
                           ),
                         ),
-                        SizedBox(height: 40.h),
+                        SizedBox(height: 100.h),
                       ],
                     ),
                   ),

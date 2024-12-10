@@ -1,5 +1,6 @@
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../utils/pok.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -10,7 +11,6 @@ class CountryCodePicker2 extends StatefulWidget {
   final double height;
   final Decoration decoration;
   final String initialSelection;
-  final List<String> allowedCountryCodes;
   final Function(CountryCode) onChanged;
   final Function(String phoneNumber) getPhoneNumberWithoutCountryCode;
   final bool isEditable;
@@ -20,15 +20,14 @@ class CountryCodePicker2 extends StatefulWidget {
   const CountryCodePicker2({
     required this.height,
     required this.decoration,
-    super.key,
+    Key? key,
     required this.initialSelection,
     this.refreshPhoneCode,
-    required this.allowedCountryCodes,
     required this.onChanged,
     required this.getPhoneNumberWithoutCountryCode,
     this.isEditable = true,
     this.dropDownColor = Colors.white,
-  });
+  }): super(key: key);
 
   @override
   _CountryCodePicker2State createState() => _CountryCodePicker2State();
@@ -43,9 +42,10 @@ class _CountryCodePicker2State extends State<CountryCodePicker2> {
   refresh(String selection) {
     print('refreshing');
     selectedItem = allowedCountries.firstWhere(
-      (country) => selection.startsWith(country.code!),
+          (country) => selection.startsWith(country.code!),
       orElse: () => allowedCountries.first,
     );
+    print('selectedItem: $selectedItem');
     widget.onChanged(selectedItem!);
     //remove selected item.dialcode from the initialSelection
     widget.getPhoneNumberWithoutCountryCode(
@@ -58,7 +58,8 @@ class _CountryCodePicker2State extends State<CountryCodePicker2> {
   @override
   void initState() {
     super.initState();
-    allowedCountries = widget.allowedCountryCodes
+    //TODO: CHECK COUNTRIES
+    allowedCountries = ["IN", "GB", "SG","MY"]
         .map((countryCode) => CountryCode.fromCountryCode(countryCode))
         .toList();
     refresh(widget.initialSelection);
@@ -101,7 +102,7 @@ class _CountryCodePicker2State extends State<CountryCodePicker2> {
         child: CompositedTransformFollower(
           link: _layerLink,
           showWhenUnlinked: false,
-          offset: Offset(0.0, size.height + 5.0),
+          offset: Offset(0.0, size.height),
           // Adjust the offset if needed
           child: Material(
             color: widget.dropDownColor,
@@ -133,22 +134,28 @@ class _CountryCodePicker2State extends State<CountryCodePicker2> {
           height: widget.height,
           decoration: widget.decoration,
           child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              const SizedBox(width: 8.0),
               if (country.flagUri != null)
-                Image.asset(
-                  country.flagUri!,
-                  package: 'country_code_picker',
-                  width: 20,
+                Container(
+                  // color: Colors.blue,
+                  child: Image.asset(
+                    country.flagUri!,
+                    package: 'country_code_picker',
+                    width: 20,
+                  ),
                 ),
-              const SizedBox(width: 8.0),
-              Text(country.dialCode ?? '',
-                  style: GoogleFonts.roboto(
-                    fontSize: ThemeNotifier.medium.minSp,
-                    color: Provider.of<ThemeNotifier>(context)
-                        .currentTheme
-                        .textfieldTextColor,
-                  )),
+              // const SizedBox(width: 8.0),
+              Container(
+                // color: Colors.black,
+                child: Text(country.dialCode ?? '',
+                    style: GoogleFonts.roboto(
+                      fontSize: ThemeNotifier.medium.minSp,
+                      color: Provider.of<ThemeNotifier>(context)
+                          .currentTheme
+                          .textfieldTextColor,
+                    )),
+              ),
             ],
           ),
         ),
@@ -161,27 +168,30 @@ class _CountryCodePicker2State extends State<CountryCodePicker2> {
     return CompositedTransformTarget(
       link: _layerLink,
       child: Container(
-        height: widget.height,
-        decoration: widget.decoration,
-        child: GestureDetector(
-          onTap: () => widget.isEditable ? _toggleDropdown(context) : null,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8.0),
-            child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
-              if (selectedItem?.flagUri != null)
-                Image.asset(
-                  selectedItem!.flagUri!,
-                  package: 'country_code_picker',
-                  width: 20,
+        color: Colors.transparent,
+        child: Container(
+          height: 53.h,
+          decoration: widget.decoration,
+          child: GestureDetector(
+            onTap: () => widget.isEditable ? _toggleDropdown(context) : null,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8.0),
+              child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
+                if (selectedItem?.flagUri != null)
+                  Image.asset(
+                    selectedItem!.flagUri!,
+                    package: 'country_code_picker',
+                    width: 20,
+                  ),
+                const SizedBox(width: 8.0),
+                Icon(
+                  Icons.arrow_drop_down,
+                  color: Provider.of<ThemeNotifier>(context)
+                      .currentTheme
+                      .textfieldTextColor,
                 ),
-              const SizedBox(width: 8.0),
-              Icon(
-                Icons.arrow_drop_down,
-                color: Provider.of<ThemeNotifier>(context)
-                    .currentTheme
-                    .textfieldTextColor,
-              ),
-            ]),
+              ]),
+            ),
           ),
         ),
       ),

@@ -138,7 +138,6 @@ class _RegisterPageState extends State<RegisterPage> {
                         },
                         // isEditable: false,
                         initialSelection: '91',
-                        allowedCountryCodes: const ['IN', 'GB'],
                       ),
                     ),
                   )),

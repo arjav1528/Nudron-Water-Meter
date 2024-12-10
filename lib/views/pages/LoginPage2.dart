@@ -87,67 +87,71 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                   ),
                 ),
-                SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        height: 3.h,
-                        color: CommonColors.blue,
-                      ),
-                      SizedBox(height: 20.h),
-                      Center(
-                        child: Text(
-                          'Nudron IoT Solutions',
-                          style: GoogleFonts.roboto(
-                              fontSize: 37.minSp,
-                              fontWeight: FontWeight.bold,
-                              color: Provider.of<ThemeNotifier>(context)
-                                  .currentTheme
-                                  .loginTitleColor),
+                Scaffold(
+                  backgroundColor: Colors.transparent,
+                  resizeToAvoidBottomInset: true,
+                  body: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          height: 3.h,
+                          color: CommonColors.blue,
                         ),
-                      ),
-                      SizedBox(height: 10.h),
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 16.w),
-                        child: Center(
-                          child: Container(
-                            child: Text(
-                                "Welcome to Nudron's Water Metering Dashboard",
-                                textAlign: TextAlign.center,
-                                style: GoogleFonts.roboto(
-                                    fontSize: ThemeNotifier.medium.minSp,
-                                    color: Provider.of<ThemeNotifier>(context)
-                                        .currentTheme
-                                        .basicAdvanceTextColor)),
+                        SizedBox(height: 20.h),
+                        Center(
+                          child: Text(
+                            'Nudron IoT Solutions',
+                            style: GoogleFonts.roboto(
+                                fontSize: 37.minSp,
+                                fontWeight: FontWeight.bold,
+                                color: Provider.of<ThemeNotifier>(context)
+                                    .currentTheme
+                                    .loginTitleColor),
                           ),
                         ),
-                      ),
-                      SizedBox(height: 20.h),
-                      Center(
-                        child: ToggleButtonCustom(
-                          key: UniqueKey(),
-                          tabs: const ["SIGN IN", "REGISTER"],
-                          backgroundColor: null,
-                          selectedTextColor: Colors.white,
-                          unselectedTextColor:
-                              Provider.of<ThemeNotifier>(context)
-                                  .currentTheme
-                                  .basicAdvanceTextColor,
-                          index: NudronRandomStuff.isSignIn.value ? 0 : 1,
-                          onTap: (index) {
-                            setState(() {
-                              NudronRandomStuff.isSignIn.value = index == 0;
-                            });
-                          },
+                        SizedBox(height: 10.h),
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 16.w),
+                          child: Center(
+                            child: Container(
+                              child: Text(
+                                  "Welcome to Nudron's Water Metering Dashboard",
+                                  textAlign: TextAlign.center,
+                                  style: GoogleFonts.roboto(
+                                      fontSize: ThemeNotifier.medium.minSp,
+                                      color: Provider.of<ThemeNotifier>(context)
+                                          .currentTheme
+                                          .basicAdvanceTextColor)),
+                            ),
+                          ),
                         ),
-                      ),
-                      SizedBox(height: 40.h),
-                      IndexedStack(
-                        index: NudronRandomStuff.isSignIn.value ? 0 : 1,
-                        children: pages,
-                      ),
-                    ],
+                        SizedBox(height: 20.h),
+                        Center(
+                          child: ToggleButtonCustom(
+                            key: UniqueKey(),
+                            tabs: const ["SIGN IN", "REGISTER"],
+                            backgroundColor: null,
+                            selectedTextColor: Colors.white,
+                            unselectedTextColor:
+                                Provider.of<ThemeNotifier>(context)
+                                    .currentTheme
+                                    .basicAdvanceTextColor,
+                            index: NudronRandomStuff.isSignIn.value ? 0 : 1,
+                            onTap: (index) {
+                              setState(() {
+                                NudronRandomStuff.isSignIn.value = index == 0;
+                              });
+                            },
+                          ),
+                        ),
+                        SizedBox(height: 40.h),
+                        IndexedStack(
+                          index: NudronRandomStuff.isSignIn.value ? 0 : 1,
+                          children: pages,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],

@@ -147,7 +147,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
 
   static getCurrentMonth() {
     DateTime currentDate = DateTime.now();
-    return (currentDate.year - 2020) * 12 + currentDate.month;
+    return (currentDate.year - 2020) * 12 + currentDate.month - 1;
   }
 
   List<String> getMonthNumbers() {
@@ -172,8 +172,8 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     }
 
     // Calculate the year and month based on the parsed month number
-    int year = 2020 + (monthNum - 1) ~/ 12;
-    int month = (monthNum - 1) % 12 + 1;
+    int year = 2020 + (monthNum) ~/ 12;
+    int month = (monthNum) % 12;
 
     // Define month names
     List<String> monthNames = [
@@ -192,7 +192,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     ];
 
     // Convert to "Month-Year" format
-    return "${monthNames[month - 1]} $year";
+    return "${monthNames[month]} $year";
   }
 
   getFiltersAndSummaryForProject(String project) async {

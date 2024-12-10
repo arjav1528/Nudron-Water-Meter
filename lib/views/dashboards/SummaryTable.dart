@@ -26,78 +26,77 @@ class _SummaryTableState extends State<SummaryTable> {
         resizeToAvoidBottomInset: false,
         backgroundColor:
             Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
-        body: LayoutBuilder(builder: (context, constraints) {
-          print("SummaryTable: ${constraints.maxHeight}");
-          return Column(
-            children: [
-              Container(
-                height: 3.minSp,
-                color: CommonColors.green,
-              ),
-              SizedBox(
-                height: constraints.maxHeight - 3.minSp,
-                child: Center(
-                    child: Text("COMING SOON",
-                        style: GoogleFonts.roboto(
-                            fontSize: 20.sp,
-                            color: Provider.of<ThemeNotifier>(context)
-                                .currentTheme
-                                .noEntriesColor,
-                            fontWeight: FontWeight.w500))),
-              ),
-            ],
-          );
-        })
-        //TODO: UNCOMMENT THIS
-        // body: Column(
-        //   children: [
-        //     Container(
-        //       height: 3.minSp,
-        //       color: CommonColors.green,
-        //     ),
-        //     // CustomMonthDropdown at the top
-        //     const CustomMonthDropdown(),
-        //     Container(
-        //       height: 3.minSp,
-        //       color: CommonColors.green,
-        //     ),
-        //     const BillingFormula(),
-        //     Container(
-        //       height: 3.minSp,
-        //       color: CommonColors.green,
-        //     ),
-        //     // BlocBuilder takes the remaining space
-        //     Expanded(
-        //       child: BlocBuilder<DashboardBloc, DashboardState>(
-        //         buildWhen: (previous, current) {
-        //           if (current is RefreshSummaryPage ||
-        //               current is RefreshSummaryPage2) {
-        //             return true;
-        //           }
-        //           return false;
-        //         },
-        //         builder: (context, state) {
-        //           final data =
-        //               BlocProvider.of<DashboardBloc>(context).summaryData;
-        //
-        //           return DataGridWidget(
-        //             data: data,
-        //             key: UniqueKey(),
-        //             columnsToTakeHeaderWidthAndExtraPadding: {
-        //               0: 0,
-        //               1: 0,
-        //             },
-        //             frozenColumns: 2,
-        //           );
-        //         },
+        // body: LayoutBuilder(builder: (context, constraints) {
+        //   print("SummaryTable: ${constraints.maxHeight}");
+        //   return Column(
+        //     children: [
+        //       Container(
+        //         height: 3.minSp,
+        //         color: CommonColors.green,
         //       ),
-        //     ),
-        //     Container(
-        //       height: 3.h,
-        //       color: CommonColors.green,
-        //     ),
-        //   ],
-        // ),
+        //       SizedBox(
+        //         height: constraints.maxHeight - 3.minSp,
+        //         child: Center(
+        //             child: Text("COMING SOON",
+        //                 style: GoogleFonts.roboto(
+        //                     fontSize: 20.sp,
+        //                     color: Provider.of<ThemeNotifier>(context)
+        //                         .currentTheme
+        //                         .noEntriesColor,
+        //                     fontWeight: FontWeight.w500))),
+        //       ),
+        //     ],
+        //   );
+        // })
+        body: Column(
+          children: [
+            Container(
+              height: 3.minSp,
+              color: CommonColors.green,
+            ),
+            // CustomMonthDropdown at the top
+            const CustomMonthDropdown(),
+            Container(
+              height: 3.minSp,
+              color: CommonColors.green,
+            ),
+            const BillingFormula(),
+            Container(
+              height: 3.minSp,
+              color: CommonColors.green,
+            ),
+            // BlocBuilder takes the remaining space
+            Expanded(
+              child: BlocBuilder<DashboardBloc, DashboardState>(
+                buildWhen: (previous, current) {
+                  if (current is RefreshSummaryPage ||
+                      current is RefreshSummaryPage2) {
+                    return true;
+                  }
+                  return false;
+                },
+                builder: (context, state) {
+                  final data =
+                      BlocProvider.of<DashboardBloc>(context).summaryData;
+
+                  return DataGridWidget(
+                    data: data,
+                    key: UniqueKey(),
+                    columnsToTakeHeaderWidthAndExtraPadding: {
+                      0: 0,
+                      1: 0,
+                    },
+                    frozenColumns: 2,
+                  );
+                },
+              ),
+            ),
+            Container(
+              height: 3.h,
+              color: CommonColors.green,
+            ),
+          ],
+        ),
         );
   }
 }

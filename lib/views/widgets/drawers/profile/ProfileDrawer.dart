@@ -297,10 +297,6 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                                             // isEditable: false,
                                             initialSelection:
                                                 _phoneController.text,
-                                            allowedCountryCodes: const [
-                                              'IN',
-                                              'GB'
-                                            ],
                                           ),
                                         ),
                                       ),
