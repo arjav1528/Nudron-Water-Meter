@@ -48,9 +48,7 @@ class LoginPostRequests {
         }
       } catch (e) {
         // print("Failed to check for update: $e");
-        await deleteStoredData();
-        mainNavigatorKey.currentState
-            ?.pushNamedAndRemoveUntil('/login', (route) => false);
+        await deleteDataAndLogout();
         throw CustomException(
             "Redirecting to login page.. Please update app and login again");
       }
@@ -91,7 +89,7 @@ class LoginPostRequests {
 
   static Future<void> checkLogin() async {
     try {
-      String a = await LoginPostRequests.getAccessToken();
+      await getAccessToken2();
       await refreshListeners();
       isLoggedIn = true;
     } catch (e) {
@@ -99,18 +97,23 @@ class LoginPostRequests {
     }
   }
 
-  static Future<String> getAccessToken() async {
-    if (kDebugMode) print("Getting access token");
-    String? accessToken = await secureStorage.read(key: 'access_token');
-    if (accessToken == null || isTokenExpired(accessToken)) {
-      if (kDebugMode) print("Access token expired");
-      String? refreshToken = await getRefreshToken();
-      if (refreshToken == null) {
-        throw CustomException('Please login again');
+  static Future<String?> getAccessToken2() async {
+    try {
+      String? accessToken = await secureStorage.read(key: 'access_token');
+      if (accessToken == null || isTokenExpired(accessToken)) {
+        return await getNewAccessToken();
+      } else if (isTokenExpiring(accessToken)) {
+        //refresh in 10 seconds
+        Future.delayed(const Duration(seconds: 10), () async {
+          await getNewAccessToken();
+        });
+        return accessToken;
       }
-      return await getNewAccessToken(refreshToken);
+      return accessToken;
+    } catch (e) {
+      await deleteDataAndLogout();
+      throw CustomException('Please login again');
     }
-    return accessToken;
   }
 
   static DateTime getExpiryTime(String accessToken) {
@@ -127,8 +130,14 @@ class LoginPostRequests {
 
   static bool isTokenExpired(String accessToken) {
     DateTime expiryDateTime = getExpiryTime(accessToken);
-    DateTime now = DateTime.now().toUtc();
-    return now.add(const Duration(minutes: 5)).isAfter(expiryDateTime);
+    DateTime now = DateTime.now().toUtc(); // use UTC time for comparisons
+    return now.add(const Duration(seconds: 30)).isAfter(expiryDateTime);
+  }
+
+  static bool isTokenExpiring(String accessToken) {
+    DateTime expiryDateTime = getExpiryTime(accessToken);
+    DateTime now = DateTime.now().toUtc(); // use UTC time for comparisons
+    return now.add(const Duration(minutes: 30)).isAfter(expiryDateTime);
   }
 
   static Future<String?> getRefreshToken() async {
@@ -248,10 +257,18 @@ class LoginPostRequests {
   /// getNewAccessToken function
   /// Stores new access_token and refresh_token using Flutter Secure Storage if successful,
   /// otherwise throws an CustomException
-  static Future<String> getNewAccessToken(String refToken) async {
-    if (kDebugMode) print("Before updateApp");
+  static Future<String> getNewAccessToken() async {
+    String? accessToken = await secureStorage.read(key: 'access_token');
+    if (accessToken != null && !isTokenExpiring(accessToken)) {
+      return accessToken;
+    }
+
     await updateApp();
-    if (kDebugMode) print("Getting new access token");
+    String? refToken = await getRefreshToken();
+    if (refToken == null) {
+      throw CustomException('Please login again');
+    }
+
     final body = '04$refToken';
     final response = await _makeRequest(body);
     final splitResponse = response.split('|');
@@ -261,6 +278,7 @@ class LoginPostRequests {
       await secureStorage.write(key: 'access_token', value: splitResponse[0]);
       await secureStorage.write(key: 'refresh_token', value: splitResponse[1]);
       DashboardBloc.toUpdateProfile.notifyListeners();
+
       return splitResponse[0];
     } else {
       throw CustomException('Unexpected response');
@@ -405,6 +423,12 @@ class LoginPostRequests {
     }
   }
 
+  static Future<void> deleteDataAndLogout() async {
+    await deleteStoredData();
+    mainNavigatorKey.currentState
+        ?.pushNamedAndRemoveUntil('/login', (route) => false);
+  }
+
   /// logout function
   /// Returns: timestamp if successful, otherwise throws an CustomException
   static Future<int> logout() async {
@@ -417,9 +441,7 @@ class LoginPostRequests {
     if (response == '0') {
       throw CustomException('Error processing request');
     }
-    await deleteStoredData();
-    mainNavigatorKey.currentState
-        ?.pushNamedAndRemoveUntil('/login', (route) => false);
+    await deleteDataAndLogout();
     return int.parse(response);
   }
 
@@ -431,9 +453,7 @@ class LoginPostRequests {
     if (response == '0') {
       throw CustomException('Error processing request');
     }
-    await deleteStoredData();
-    mainNavigatorKey.currentState
-        ?.pushNamedAndRemoveUntil('/login', (route) => false);
+    await deleteDataAndLogout();
     return int.parse(response);
   }
 
@@ -444,7 +464,7 @@ class LoginPostRequests {
     if (connectivityResult == ConnectivityResult.none) {
       throw CustomException('No internet connection');
     }
-    final jwt = (url == au3Url) ? await getAccessToken() : null;
+    final jwt = (url == au3Url) ? await getAccessToken2() : null;
     String userAgent = await DeviceInfoUtil.getUserAgent();
 
     final headers = {
@@ -483,11 +503,8 @@ class LoginPostRequests {
         }
         return resp;
       } else if (response.statusCode == 401 || response.statusCode == 403) {
-        await deleteStoredData();
-        mainNavigatorKey.currentState
-            ?.pushNamedAndRemoveUntil('/login', (route) => false);
-        throw CustomException(response.reasonPhrase ??
-            "Redirecting to login page..Please login again");
+        await deleteDataAndLogout();
+        throw CustomException('Redirecting to login page.. Please login again');
       } else {
         String responseBody = await response.stream.bytesToString();
         print(responseBody);

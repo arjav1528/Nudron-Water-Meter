@@ -174,7 +174,7 @@ class DataPostRequests {
     if (connectivityResult.contains(ConnectivityResult.none)) {
       throw CustomException('No internet connection');
     }
-    final jwt = await LoginPostRequests.getAccessToken();
+    final jwt = await LoginPostRequests.getAccessToken2();
     String userAgent = await DeviceInfoUtil.getUserAgent();
     final headers = {
       'User-Agent': userAgent,
@@ -209,11 +209,8 @@ class DataPostRequests {
         }
         return resp;
       } else if (response.statusCode == 401 || response.statusCode == 403) {
-        await LoginPostRequests.deleteStoredData();
-        mainNavigatorKey.currentState
-            ?.pushNamedAndRemoveUntil('/login', (route) => false);
-        throw CustomException(response.reasonPhrase ??
-            'Redirecting to login page..Please login again');
+        await LoginPostRequests.deleteDataAndLogout();
+        throw CustomException('Redirecting to login page..Please login again');
       } else {
         String responseBody = await response.stream.bytesToString();
         if (kDebugMode) {
