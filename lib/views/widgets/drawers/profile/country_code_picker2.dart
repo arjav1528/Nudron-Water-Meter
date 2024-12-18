@@ -27,7 +27,7 @@ class CountryCodePicker2 extends StatefulWidget {
     required this.getPhoneNumberWithoutCountryCode,
     this.isEditable = true,
     this.dropDownColor = Colors.white,
-  }): super(key: key);
+  }) : super(key: key);
 
   @override
   _CountryCodePicker2State createState() => _CountryCodePicker2State();
@@ -38,11 +38,12 @@ class _CountryCodePicker2State extends State<CountryCodePicker2> {
   List<CountryCode> allowedCountries = [];
   OverlayEntry? _overlayEntry;
   final LayerLink _layerLink = LayerLink();
+  List<String> priorityCountryCodes = ["IN", "GB", "SG", "MY"];
 
   refresh(String selection) {
     print('refreshing');
     selectedItem = allowedCountries.firstWhere(
-          (country) => selection.startsWith(country.code!),
+      (country) => selection.startsWith(country.code!),
       orElse: () => allowedCountries.first,
     );
     print('selectedItem: $selectedItem');
@@ -52,16 +53,33 @@ class _CountryCodePicker2State extends State<CountryCodePicker2> {
         selectedItem!.dialCode!.length < selection.length
             ? selection.substring(selectedItem!.dialCode!.length)
             : '');
-    if(mounted) setState(() {});
+    if (mounted) setState(() {});
   }
 
   @override
   void initState() {
     super.initState();
-    //TODO: CHECK COUNTRIES
-    allowedCountries = ["IN", "GB", "SG","MY"]
+    // Convert the top countries to a list of CountryCode objects
+    List<CountryCode> priorityCountries = priorityCountryCodes
         .map((countryCode) => CountryCode.fromCountryCode(countryCode))
         .toList();
+
+    // Convert all countries to a list of CountryCode objects
+    List<CountryCode> allCountries = codes.map((country) {
+      return CountryCode(
+        name: country['name'],
+        code: country['code'],
+        dialCode: country['dial_code'],
+      );
+    }).toList();
+
+    // Filter out the priority countries from the all countries list
+    List<CountryCode> otherCountries = allCountries
+        .where((country) => !priorityCountryCodes.contains(country.code))
+        .toList();
+
+    // Combine the lists with priority countries first, followed by others
+    allowedCountries = [...priorityCountries, ...otherCountries];
     refresh(widget.initialSelection);
     if (widget.refreshPhoneCode != null) {
       widget.refreshPhoneCode!.addListener(() {
@@ -108,6 +126,7 @@ class _CountryCodePicker2State extends State<CountryCodePicker2> {
             color: widget.dropDownColor,
             elevation: 4.0,
             child: Container(
+              height: 200.h,
               child: ListView(
                 padding: EdgeInsets.zero,
                 shrinkWrap: true,
@@ -121,7 +140,10 @@ class _CountryCodePicker2State extends State<CountryCodePicker2> {
   }
 
   List<Widget> _buildDropdownItems() {
-    return allowedCountries.map((country) {
+    List<Widget> dropdownItems = [];
+
+    // Helper function to create a dropdown item
+    Widget buildDropdownItem(CountryCode country) {
       return GestureDetector(
         onTap: () {
           setState(() {
@@ -136,18 +158,14 @@ class _CountryCodePicker2State extends State<CountryCodePicker2> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              if (country.flagUri != null)
-                Container(
-                  // color: Colors.blue,
-                  child: Image.asset(
-                    country.flagUri!,
-                    package: 'country_code_picker',
-                    width: 20,
-                  ),
-                ),
-              // const SizedBox(width: 8.0),
               Container(
-                // color: Colors.black,
+                child: Image.asset(
+                  'flags/${country.code!.toLowerCase()}.png',
+                  package: 'country_code_picker',
+                  width: 20,
+                ),
+              ),
+              Container(
                 child: Text(country.dialCode ?? '',
                     style: GoogleFonts.roboto(
                       fontSize: ThemeNotifier.medium.minSp,
@@ -160,8 +178,29 @@ class _CountryCodePicker2State extends State<CountryCodePicker2> {
           ),
         ),
       );
-    }).toList();
+    }
+
+    // Add priority countries
+    dropdownItems.addAll(
+      allowedCountries.sublist(0, priorityCountryCodes.length).map(buildDropdownItem),
+    );
+
+    // Add divider after priority countries
+    dropdownItems.add(
+      Container(
+        height: 1.minSp,
+        color: Provider.of<ThemeNotifier>(context).currentTheme.textfieldTextColor,
+      ),
+    );
+
+    // Add the remaining countries
+    dropdownItems.addAll(
+      allowedCountries.sublist(priorityCountryCodes.length).map(buildDropdownItem),
+    );
+
+    return dropdownItems;
   }
+
 
   @override
   Widget build(BuildContext context) {
@@ -177,9 +216,8 @@ class _CountryCodePicker2State extends State<CountryCodePicker2> {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8.0),
               child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
-                if (selectedItem?.flagUri != null)
                   Image.asset(
-                    selectedItem!.flagUri!,
+                    'flags/${selectedItem?.code!.toLowerCase()}.png',
                     package: 'country_code_picker',
                     width: 20,
                   ),

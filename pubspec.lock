@@ -108,10 +108,9 @@ packages:
   country_code_picker:
     dependency: "direct main"
     description:
-      name: country_code_picker
-      sha256: "92818885f0e47486539f80463b66f649970506a91dd3c0731ca3ba5308324a4d"
-      url: "https://pub.dev"
-    source: hosted
+      path: "local_packages/country_code_picker"
+      relative: true
+    source: path
     version: "3.0.0"
   crypto:
     dependency: transitive

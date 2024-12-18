@@ -47,7 +47,9 @@ dependencies:
   flutter_switch: ^0.3.2
   dropdown_button2:
     path: ./local_packages/dropdown_button2
-  country_code_picker: ^3.0.0
+  country_code_picker:
+    path: ./local_packages/country_code_picker
+
   flutter_bloc: ^8.1.5
   flutter_svg: ^2.0.10+1
   vibration: ^2.0.0
