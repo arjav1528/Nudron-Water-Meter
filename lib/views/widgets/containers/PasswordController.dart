@@ -8,8 +8,8 @@ import 'customTextField.dart';
 class PasswordTextField extends StatefulWidget {
   const PasswordTextField(
       {super.key,
-      required this.controller,
-      this.hint = 'Enter Password',
+        required this.controller,
+        this.hint = 'Enter Password',
       });
 
   final ObscuringTextEditingController controller;
@@ -70,8 +70,8 @@ class ObscuringTextEditingController extends TextEditingController {
   @override
   TextSpan buildTextSpan(
       {required BuildContext context,
-      TextStyle? style,
-      required bool withComposing}) {
+        TextStyle? style,
+        required bool withComposing}) {
     var displayValue = isObscuring ? '•' * text.length : text;
     if (!value.composing.isValid || !withComposing) {
       return TextSpan(style: style, text: displayValue);

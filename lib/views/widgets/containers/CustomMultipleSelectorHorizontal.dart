@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_breadcrumb/flutter_breadcrumb.dart';
@@ -316,14 +317,22 @@ class _DropdownContentState extends State<DropdownContent> {
       children: [
         SizedBox(height: 12.h),
         for (int index = 0; index < levels.length; index++)
-          Padding(
-            padding: EdgeInsets.symmetric(vertical: 8.h),
-            child: CustomDropdownButton2(
-              fieldName: levels[index],
-              value: selectedFilters[index],
-              items: _getItemsForLevel(index, projects),
-              onChanged: (value) => _onFilterChanged(index, value),
-            ),
+          Builder(
+            builder: (context) {
+              var items = _getItemsForLevel(index, projects);
+              if(kDebugMode) {
+                print("Items for level $index: $items");
+              }
+              return Padding(
+                padding: EdgeInsets.symmetric(vertical: 8.h),
+                child: CustomDropdownButton2(
+                  fieldName: levels[index],
+                  value: selectedFilters[index],
+                  items: items,
+                  onChanged: (value) => _onFilterChanged(index, value),
+                ),
+              );
+            }
           ),
         SizedBox(height: 20.h),
         Row(
@@ -351,6 +360,9 @@ class _DropdownContentState extends State<DropdownContent> {
 
     // If the first filter (project) changes, load the new project data asynchronously
     if (index == 0) {
+      if(kDebugMode) {
+        print("Selected project: $value, index: $index");
+      }
       try {
         // Show loader while fetching new data
         filterData = await LoaderUtility.showLoader(
@@ -363,6 +375,9 @@ class _DropdownContentState extends State<DropdownContent> {
           levels = ['Project', ...?filterData?.levels];
           selectedFilters = [value, ...List.filled(levels.length - 1, null)];
         });
+        if(kDebugMode) {
+          print("New levels and selected filters: $levels, $selectedFilters");
+        }
       } catch (e) {
         // Handle errors
         CustomAlert.showCustomScaffoldMessenger(
@@ -372,6 +387,9 @@ class _DropdownContentState extends State<DropdownContent> {
         );
       }
     } else {
+      if(kDebugMode) {
+        print("index not zero Selected filter: $value, index: $index");
+      }
       if (value == "-") {
         value = null;
       }
@@ -409,6 +427,9 @@ class _DropdownContentState extends State<DropdownContent> {
       return projects;
     } else {
       var items = _getFilterItems(level);
+      if(kDebugMode) {
+        print("get filter Items: $items");
+      }
       if (items.isNotEmpty) {
         items = ["-", ...items];
       }

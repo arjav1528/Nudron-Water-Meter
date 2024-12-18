@@ -298,7 +298,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   selectProject(int selectedIndex) async {
     if (selectedIndex < projects.length && selectedIndex >= 0) {
       if (projects[selectedIndex] == currentFilters.firstOrNull) {
-        return null;
+        return filterData;
       }
       return await getFiltersAndSummaryForProject(projects[selectedIndex]);
     }
