@@ -6,11 +6,9 @@ import '../../../theme/theme2.dart';
 import 'customTextField.dart';
 
 class PasswordTextField extends StatefulWidget {
-  const PasswordTextField(
-      {super.key,
-        required this.controller,
-        this.hint = 'Enter Password',
-      });
+  PasswordTextField(
+      {Key? key, required this.controller, this.hint = 'Enter Password'})
+      : super(key: key);
 
   final ObscuringTextEditingController controller;
   final String hint;
@@ -20,17 +18,27 @@ class PasswordTextField extends StatefulWidget {
 }
 
 class _PasswordTextFieldState extends State<PasswordTextField> {
-  bool obscureText = true;
 
   @override
   void initState() {
     super.initState();
+    // Add a listener to update the state when the obscuring changes
+    widget.controller.addListener(_updateObscureText);
+  }
+
+  @override
+  void dispose() {
+    // Remove the listener to prevent memory leaks
+    widget.controller.removeListener(_updateObscureText);
+    super.dispose();
+  }
+
+  void _updateObscureText() {
+    setState(() {}); // Trigger a rebuild to reflect the updated obscure state
   }
 
   void _toggleObscureText() {
-    setState(() {
-      widget.controller.changeObscuringText();
-    });
+    widget.controller.changeObscuringText();
   }
 
   @override
@@ -43,7 +51,7 @@ class _PasswordTextFieldState extends State<PasswordTextField> {
       autocorrect: false,
       suffixIcon: IconButton(
         icon: Icon(
-          obscureText ? Icons.visibility : Icons.visibility_off,
+          widget.controller.isObscuring ? Icons.visibility : Icons.visibility_off,
           color: Provider.of<ThemeNotifier>(context)
               .currentTheme
               .textfieldHintColor,
@@ -54,6 +62,7 @@ class _PasswordTextFieldState extends State<PasswordTextField> {
     );
   }
 }
+
 
 class ObscuringTextEditingController extends TextEditingController {
   bool isObscuring = true;
