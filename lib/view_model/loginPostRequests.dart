@@ -98,19 +98,40 @@ class LoginPostRequests {
   }
 
   static Future<String?> getAccessToken2() async {
+    if(kDebugMode) {
+      print("Getting access token2");
+    }
     try {
       String? accessToken = await secureStorage.read(key: 'access_token');
       if (accessToken == null || isTokenExpired(accessToken)) {
-        return await getNewAccessToken();
+        if(kDebugMode) {
+          print("access token2 expired. getting new");
+        }
+        return getNewAccessToken();
       } else if (isTokenExpiring(accessToken)) {
         //refresh in 10 seconds
+        if(kDebugMode) {
+          print("not yet expired but expiring. will get after 10s.");
+        }
+        print("Start");
         Future.delayed(const Duration(seconds: 10), () async {
+          if(kDebugMode) {
+            print("Getting access token2 after 10s.");
+          }
           await getNewAccessToken();
         });
+        if(kDebugMode) {
+          print("returned old access token2");
+        }
         return accessToken;
+      }
+      if(kDebugMode) {
+        print("access token2 fine. returning.");
       }
       return accessToken;
     } catch (e) {
+      if(kDebugMode)
+      print(e);
       await deleteDataAndLogout();
       throw CustomException('Please login again');
     }
@@ -130,13 +151,22 @@ class LoginPostRequests {
 
   static bool isTokenExpired(String accessToken) {
     DateTime expiryDateTime = getExpiryTime(accessToken);
-    DateTime now = DateTime.now().toUtc(); // use UTC time for comparisons
+    // print("Expiry time");
+    // print(expiryDateTime);
+    DateTime now = DateTime.now(); // use UTC time for comparisons
     return now.add(const Duration(seconds: 30)).isAfter(expiryDateTime);
   }
 
   static bool isTokenExpiring(String accessToken) {
+    // return true;
     DateTime expiryDateTime = getExpiryTime(accessToken);
-    DateTime now = DateTime.now().toUtc(); // use UTC time for comparisons
+    DateTime now = DateTime.now(); // use UTC time for comparisons
+    // print("Now");
+    // print(now);
+    // print("Expiry time");
+    // print(expiryDateTime);
+    // print("Now +59");
+    // print(now.add(const Duration(minutes: 59)));
     return now.add(const Duration(minutes: 30)).isAfter(expiryDateTime);
   }
 

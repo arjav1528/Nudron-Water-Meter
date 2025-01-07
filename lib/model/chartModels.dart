@@ -12,6 +12,13 @@ class NudronChartMap {
     selectedMonth.value = -1;
   }
 
+   printClass()
+  {
+    print('selectedMonth: ${selectedMonth.value}');
+    print('DataMap: $_dataMap');
+    print('Headers: $headers');
+  }
+
   static getMonthNumberFromName(String month) {
     return DateFormat.MMM().parse(month).month;
   }

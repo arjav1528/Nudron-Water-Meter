@@ -176,6 +176,7 @@ class _MonthlyChartState extends State<MonthlyChart> {
   }
 
   void _getSeriesMonthly(NudronChartMap dataMap) {
+    // print(dataMap.printClass());
     List<CartesianSeries<Entries, String>> series = [];
     String currentMonth = DateFormat('MM').format(DateTime.now());
 
@@ -331,6 +332,8 @@ class _MonthlyChartState extends State<MonthlyChart> {
 
   @override
   Widget build(BuildContext context) {
+    print("Monthly chart building");
+    print(monthlySeries);
     return BasicChart(
       series: monthlySeries,
       onSaveChart: widget.onSaveChart,
@@ -531,6 +534,7 @@ class _DailyChartState extends State<DailyChart> {
     // Generate the series for each year
     int seriesIndex = 0;
     allEntries.forEach((year, entries) {
+      print("Adding column series");
       // Column series for alerts
       series.add(ColumnSeries<Entries, String>(
         animationDuration: animationDuration,
