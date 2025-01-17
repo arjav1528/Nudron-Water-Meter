@@ -136,7 +136,7 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
     CommonColors.blue2
   ];
 
-  List<String> bottomNavTabs = ['trends1', 'summary1', 'profile1'];
+  List<String> bottomNavTabs = ['trends', 'summary', 'profile'];
   List<IconData> bottomNavTabsIcons = [
     Icons.trending_up,
     Icons.summarize,
@@ -208,8 +208,7 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
                               ),
                               Text(
                                 bottomNavTabs[index][0].toUpperCase() +
-                                    bottomNavTabs[index].substring(
-                                        1, bottomNavTabs[index].length - 1),
+                                    bottomNavTabs[index].substring(1),
                                 style: GoogleFonts.roboto(
                                   color: currentPositionOfBottomNav == index
                                       ? selectedColor[index]
