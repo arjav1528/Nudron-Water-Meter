@@ -136,7 +136,12 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
     CommonColors.blue2
   ];
 
-  List<String> bottomNavTabs = ['trends', 'summary', 'profile'];
+  List<String> bottomNavTabs = ['trends1', 'summary1', 'profile1'];
+  List<IconData> bottomNavTabsIcons = [
+    Icons.trending_up,
+    Icons.summarize,
+    Icons.person
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -181,6 +186,16 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
+                              // Icon(
+                              //   bottomNavTabsIcons[index],
+                              //   color: currentPositionOfBottomNav == index
+                              //       ? selectedColor[index]
+                              //       : Provider.of<ThemeNotifier>(context)
+                              //           .currentTheme
+                              //           .inactiveBottomNavbarIconColor,
+                              //   size: 45.minSp,
+                              //   fill: 0.0,
+                              // ),
                               SvgPicture.asset(
                                 "assets/icons/${bottomNavTabs[index]}.svg",
                                 color: currentPositionOfBottomNav == index
@@ -188,24 +203,23 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
                                     : Provider.of<ThemeNotifier>(context)
                                         .currentTheme
                                         .inactiveBottomNavbarIconColor,
-                                width: 41.24.minSp,
-                                height: 60.minSp,
+                                width: 45.minSp,
+                                height: 45.minSp,
                               ),
-                              // SizedBox(height: 0.minSp),
-                              // Text(
-                              //   bottomNavTabs[index],
-                              //   style: GoogleFonts.roboto(
-                              //     color: currentPositionOfBottomNav ==
-                              //             index
-                              //         ? selectedColor[index]
-                              //         : Provider.of<ThemeNotifier>(
-                              //                 context)
-                              //             .currentTheme
-                              //             .inactiveBottomNavbarIconColor,
-                              //     fontSize: 13.minSp,
-                              //     fontWeight: FontWeight.w400,
-                              //   ),
-                              // ),
+                              Text(
+                                bottomNavTabs[index][0].toUpperCase() +
+                                    bottomNavTabs[index].substring(
+                                        1, bottomNavTabs[index].length - 1),
+                                style: GoogleFonts.roboto(
+                                  color: currentPositionOfBottomNav == index
+                                      ? selectedColor[index]
+                                      : Provider.of<ThemeNotifier>(context)
+                                          .currentTheme
+                                          .inactiveBottomNavbarIconColor,
+                                  fontSize: 16.minSp,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
                             ],
                           ));
                     },

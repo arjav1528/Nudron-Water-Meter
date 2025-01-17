@@ -191,12 +191,20 @@ class _MonthlyChartState extends State<MonthlyChart> {
     // Collect data entries for all years without adding missing months
     for (int year in years) {
       List<Entries> monthlyEntries = [];
-
+      int check = 0;
       for (int month = 1; month <= 12; month++) {
         var monthData = dataMap.getMonthDataChart(year, month);
         String monthLabel = NudronChartMap.getMonthName(month) +
             (month == int.parse(currentMonth) ? "*" : "");
-
+        if (monthData != null && check == 0 && month != 1) {
+          monthlyEntries.add(Entries(
+            alerts: 0,
+            usages: 0,
+            x: NudronChartMap.getPreviousMonthName(month).substring(0, 3),
+            x2: NudronChartMap.getYearOfPreviousMonth(month, year),
+          ));
+          check++;
+        }
         if (monthData != null) {
           // Add data if available
           monthlyEntries.add(Entries(
@@ -286,7 +294,24 @@ class _MonthlyChartState extends State<MonthlyChart> {
         markerSettings: MarkerSettings(isVisible: false), // No marker
       ));
     }
+    // series.add(ColumnSeries(
+    //   animationDuration: animationDuration,
+    //   onPointDoubleTap: (ChartPointDetails details) async {
+    //     final selectedMonthLabel = details.dataPoints![details.pointIndex!].x;
+    //     final monthName = selectedMonthLabel.replaceAll('*', '').trim();
+    //     int selectedMonth = NudronChartMap.getMonthNumberFromName(monthName);
+    //     widget.onMonthSelected(selectedMonth);
+    //   },
+    //   dataSource: [Entries(alerts: 0, usages: 0, x: 'Jan', x2: '2024')],
+    //   xValueMapper: (Entries data, _) => data.x,
+    //   yValueMapper: (Entries data, _) => data.alerts,
+    //   name: getLabelName(2024, true, widget.isFullScreen),
+    //   yAxisName: 'alert',
+    //   color: listOfBarColor[colorIndex % listOfBarColor.length],
+    //   // width: (allEntries.length == 1) ? 0.04 : 0.7,
+    // ));
     // Generate the series from the allEntries map
+
     allEntries.forEach((year, entries) {
       series.add(ColumnSeries<Entries, String>(
         animationDuration: animationDuration,
@@ -302,7 +327,12 @@ class _MonthlyChartState extends State<MonthlyChart> {
         name: getLabelName(year, true, widget.isFullScreen),
         yAxisName: 'alert',
         color: listOfBarColor[colorIndex % listOfBarColor.length],
+        // width: (allEntries.length == 1) ? 0.04 : 0.7,
       ));
+      colorIndex++;
+    });
+
+    allEntries.forEach((year, entries) {
       series.add(LineSeries<Entries, String>(
         animationDuration: animationDuration,
         markerSettings: MarkerSettings(
@@ -315,7 +345,7 @@ class _MonthlyChartState extends State<MonthlyChart> {
           int selectedMonth = NudronChartMap.getMonthNumberFromName(monthName);
           widget.onMonthSelected(selectedMonth);
         },
-        dataSource: entries,
+        dataSource: (entries.length == 1) ? entries : entries.sublist(1),
         xValueMapper: (Entries data, _) => data.x,
         yValueMapper: (Entries data, _) => data.usages,
         yAxisName: 'waterUsage',
@@ -323,6 +353,18 @@ class _MonthlyChartState extends State<MonthlyChart> {
         color: listOfLineColor[colorIndex % listOfLineColor.length],
       ));
       colorIndex++;
+    });
+
+    print('All Entries:');
+    allEntries.forEach((year, entries) {
+      print('Year: $year');
+      for (var entry in entries) {
+        print('  $entry');
+        print(entry.usages);
+        print(entry.alerts);
+        print(entry.x);
+        print(entry.x2);
+      }
     });
 
     setState(() {
@@ -334,6 +376,21 @@ class _MonthlyChartState extends State<MonthlyChart> {
   Widget build(BuildContext context) {
     print("Monthly chart building");
     print(monthlySeries);
+    for (var series in monthlySeries) {
+      int i = 1;
+      print('$series');
+      for (var entry in series.dataSource!) {
+        print('  --------------');
+        print('   $entry');
+        print('   $i');
+        print('    ${entry.x}');
+        print('    ${entry.x2}');
+        print('    ${entry.usages}');
+        print('    ${entry.alerts}');
+
+        i++;
+      }
+    }
     return BasicChart(
       series: monthlySeries,
       onSaveChart: widget.onSaveChart,
@@ -476,7 +533,8 @@ class _DailyChartState extends State<DailyChart> {
     for (int year in dataMap.getYearKeys()) {
       List<Entries> yearEntries = [];
       for (int day = 1; day <= DateTime(year, indexMonth + 1, 0).day; day++) {
-        String dayLabel=day.toString()+((currentMonth==indexMonth && currentDay==day)?'*':'');
+        String dayLabel = day.toString() +
+            ((currentMonth == indexMonth && currentDay == day) ? '*' : '');
 
         NudronChartData2? dayData =
             dataMap.getDayDataChart(year, indexMonth, day);
@@ -506,7 +564,8 @@ class _DailyChartState extends State<DailyChart> {
     if (allEntries.isNotEmpty) {
       List<Entries> dummyEntries = [];
       for (int day = 1; day <= maxDays; day++) {
-        String dayLabel=day.toString()+((currentMonth==indexMonth && currentDay==day)?'*':'');
+        String dayLabel = day.toString() +
+            ((currentMonth == indexMonth && currentDay == day) ? '*' : '');
 
         dummyEntries.add(Entries(
           alerts: 0,
@@ -545,7 +604,10 @@ class _DailyChartState extends State<DailyChart> {
         yAxisName: 'alert',
         name: getLabelName(year, true, widget.isFullScreen),
       ));
-
+      seriesIndex++;
+    });
+    seriesIndex = 0;
+    allEntries.forEach((year, entries) {
       // Line series for usages
       series.add(LineSeries<Entries, String>(
         animationDuration: animationDuration,
@@ -934,8 +996,10 @@ class BasicChart extends StatelessWidget {
                                 // plotOffset: 10,
 
                                 // placeLabelsNearAxisLine: true,
-                                initialVisibleMinimum:
-                                    isFullScreen ? null : -0.5,
+                                initialVisibleMinimum: isFullScreen
+                                    ? null
+                                    : (series.isNotEmpty ? -0.5 : 0),
+
                                 // labelAlignment: LabelAlignment.start,
                                 initialVisibleMaximum: isFullScreen
                                     ? null

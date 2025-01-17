@@ -12,8 +12,7 @@ class NudronChartMap {
     selectedMonth.value = -1;
   }
 
-   printClass()
-  {
+  printClass() {
     print('selectedMonth: ${selectedMonth.value}');
     print('DataMap: $_dataMap');
     print('Headers: $headers');
@@ -27,7 +26,42 @@ class NudronChartMap {
     return _dataMap.keys.toList();
   }
 
- static String getMonthName(int month) {
+  static String getPreviousMonthName(int month) {
+    List<String> monthNames = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December'
+    ];
+
+    if (month < 1 || month > 12) {
+      throw ArgumentError('Invalid month. Month should be between 1 and 12.');
+    }
+    int previousMonth = (month == 1) ? 12 : month - 1;
+
+    return monthNames[previousMonth - 1];
+  }
+
+  static String getYearOfPreviousMonth(int month, int year) {
+    if (month < 1 || month > 12) {
+      throw ArgumentError('Invalid month. Month should be between 1 and 12.');
+    }
+
+    if (month == 1) {
+      return (year - 1).toString();
+    }
+    return year.toString();
+  }
+
+  static String getMonthName(int month) {
     DateTime date = DateTime(2020, month, 1);
     return DateFormat.MMM().format(date);
   }
