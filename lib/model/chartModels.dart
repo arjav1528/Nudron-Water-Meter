@@ -26,6 +26,34 @@ class NudronChartMap {
     return _dataMap.keys.toList();
   }
 
+  static String getPreviousDate(int day, int month) {
+    if (month < 1 || month > 12) {
+      throw ArgumentError('Invalid month. Month should be between 1 and 12.');
+    }
+    if (day < 1 || day > 31) {
+      throw ArgumentError('Invalid day. Day should be between 1 and 31.');
+    }
+
+    List<int> daysInMonth = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+    bool isLeapYear(int year) {
+      return (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
+    }
+
+    int currentYear = DateTime.now().year;
+    if (isLeapYear(currentYear)) {
+      daysInMonth[1] = 29;
+    }
+
+    if (day > 1) {
+      return '${day - 1}';
+    } else {
+      int previousMonth = month == 1 ? 12 : month - 1;
+      int previousDay = daysInMonth[previousMonth - 1];
+      return previousDay.toString();
+    }
+  }
+
   static String getPreviousMonthName(int month) {
     List<String> monthNames = [
       'January',

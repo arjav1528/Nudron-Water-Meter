@@ -207,9 +207,9 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
                                 height: 45.minSp,
                               ),
                               Text(
-                                bottomNavTabs[index][0].toUpperCase() +
-                                    bottomNavTabs[index].substring(1),
-                                style: GoogleFonts.roboto(
+                                bottomNavTabs[index].toUpperCase()
+                                    ,
+                                style: GoogleFonts.robotoMono(
                                   color: currentPositionOfBottomNav == index
                                       ? selectedColor[index]
                                       : Provider.of<ThemeNotifier>(context)

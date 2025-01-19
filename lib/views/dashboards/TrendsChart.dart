@@ -532,12 +532,22 @@ class _DailyChartState extends State<DailyChart> {
 
     for (int year in dataMap.getYearKeys()) {
       List<Entries> yearEntries = [];
+      var check = 0;
       for (int day = 1; day <= DateTime(year, indexMonth + 1, 0).day; day++) {
         String dayLabel = day.toString() +
             ((currentMonth == indexMonth && currentDay == day) ? '*' : '');
 
         NudronChartData2? dayData =
             dataMap.getDayDataChart(year, indexMonth, day);
+        if (dayData != null && check == 0 && day != 1) {
+          yearEntries.add(Entries(
+            alerts: 0,
+            usages: 0,
+            x: NudronChartMap.getPreviousDate(day, indexMonth),
+            x2: NudronChartMap.getYearOfPreviousMonth(indexMonth, year),
+          ));
+          check++;
+        } // TODO: Make the adjustment for daily data when only one data point is available
         // int todayDate=
         // String dayLabel = day.toString();
         if (dayData != null) {
@@ -552,6 +562,18 @@ class _DailyChartState extends State<DailyChart> {
           maxUsages = dayData.usage > maxUsages ? dayData.usage : maxUsages;
         }
       }
+
+      print('All Entries Daily:');
+      allEntries.forEach((year, entries) {
+        print('Year: $year');
+        for (var entry in entries) {
+          print('  $entry');
+          print(entry.usages);
+          print(entry.alerts);
+          print(entry.x);
+          print(entry.x2);
+        }
+      });
 
       if (yearEntries.isNotEmpty) {
         allEntries[year] = yearEntries;
@@ -611,7 +633,7 @@ class _DailyChartState extends State<DailyChart> {
       // Line series for usages
       series.add(LineSeries<Entries, String>(
         animationDuration: animationDuration,
-        dataSource: entries,
+        dataSource: (entries.length == 1) ? entries : entries.sublist(1),
         xValueMapper: (Entries data, _) => data.x,
         yValueMapper: (Entries data, _) => data.usages,
         markerSettings: MarkerSettings(
@@ -624,8 +646,26 @@ class _DailyChartState extends State<DailyChart> {
       ));
       seriesIndex++;
     });
+    // TODO: Make the adjustment for daily data when only one data point is available
 
     // Add a transparent series to ensure all days are shown
+    print("Daily chart building");
+    print(series);
+    for (var ser in series) {
+      int i = 1;
+      print('$ser');
+      for (var entry in ser.dataSource!) {
+        print('  --------------');
+        print('   $entry');
+        print('   $i');
+        print('    ${entry.x}');
+        print('    ${entry.x2}');
+        print('    ${entry.usages}');
+        print('    ${entry.alerts}');
+
+        i++;
+      }
+    }
 
     setState(() {
       isShowingState = true;
