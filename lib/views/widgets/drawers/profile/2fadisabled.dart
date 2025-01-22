@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:local_auth/local_auth.dart';
 import 'package:water_metering/main.dart';
+import 'package:water_metering/views/widgets/drawers/profile/ProfileDrawer.dart';
 import '../../../../bloc/dashboardBloc/dashboardBloc.dart';
 import '../../../../changeNotifiers/NudronChangeNotifiers.dart';
 import '../../../../theme/theme2.dart';
@@ -42,8 +44,7 @@ class _TwoFADisabledState extends State<TwoFADisabled> {
   }
 
   checkIfAlreadyEnabled() async {
-    if (NudronRandomStuff.isBiometricEnabled.value ||
-        NudronRandomStuff.isAuthEnabled.value) {
+    if (NudronRandomStuff.isAuthEnabled.value) {
       CustomAlert.showCustomScaffoldMessenger(mainNavigatorKey.currentContext!,
           "Authentication already enabled", AlertType.error);
       return true;
@@ -51,34 +52,34 @@ class _TwoFADisabledState extends State<TwoFADisabled> {
     return false;
   }
 
-  Future<void> enableBiometric() async {
-    BiometricHelper biometricHelper = BiometricHelper();
-    bool isSetup = await biometricHelper.isBiometricSetup();
-    if (isSetup) {
-      await biometricHelper.authenticateWithBiometrics().then((value) async {
-        if (value) {
-          await biometricHelper.toggleBiometric(true);
-          CustomAlert.showCustomScaffoldMessenger(
-              mainNavigatorKey.currentContext!,
-              "Biometric Authentication Enabled",
-              AlertType.success);
-        } else {
-          CustomAlert.showCustomScaffoldMessenger(
-              mainNavigatorKey.currentContext!,
-              "Biometric Authentication Failed",
-              AlertType.error);
-        }
-      }).catchError((e) {
-        CustomAlert.showCustomScaffoldMessenger(
-            mainNavigatorKey.currentContext!, e.toString(), AlertType.error);
-      });
-    } else {
-      CustomAlert.showCustomScaffoldMessenger(
-          mainNavigatorKey.currentContext!,
-          "Biometric Authentication is not set up on this device",
-          AlertType.error);
-    }
-  }
+  // Future<void> enableBiometric() async {
+  //   BiometricHelper biometricHelper = BiometricHelper();
+  //   bool isSetup = await biometricHelper.isBiometricSetup();
+  //   if (isSetup) {
+  //     await biometricHelper.authenticateWithBiometrics().then((value) async {
+  //       if (value) {
+  //         await biometricHelper.toggleBiometric(true);
+  //         CustomAlert.showCustomScaffoldMessenger(
+  //             mainNavigatorKey.currentContext!,
+  //             "Biometric Authentication Enabled",
+  //             AlertType.success);
+  //       } else {
+  //         CustomAlert.showCustomScaffoldMessenger(
+  //             mainNavigatorKey.currentContext!,
+  //             "Biometric Authentication Failed",
+  //             AlertType.error);
+  //       }
+  //     }).catchError((e) {
+  //       CustomAlert.showCustomScaffoldMessenger(
+  //           mainNavigatorKey.currentContext!, e.toString(), AlertType.error);
+  //     });
+  //   } else {
+  //     CustomAlert.showCustomScaffoldMessenger(
+  //         mainNavigatorKey.currentContext!,
+  //         "Biometric Authentication is not set up on this device",
+  //         AlertType.error);
+  //   }
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -202,90 +203,48 @@ class _TwoFADisabledState extends State<TwoFADisabled> {
             visible: showCancelConfirmSms,
             child: Padding(
               padding: EdgeInsets.only(top: 15.h),
-              child:
-                  Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                CustomButton(
-                  text: "CANCEL",
-                  onPressed: () {
-                    setState(() {
-                      showCancelConfirmSms = false;
-                    });
-                  },
-                  isRed: true,
-                ),
-                SizedBox(width: 40.w),
-                CustomButton(
-                  text: "CONFIRM",
-                  onPressed: () async {
-                    if (await checkIfAlreadyEnabled()) return;
-                    LoaderUtility.showLoader(
-                            context, LoginPostRequests.enableTwoFactorAuth(2))
-                        .then((s) async {
-                      print("SMS ENABLED");
-                      CustomAlert.showCustomScaffoldMessenger(
-                          mainNavigatorKey.currentContext!,
-                          "Two factor authentication (SMS) enabled",
-                          AlertType.success);
-                      NudronRandomStuff.isAuthEnabled.value = true;
-                    }).catchError((e) {
-                      CustomAlert.showCustomScaffoldMessenger(
-                          mainNavigatorKey.currentContext!,
-                          e.toString(),
-                          AlertType.error);
-                    })
-                      ..whenComplete(() {
-                        reset();
-                        widget.closeFunction();
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  CustomButton(
+                    text: "CANCEL",
+                    onPressed: () {
+                      setState(() {
+                        showCancelConfirmSms = false;
                       });
-                  },
-                ),
-              ]),
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 10.w),
-            child: Divider(
-              color: Provider.of<ThemeNotifier>(context)
-                  .currentTheme
-                  .gridLineColor,
-            ),
-          ),
-          CustomtwofacRow(
-            icon: Icons.fingerprint,
-            title: "Biometric (Fingerprint/Face ID)",
-            subtitle:
-                "Log in without a password using your fingerprint or face ID",
-            onTap: () async {
-              setState(() {
-                showCancelConfirmBiometric = !showCancelConfirmBiometric;
-              });
-            },
-          ),
-          Visibility(
-            visible: showCancelConfirmBiometric,
-            child: Padding(
-              padding: EdgeInsets.only(top: 15.h),
-              child:
-                  Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                CustomButton(
-                  text: "CANCEL",
-                  onPressed: () {
-                    setState(() {
-                      showCancelConfirmBiometric = false;
-                    });
-                  },
-                  isRed: true,
-                ),
-                SizedBox(width: 40.w),
-                CustomButton(
+                    },
+                    isRed: true,
+                  ),
+                  SizedBox(width: 40.w),
+                  CustomButton(
                     text: "CONFIRM",
                     onPressed: () async {
                       if (await checkIfAlreadyEnabled()) return;
-                      enableBiometric();
-                      reset();
-                      widget.closeFunction();
-                    }),
-              ]),
+                      LoaderUtility.showLoader(
+                              context, LoginPostRequests.enableTwoFactorAuth(2))
+                          .then((s) async {
+                        print("SMS ENABLED");
+                        CustomAlert.showCustomScaffoldMessenger(
+                            mainNavigatorKey.currentContext!,
+                            "Two factor authentication (SMS) enabled",
+                            AlertType.success);
+                        NudronRandomStuff.isAuthEnabled.value = true;
+                      }).catchError((e) {
+                        CustomAlert.showCustomScaffoldMessenger(
+                            mainNavigatorKey.currentContext!,
+                            e.toString(),
+                            AlertType.error);
+                      })
+                        ..whenComplete(
+                          () {
+                            reset();
+                            widget.closeFunction();
+                          },
+                        );
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -361,6 +320,145 @@ class _CustomtwofacRowState extends State<CustomtwofacRow> {
               color: Provider.of<ThemeNotifier>(context)
                   .currentTheme
                   .basicAdvanceTextColor,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class BiometricDisabled extends StatefulWidget {
+  BiometricDisabled({super.key, required this.closeFunction});
+
+  Function closeFunction;
+
+  @override
+  State<BiometricDisabled> createState() => _BiometricDisabledState();
+}
+
+class _BiometricDisabledState extends State<BiometricDisabled> {
+  String image = "";
+  String url = "";
+  bool showCancelConfirmBiometric = false;
+  LocalAuthentication localAuthentication = LocalAuthentication();
+  // bool faceIDLogin = true;
+
+  // @override
+  // initState() {
+  //   super.initState();
+  //   WidgetsBinding.instance.addPostFrameCallback((_) async {
+  //     faceIDLogin = await checkForFaceID() ? true : false;
+  //   });
+  // }
+
+  reset() {
+    setState(() {
+      showCancelConfirmBiometric = false;
+    });
+  }
+
+  Future<bool> checkForFaceID() async {
+    List<BiometricType> availableBiometrics =
+        await localAuthentication.getAvailableBiometrics();
+
+    BiometricType tobeUsedBiometric = availableBiometrics[0];
+
+    // return availableBiometrics.contains(BiometricType.face);
+    return (tobeUsedBiometric == BiometricType.face);
+  }
+
+  checkIfAlreadyEnabled() async {
+    if (NudronRandomStuff.isBiometricEnabled.value) {
+      CustomAlert.showCustomScaffoldMessenger(mainNavigatorKey.currentContext!,
+          "Biometric already enabled", AlertType.error);
+      return true;
+    }
+    return false;
+  }
+
+  Future<void> enableBiometric() async {
+    BiometricHelper biometricHelper = BiometricHelper();
+    bool isSetup = await biometricHelper.isBiometricSetup();
+    if (isSetup) {
+      await biometricHelper.authenticateWithBiometrics().then((value) async {
+        if (value) {
+          await biometricHelper.toggleBiometric(true);
+          CustomAlert.showCustomScaffoldMessenger(
+              mainNavigatorKey.currentContext!,
+              "Biometric Authentication Enabled",
+              AlertType.success);
+        } else {
+          CustomAlert.showCustomScaffoldMessenger(
+              mainNavigatorKey.currentContext!,
+              "Biometric Authentication Failed",
+              AlertType.error);
+        }
+      }).catchError((e) {
+        CustomAlert.showCustomScaffoldMessenger(
+            mainNavigatorKey.currentContext!, e.toString(), AlertType.error);
+      });
+    } else {
+      CustomAlert.showCustomScaffoldMessenger(
+          mainNavigatorKey.currentContext!,
+          "Biometric Authentication is not set up on this device",
+          AlertType.error);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(5),
+      ),
+      child: Column(
+        children: [
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 10.w),
+          ),
+          CustomtwofacRow(
+            icon: Icons.fingerprint,
+            title: "Fingerprint / Face ID",
+            subtitle: "Login with Fingerprint or Face ID",
+            // icon: faceIDLogin ? Icons.mood : Icons.fingerprint,
+            // title: faceIDLogin ? "Face ID" : "Fingerprint ",
+            // subtitle:
+            //     faceIDLogin ? "Login with Face ID" : "Login with Fingerprint",
+            onTap: () async {
+              setState(() {
+                showCancelConfirmBiometric = !showCancelConfirmBiometric;
+              });
+            },
+          ),
+          Visibility(
+            visible: showCancelConfirmBiometric,
+            child: Padding(
+              padding: EdgeInsets.only(top: 15.h),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  CustomButton(
+                    text: "CANCEL",
+                    onPressed: () {
+                      setState(() {
+                        showCancelConfirmBiometric = false;
+                      });
+                    },
+                    isRed: true,
+                  ),
+                  SizedBox(width: 40.w),
+                  CustomButton(
+                    text: "CONFIRM",
+                    onPressed: () async {
+                      if (await checkIfAlreadyEnabled()) return;
+                      enableBiometric();
+                      reset();
+                      widget.closeFunction();
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
         ],

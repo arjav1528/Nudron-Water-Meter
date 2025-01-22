@@ -402,7 +402,12 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                                           .currentTheme
                                           .profileBorderColor,
                                 ),
-                                AuthenticationWidget(),
+                                AuthenticationWidget(
+                                  bottomOpen: true,
+                                ),
+                                BiometricWidget(
+                                  topOpen: true,
+                                ),
                               ],
                             ),
                             const SizedBox(
@@ -704,8 +709,14 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
 }
 
 class AuthenticationWidget extends StatefulWidget {
-  const AuthenticationWidget({super.key});
+  const AuthenticationWidget({
+    super.key,
+    this.topOpen = false,
+    this.bottomOpen = false,
+  });
 
+  final bool topOpen;
+  final bool bottomOpen;
   @override
   State<AuthenticationWidget> createState() => _AuthenticationWidgetState();
 }
@@ -713,8 +724,7 @@ class AuthenticationWidget extends StatefulWidget {
 class _AuthenticationWidgetState extends State<AuthenticationWidget> {
   bool showAuthenticationDialog = false;
   bool showDisableConfirm = false;
-  bool is2FAEnabled = NudronRandomStuff.isAuthEnabled.value ||
-      NudronRandomStuff.isBiometricEnabled.value;
+  bool is2FAEnabled = NudronRandomStuff.isAuthEnabled.value;
 
   @override
   void initState() {
@@ -728,13 +738,213 @@ class _AuthenticationWidgetState extends State<AuthenticationWidget> {
         });
       }
     });
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.fromLTRB(11.w, 13.h, 11.w, 9.h),
+      decoration: BoxDecoration(
+        border: widget.topOpen
+            ? Border(
+                left: BorderSide(
+                  color: Provider.of<ThemeNotifier>(context)
+                      .currentTheme
+                      .profileBorderColor,
+                  width: 3.minSp,
+                ),
+                right: BorderSide(
+                  color: Provider.of<ThemeNotifier>(context)
+                      .currentTheme
+                      .profileBorderColor,
+                  width: 3.minSp,
+                ),
+                bottom: BorderSide(
+                  color: Provider.of<ThemeNotifier>(context)
+                      .currentTheme
+                      .profileBorderColor,
+                  width: 3.minSp,
+                ),
+              )
+            : widget.bottomOpen
+                ? Border(
+                    left: BorderSide(
+                      color: Provider.of<ThemeNotifier>(context)
+                          .currentTheme
+                          .profileBorderColor,
+                      width: 3.minSp,
+                    ),
+                    right: BorderSide(
+                      color: Provider.of<ThemeNotifier>(context)
+                          .currentTheme
+                          .profileBorderColor,
+                      width: 3.minSp,
+                    ),
+                    top: BorderSide(
+                      color: Provider.of<ThemeNotifier>(context)
+                          .currentTheme
+                          .profileBorderColor,
+                      width: 3.minSp,
+                    ),
+                  )
+                : Border.all(
+                    color: Provider.of<ThemeNotifier>(context)
+                        .currentTheme
+                        .profileBorderColor,
+                    width: 3.minSp,
+                  ),
+      ),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Padding(
+                padding: EdgeInsets.only(left: 8.w),
+                child: Text(
+                  "Two Factor Authentication",
+                  style: GoogleFonts.roboto(
+                    fontSize: ThemeNotifier.medium.minSp,
+                    color: Provider.of<ThemeNotifier>(context)
+                        .currentTheme
+                        .basicAdvanceTextColor,
+                  ),
+                ),
+              ),
+              ToggleButtonCustom(
+                key: UniqueKey(),
+                index: is2FAEnabled ? 1 : 0,
+                dontChangeImmediately: true,
+                tabs: const ["NO", "YES"],
+                onTap: (int newIndex) {
+                  if (newIndex == 1) {
+                    if (!is2FAEnabled) {
+                      setState(() {
+                        showAuthenticationDialog = true;
+                        showDisableConfirm = false;
+                      });
+                    }
+                  } else {
+                    if (is2FAEnabled) {
+                      setState(() {
+                        showDisableConfirm = true;
+                        showAuthenticationDialog = false;
+                      });
+                    }
+                  }
+                },
+                backgroundColor: Provider.of<ThemeNotifier>(context)
+                    .currentTheme
+                    .toggleColor,
+                selectedTextColor: Colors.white,
+                unselectedTextColor:
+                    Provider.of<ThemeNotifier>(context).currentTheme.tableText,
+                width: 112,
+                height: 30,
+                smallerHeight: 25,
+                smallerWidth: 53,
+                fontSize: ThemeNotifier.extrasmall,
+                leftGap: 3,
+                verticalGap: 2.5,
+                tabColor: CommonColors.red,
+                tabColor2: const Color(0xFF00BC8A),
+              ),
+            ],
+          ),
+          Visibility(
+              visible: showDisableConfirm,
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 15.h),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    CustomButton(
+                      text: "CANCEL",
+                      onPressed: () {
+                        setState(() {
+                          showDisableConfirm = false;
+                        });
+                      },
+                      isRed: true,
+                    ),
+                    SizedBox(width: 40.w),
+                    CustomButton(
+                      text: "CONFIRM",
+                      onPressed: () {
+                        if (NudronRandomStuff.isAuthEnabled.value) {
+                          LoaderUtility.showLoader(context,
+                                  LoginPostRequests.disableTwoFactorAuth())
+                              .then((s) {
+                            NudronRandomStuff.isAuthEnabled.value = false;
+                            setState(() {
+                              showDisableConfirm = false;
+                              is2FAEnabled = false;
+                            });
+                            CustomAlert.showCustomScaffoldMessenger(
+                                context,
+                                "Two Factor Authentication Disabled",
+                                AlertType.success);
+                          }).catchError((e) {
+                            CustomAlert.showCustomScaffoldMessenger(
+                                context, e.toString(), AlertType.error);
+                          });
+                        }
+                      },
+                    ),
+                  ],
+                ),
+              )),
+          showAuthenticationDialog
+              ? TwoFADisabled(
+                  closeFunction: () {
+                    setState(() {
+                      showAuthenticationDialog = false;
+                    });
+                  },
+                )
+              : Container(),
+          SizedBox(
+            height: 9.h,
+          ),
+          Container(
+            height: 1,
+            color: Provider.of<ThemeNotifier>(context)
+                .currentTheme
+                .basicAdvanceTextColor,
+          )
+        ],
+      ),
+    );
+  }
+}
+
+class BiometricWidget extends StatefulWidget {
+  const BiometricWidget({
+    super.key,
+    this.topOpen = false,
+    this.bottomOpen = false,
+  });
+
+  final bool topOpen;
+  final bool bottomOpen;
+  @override
+  State<BiometricWidget> createState() => _BiometricWidgetState();
+}
+
+class _BiometricWidgetState extends State<BiometricWidget> {
+  bool showBiometricDialog = false;
+  bool showDisableConfirm = false;
+  bool isBiometricEnabled = NudronRandomStuff.isBiometricEnabled.value;
+
+  @override
+  void initState() {
     NudronRandomStuff.isBiometricEnabled.addListener(() {
       if (mounted) {
         print(
             "isBiometricEnabled changed to ${NudronRandomStuff.isBiometricEnabled.value}");
         setState(() {
-          is2FAEnabled = NudronRandomStuff.isBiometricEnabled.value ||
-              NudronRandomStuff.isAuthEnabled.value;
+          isBiometricEnabled = NudronRandomStuff.isBiometricEnabled.value;
         });
       }
     });
@@ -776,14 +986,59 @@ class _AuthenticationWidgetState extends State<AuthenticationWidget> {
   @override
   Widget build(BuildContext context) {
     return Container(
-        padding: EdgeInsets.symmetric(horizontal: 11.w, vertical: 13.h),
+        padding: EdgeInsets.fromLTRB(11.w, 1.h, 11.w, 13.h),
         decoration: BoxDecoration(
-            border: Border.all(
-          color: Provider.of<ThemeNotifier>(context)
-              .currentTheme
-              .profileBorderColor,
-          width: 3.minSp,
-        )),
+          border: widget.topOpen
+              ? Border(
+                  left: BorderSide(
+                    color: Provider.of<ThemeNotifier>(context)
+                        .currentTheme
+                        .profileBorderColor,
+                    width: 3.minSp,
+                  ),
+                  right: BorderSide(
+                    color: Provider.of<ThemeNotifier>(context)
+                        .currentTheme
+                        .profileBorderColor,
+                    width: 3.minSp,
+                  ),
+                  bottom: BorderSide(
+                    color: Provider.of<ThemeNotifier>(context)
+                        .currentTheme
+                        .profileBorderColor,
+                    width: 3.minSp,
+                  ),
+                  top: BorderSide.none,
+                )
+              : widget.bottomOpen
+                  ? Border(
+                      left: BorderSide(
+                        color: Provider.of<ThemeNotifier>(context)
+                            .currentTheme
+                            .profileBorderColor,
+                        width: 3.minSp,
+                      ),
+                      right: BorderSide(
+                        color: Provider.of<ThemeNotifier>(context)
+                            .currentTheme
+                            .profileBorderColor,
+                        width: 3.minSp,
+                      ),
+                      top: BorderSide(
+                        color: Provider.of<ThemeNotifier>(context)
+                            .currentTheme
+                            .profileBorderColor,
+                        width: 3.minSp,
+                      ),
+                      bottom: BorderSide.none,
+                    )
+                  : Border.all(
+                      color: Provider.of<ThemeNotifier>(context)
+                          .currentTheme
+                          .profileBorderColor,
+                      width: 3.minSp,
+                    ),
+        ),
         child: Column(
           children: [
             Row(
@@ -792,7 +1047,7 @@ class _AuthenticationWidgetState extends State<AuthenticationWidget> {
                 Padding(
                   padding: EdgeInsets.only(left: 8.w),
                   child: Text(
-                    "Two Factor Authentication",
+                    "Biometric Login",
                     style: GoogleFonts.roboto(
                       fontSize: ThemeNotifier.medium.minSp,
                       color: Provider.of<ThemeNotifier>(context)
@@ -803,22 +1058,22 @@ class _AuthenticationWidgetState extends State<AuthenticationWidget> {
                 ),
                 ToggleButtonCustom(
                   key: UniqueKey(),
-                  index: is2FAEnabled ? 1 : 0,
+                  index: isBiometricEnabled ? 1 : 0,
                   dontChangeImmediately: true,
                   tabs: const ["NO", "YES"],
                   onTap: (int newIndex) {
                     if (newIndex == 1) {
-                      if (!is2FAEnabled) {
+                      if (!isBiometricEnabled) {
                         setState(() {
-                          showAuthenticationDialog = true;
+                          showBiometricDialog = true;
                           showDisableConfirm = false;
                         });
                       }
                     } else {
-                      if (is2FAEnabled) {
+                      if (isBiometricEnabled) {
                         setState(() {
                           showDisableConfirm = true;
-                          showAuthenticationDialog = false;
+                          showBiometricDialog = false;
                         });
                       }
                     }
@@ -862,25 +1117,7 @@ class _AuthenticationWidgetState extends State<AuthenticationWidget> {
                         CustomButton(
                           text: "CONFIRM",
                           onPressed: () {
-                            if (NudronRandomStuff.isAuthEnabled.value) {
-                              LoaderUtility.showLoader(context,
-                                      LoginPostRequests.disableTwoFactorAuth())
-                                  .then((s) {
-                                NudronRandomStuff.isAuthEnabled.value = false;
-                                setState(() {
-                                  showDisableConfirm = false;
-                                  is2FAEnabled = false;
-                                });
-                                CustomAlert.showCustomScaffoldMessenger(
-                                    context,
-                                    "Two Factor Authentication Disabled",
-                                    AlertType.success);
-                              }).catchError((e) {
-                                CustomAlert.showCustomScaffoldMessenger(
-                                    context, e.toString(), AlertType.error);
-                              });
-                            } else if (NudronRandomStuff
-                                .isBiometricEnabled.value) {
+                            if (NudronRandomStuff.isBiometricEnabled.value) {
                               disableBiometric()
                                   .then((value) {})
                                   .catchError((e) {
@@ -895,11 +1132,11 @@ class _AuthenticationWidgetState extends State<AuthenticationWidget> {
                         ),
                       ]),
                 )),
-            showAuthenticationDialog
-                ? TwoFADisabled(
+            showBiometricDialog
+                ? BiometricDisabled(
                     closeFunction: () {
                       setState(() {
-                        showAuthenticationDialog = false;
+                        showBiometricDialog = false;
                       });
                     },
                   )

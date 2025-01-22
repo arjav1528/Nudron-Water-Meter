@@ -579,7 +579,7 @@ class _AutoLoginState extends State<AutoLogin> {
                     // Initiating biometric authentication
                     BiometricHelper biometricHelper = BiometricHelper();
 
-                    if(!await biometricHelper.isBiometricSetup()){
+                    if (!await biometricHelper.isBiometricSetup()) {
                       CustomAlert.showCustomScaffoldMessenger(
                         context,
                         "Biometric authentication not available. Please enable biometrics on your device first.",
@@ -608,12 +608,14 @@ class _AutoLoginState extends State<AutoLogin> {
                       context,
                       LoginPostRequests.login(widget.email, password),
                     ).then((twoFacRefCode) {
+                      print("Hey");
+                      print(twoFacRefCode);
                       if (twoFacRefCode != null) {
-                        CustomAlert.showCustomScaffoldMessenger(
-                          context,
-                          "Please enter the code sent to your authenticator app/sms",
-                          AlertType.info,
-                        );
+                        // CustomAlert.showCustomScaffoldMessenger(
+                        //   context,
+                        //   "Please enter the code sent to your authenticator app/sms",
+                        //   AlertType.info,
+                        // );//TODO: Show Alert after page rendering with context (Throws error )
                         Navigator.of(mainNavigatorKey.currentContext!).push(
                           MaterialPageRoute(
                             builder: (context) => EnterTwoFacCode(
