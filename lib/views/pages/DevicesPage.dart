@@ -1,0 +1,133 @@
+import 'package:clipboard/clipboard.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+import 'package:water_metering/bloc/dashboardBloc/dashboardBloc.dart';
+import 'package:water_metering/bloc/dashboardBloc/dashboardState.dart';
+import 'package:water_metering/theme/theme2.dart';
+import 'package:water_metering/utils/alert_message.dart';
+import 'package:water_metering/utils/new_loader.dart';
+import 'package:water_metering/utils/pok.dart';
+import 'package:water_metering/view_model/loginPostRequests.dart';
+import 'package:water_metering/views/table/DataGridWidget.dart';
+import 'package:water_metering/views/widgets/containers/BillingFormula.dart';
+import 'package:water_metering/views/widgets/containers/CustomMonthDropDown.dart';
+import 'package:water_metering/views/widgets/containers/customButton.dart';
+import 'package:water_metering/views/widgets/containers/customTextField.dart';
+
+import '../../config.dart';
+
+class DevicesPage extends StatefulWidget {
+  const DevicesPage({super.key});
+
+  @override
+  State<DevicesPage> createState() => _DevicesPageState();
+}
+
+class _DevicesPageState extends State<DevicesPage> {
+  final TextEditingController _searchController = TextEditingController();
+  final FocusNode _focusNode = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dashboardBloc = BlocProvider.of<DashboardBloc>(context);
+
+    return Scaffold(
+      resizeToAvoidBottomInset: true,
+      backgroundColor: Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
+      body: Container(
+        child: Column(
+          children: [
+            Container(
+              height: 3.minSp,
+              color: CommonColors.red,
+            ),
+            Row(
+              mainAxisSize: MainAxisSize.max,
+              children: [
+                // Container(
+                //   width: 16.minSp,
+                //   color: CommonColors.red,
+                // ),
+                Expanded(
+                  child: CustomTextField(
+                    controller: _searchController,
+                    hintText: 'Search Device Label or ID',
+                    hintStyle: GoogleFonts.robotoMono(
+                      fontSize: ThemeNotifier.small.minSp,
+                      // fontWeight: FontWeight.w500,
+                    ),
+                    style: GoogleFonts.robotoMono(
+                      fontSize: ThemeNotifier.small.minSp,
+                      // fontWeight: FontWeight.w500,
+                      color: Provider.of<ThemeNotifier>(context)
+                          .currentTheme
+                          .basicAdvanceTextColor,
+                    ),
+                    keyboardType: TextInputType.text,
+                    suffixIcon: Icon(Icons.search),
+                    onChanged: (query) {
+                      dashboardBloc.filterDevices(_searchController.text);
+                    },
+                    border: OutlineInputBorder(
+                      borderSide: BorderSide.none,
+                    ),
+                    fillColor: Provider.of<ThemeNotifier>(context)
+                        .currentTheme
+                        .dropDownColor,
+                  ),
+                ),
+              ],
+            ),
+            Container(
+              height: 3.minSp,
+              color: CommonColors.red,
+            ),
+            // SizedBox(height: 16),
+            Expanded(
+              child: BlocBuilder<DashboardBloc, DashboardState>(
+                buildWhen: (previous, current) {
+                  if (current is RefreshSummaryPage ||
+                      current is RefreshSummaryPage2) {
+                    return true;
+                  }
+                  return false;
+                },
+                builder: (context, state) {
+                  return DataGridWidget(
+                    data: dashboardBloc.devicesData,
+                    key: UniqueKey(),
+                    columnsToTakeHeaderWidthAndExtraPadding: {
+                      0: 0,
+                      1: 0,
+                    },
+                    frozenColumns: 2,
+                  );
+                },
+              ),
+            ),
+            Container(
+              height: 3.h,
+              color: CommonColors.red,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

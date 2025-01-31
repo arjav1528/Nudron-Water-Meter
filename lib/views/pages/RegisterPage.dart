@@ -90,7 +90,6 @@ class _RegisterPageState extends State<RegisterPage> {
                   child: CustomTextField(
                     controller: emailController,
                     key: UniqueKey(),
-
                     iconPath: 'assets/icons/mail.svg',
                     hintText: 'Enter Email',
                     keyboardType: TextInputType.emailAddress,
@@ -101,7 +100,6 @@ class _RegisterPageState extends State<RegisterPage> {
                   child: CustomTextField(
                     controller: _phoneController,
                     key: UniqueKey(),
-
                     hintText: 'Enter Phone number',
                     keyboardType: TextInputType.phone,
                     inputFormatters: [

@@ -10,18 +10,24 @@ import '../../../config.dart';
 import '../../../theme/theme2.dart';
 
 class CustomTextField extends StatefulWidget {
-  CustomTextField(
-      {super.key,
-      required this.controller,
-      this.iconPath,
-      required this.hintText,
-      this.enableSuggestions = true,
-      this.autocorrect = true,
-      this.keyboardType = TextInputType.text,
-      this.inputFormatters,
-      this.enableInteractiveSelection = true,
-      this.suffixIcon,
-      this.prefixIcon});
+  CustomTextField({
+    super.key,
+    required this.controller,
+    this.iconPath,
+    required this.hintText,
+    this.enableSuggestions = true,
+    this.autocorrect = true,
+    this.keyboardType = TextInputType.text,
+    this.inputFormatters,
+    this.enableInteractiveSelection = true,
+    this.suffixIcon,
+    this.prefixIcon,
+    this.onChanged,
+    this.border,
+    this.fillColor,
+    this.hintStyle,
+    this.style,
+  });
 
   TextEditingController controller;
   String hintText;
@@ -33,6 +39,12 @@ class CustomTextField extends StatefulWidget {
   Widget? suffixIcon;
   Widget? prefixIcon;
   bool enableInteractiveSelection;
+  ValueChanged<String>? onChanged;
+  OutlineInputBorder? border;
+  Color? fillColor;
+  TextStyle? hintStyle;
+
+  TextStyle? style;
 
   @override
   State<CustomTextField> createState() => _CustomTextFieldState();
@@ -40,14 +52,19 @@ class CustomTextField extends StatefulWidget {
 
 class _CustomTextFieldState extends State<CustomTextField> {
   bool isLargerTextField = ConfigurationCustom.isLargerTextField;
-  FocusNode _focusNode = FocusNode();
+  final FocusNode _focusNode = FocusNode();
+  //
+  // @override
+  // void initState() {
+  //   super.initState();
+  //   _focusNode = FocusNode();
+  // }
 
   @override
   void dispose() {
     _focusNode.dispose();
     super.dispose();
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -71,16 +88,18 @@ class _CustomTextFieldState extends State<CustomTextField> {
         child: TextField(
           controller: widget.controller,
           focusNode: _focusNode,
+          onSubmitted: widget.onChanged,
           //how to disable copy paste
           enableInteractiveSelection: widget.enableInteractiveSelection,
           keyboardType: widget.keyboardType,
           inputFormatters: widget.inputFormatters,
-          style: GoogleFonts.roboto(
-            fontSize: ThemeNotifier.medium.minSp,
-            color: Provider.of<ThemeNotifier>(context)
-                .currentTheme
-                .textfieldTextColor,
-          ),
+          style: widget.style ??
+              GoogleFonts.roboto(
+                fontSize: ThemeNotifier.medium.minSp,
+                color: Provider.of<ThemeNotifier>(context)
+                    .currentTheme
+                    .textfieldTextColor,
+              ),
           cursorColor: Provider.of<ThemeNotifier>(context)
               .currentTheme
               .textfieldCursorColor,
@@ -92,7 +111,9 @@ class _CustomTextFieldState extends State<CustomTextField> {
             prefixIcon: widget.prefixIcon ??
                 Container(
                   child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    padding: widget.iconPath != null
+                        ? EdgeInsets.symmetric(horizontal: 16.w)
+                        : EdgeInsets.zero,
                     child: widget.iconPath != null
                         ? SvgPicture.asset(
                             widget.iconPath!,
@@ -107,27 +128,31 @@ class _CustomTextFieldState extends State<CustomTextField> {
               minHeight: 16.69.h,
               minWidth: 21.w,
             ),
-            focusedBorder: const OutlineInputBorder(
-              borderSide: BorderSide(
-                color: CommonColors.blue,
-              ),
-              borderRadius: BorderRadius.all(Radius.circular(10)),
-            ),
+            focusedBorder: widget.border ??
+                OutlineInputBorder(
+                  borderSide: BorderSide(
+                    color: CommonColors.blue,
+                  ),
+                  borderRadius: BorderRadius.all(Radius.circular(10)),
+                ),
             filled: true,
-            fillColor: Provider.of<ThemeNotifier>(context)
-                .currentTheme
-                .textFieldFillColor,
+            fillColor: widget.fillColor ??
+                Provider.of<ThemeNotifier>(context)
+                    .currentTheme
+                    .textFieldFillColor,
             hintText: widget.hintText,
-            hintStyle: GoogleFonts.roboto(
-              fontSize: ThemeNotifier.medium.minSp,
-              color: Provider.of<ThemeNotifier>(context)
-                  .currentTheme
-                  .textfieldHintColor,
-            ),
-            border: const OutlineInputBorder(
-              borderSide: BorderSide.none,
-              borderRadius: BorderRadius.all(Radius.circular(10)),
-            ),
+            hintStyle: widget.hintStyle ??
+                GoogleFonts.roboto(
+                  fontSize: ThemeNotifier.medium.minSp,
+                  color: Provider.of<ThemeNotifier>(context)
+                      .currentTheme
+                      .textfieldHintColor,
+                ),
+            border: widget.border ??
+                OutlineInputBorder(
+                  borderSide: BorderSide.none,
+                  borderRadius: BorderRadius.all(Radius.circular(10)),
+                ),
             contentPadding: EdgeInsets.symmetric(
                 vertical: isLargerTextField
                     ? 22.h

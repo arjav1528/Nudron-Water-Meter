@@ -40,6 +40,8 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
 
   FilterAndSummaryForProject? filterData;
   var summaryData;
+  var devicesData;
+  var allDevices;
   NudronChartMap? nudronChartData;
   int screenIndex = 0;
   GlobalKey repaintBoundaryKey = GlobalKey(); // Define a global key
@@ -110,10 +112,20 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   List<String> currentFilters = [];
 
   refreshSummaryPage() {
+    print("OOPS I WAS HIT 1");
     if (state is RefreshSummaryPage) {
       emit(RefreshSummaryPage2());
     } else {
       emit(RefreshSummaryPage());
+    }
+  }
+
+  refreshDevicesPage() {
+    print("OOPS I WAS HIT 2");
+    if (state is RefreshDevicesPage) {
+      emit(RefreshDevicesPage2());
+    } else {
+      emit(RefreshDevicesPage());
     }
   }
 
@@ -128,6 +140,61 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
         project: project, monthNumber: month);
     selectedMonth = month;
     refreshSummaryPage();
+  }
+
+  getDevicesData() async {
+    String? project = currentFilters.firstOrNull;
+    if (project == null) {
+      throw CustomException(
+          "Please select a project in the TRENDS page first.");
+    }
+
+    var response = await DataPostRequests.getFilters(project: project);
+
+    if (response.length > 2 &&
+        response[2] is List &&
+        response[2].length > 1 &&
+        response[2][0] == "Activity") {
+      var activityData = response[2][1];
+
+      if (activityData is List) {
+        devicesData = activityData;
+        allDevices = activityData;
+      } else {
+        throw CustomException("Unexpected data format in Activity section.");
+      }
+    } else {
+      throw CustomException(
+          "Unexpected response format or missing Activity data.");
+    }
+    print("***************************");
+    print(devicesData);
+    print("____________________________");
+    print(allDevices);
+    refreshDevicesPage();
+  }
+
+  filterDevices(String query) {
+    print("Query is : " + query);
+
+    List header = allDevices[0]; // Save the header
+    List dataToFilter = allDevices[1]; // Get the data array to filter
+
+    List filteredData = dataToFilter.where((device) {
+      if (device is! List || device.length < 2) {
+        print("Invalid");
+        return false;
+      }
+
+      String id = device[0].toString(); // ID is at index 0
+      String label = device[1].toString().toLowerCase(); // Label is at index 1
+      return id.contains(query) || label.contains(query.toLowerCase());
+    }).toList();
+
+    devicesData = [header, filteredData];
+
+    print(devicesData);
+    refreshDevicesPage();
   }
 
   setBillingFormula(String formula) async {
@@ -260,6 +327,16 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
           "Error in loading summary data : ${e.toString()}", AlertType.error);
       return;
     }
+
+    try {
+      if (toRefreshSummaryPage) {
+        await getDevicesData();
+      }
+    } catch (e) {
+      CustomAlert.showCustomScaffoldMessenger(mainNavigatorKey.currentContext!,
+          "Error in loading device data : ${e.toString()}", AlertType.error);
+      return;
+    }
     refreshDashboard();
   }
 
@@ -358,6 +435,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   int bottomNavPos = 0;
 
   refreshDashboard() {
+    print("OOPS I WAS HIT 3");
     if (state is RefreshDashboard) {
       emit(RefreshDashboard2());
     } else {

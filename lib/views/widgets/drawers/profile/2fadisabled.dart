@@ -295,21 +295,25 @@ class _CustomtwofacRowState extends State<CustomtwofacRow> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(widget.title,
-                    style: GoogleFonts.roboto(
-                      fontSize: ThemeNotifier.medium.minSp,
-                      color: Provider.of<ThemeNotifier>(context)
-                          .currentTheme
-                          .basicAdvanceTextColor,
-                    )),
+                Text(
+                  widget.title,
+                  style: GoogleFonts.roboto(
+                    fontSize: ThemeNotifier.medium.minSp,
+                    color: Provider.of<ThemeNotifier>(context)
+                        .currentTheme
+                        .basicAdvanceTextColor,
+                  ),
+                ),
                 widget.customRichText ??
-                    Text(widget.subtitle,
-                        style: GoogleFonts.roboto(
-                          fontSize: ThemeNotifier.small.minSp,
-                          color: Provider.of<ThemeNotifier>(context)
-                              .currentTheme
-                              .basicAdvanceTextColor,
-                        )),
+                    Text(
+                      widget.subtitle,
+                      style: GoogleFonts.roboto(
+                        fontSize: ThemeNotifier.small.minSp,
+                        color: Provider.of<ThemeNotifier>(context)
+                            .currentTheme
+                            .basicAdvanceTextColor,
+                      ),
+                    ),
               ],
             ),
           ),
@@ -420,7 +424,8 @@ class _BiometricDisabledState extends State<BiometricDisabled> {
           CustomtwofacRow(
             icon: Icons.fingerprint,
             title: "Fingerprint / Face ID",
-            subtitle: "Login with Fingerprint or Face ID",
+            subtitle:
+                "Log in without a password using your Fingerprint or Face ID",
             // icon: faceIDLogin ? Icons.mood : Icons.fingerprint,
             // title: faceIDLogin ? "Face ID" : "Fingerprint ",
             // subtitle:

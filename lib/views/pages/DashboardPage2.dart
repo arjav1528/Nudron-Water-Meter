@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:water_metering/utils/pok.dart';
 import 'package:water_metering/views/dashboards/SummaryTable.dart';
+import 'package:water_metering/views/pages/DevicesPage.dart';
 import 'package:water_metering/views/widgets/drawers/profile/ProfileDrawer.dart';
 
 import '../../bloc/dashboardBloc/dashboardState.dart';
@@ -133,15 +134,16 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
   List<Color> selectedColor = [
     const Color(0xFFDFAC46),
     CommonColors.green,
+    CommonColors.red,
     CommonColors.blue2
   ];
 
-  List<String> bottomNavTabs = ['trends', 'summary', 'profile'];
-  List<IconData> bottomNavTabsIcons = [
-    Icons.trending_up,
-    Icons.summarize,
-    Icons.person
-  ];
+  List<String> bottomNavTabs = ['trends', 'summary', 'devices', 'profile'];
+  // List<IconData> bottomNavTabsIcons = [
+  //   Icons.trending_up,
+  //   Icons.summarize,
+  //   Icons.person
+  // ];
 
   @override
   Widget build(BuildContext context) {
@@ -149,6 +151,7 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
     List<Widget> list = [
       TrendsChartCombined(key: UniqueKey()),
       SummaryTable(key: UniqueKey()),
+      DevicesPage(),
       ProfileDrawer()
       //trends and summary
       // ReadCombined(),
@@ -207,8 +210,7 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
                                 height: 45.minSp,
                               ),
                               Text(
-                                bottomNavTabs[index].toUpperCase()
-                                    ,
+                                bottomNavTabs[index].toUpperCase(),
                                 style: GoogleFonts.robotoMono(
                                   color: currentPositionOfBottomNav == index
                                       ? selectedColor[index]
@@ -235,6 +237,7 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
         backgroundColor:
             Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
         drawerEdgeDragWidth: 0.0,
+        resizeToAvoidBottomInset: true,
         // endDrawer: DrawerWithAlert(
         //   drawerIndex: drawerIndex,
         //   drawerName: drawerName,
@@ -250,8 +253,7 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
                 child: Column(
                   children: [
                     Container(
-                      padding:
-                          EdgeInsets.symmetric(vertical: 0.h, horizontal: 0.w),
+                      padding: EdgeInsets.symmetric(vertical: 0, horizontal: 0),
                       height: constraints.maxHeight,
                       // child: a[currentPositionOfLeftCarousel]
                       //     [currentPositionOfCarousel],

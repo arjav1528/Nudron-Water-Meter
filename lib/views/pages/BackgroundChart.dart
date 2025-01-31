@@ -81,16 +81,14 @@ class _BackgroundChartState extends State<BackgroundChart> {
                 ),
               ),
             ],
-            title: Text(
-              'FULLSCREEN CHART',
-              style: GoogleFonts.roboto(
-                fontSize: 24.minSp,
-                fontWeight: FontWeight.w500,
-                color: Provider.of<ThemeNotifier>(context)
-                    .currentTheme
-                    .loginTitleColor,
-              )
-            ),
+            title: Text('FULLSCREEN CHART',
+                style: GoogleFonts.roboto(
+                  fontSize: 24.minSp,
+                  fontWeight: FontWeight.w500,
+                  color: Provider.of<ThemeNotifier>(context)
+                      .currentTheme
+                      .loginTitleColor,
+                )),
             bottom: PreferredSize(
               preferredSize: Size.fromHeight(3.0),
               // Define the height of the line
@@ -106,7 +104,8 @@ class _BackgroundChartState extends State<BackgroundChart> {
             quarterTurns: 1,
             child: BlocBuilder<DashboardBloc, DashboardState>(
                 buildWhen: (previous, current) {
-              if (current is RefreshDashboard2 || current is RefreshDashboard) {
+              if (current is RefreshDashboard2 ||
+                  current is RefreshDevicesPage) {
                 return true;
               }
               return false;

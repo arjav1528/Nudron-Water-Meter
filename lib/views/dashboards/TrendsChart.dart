@@ -111,13 +111,15 @@ TooltipBehavior createCustomTooltipBehavior({
           mainAxisSize: MainAxisSize.min,
           children: [
             for (String content in tooltipContent)
-              Text(content,
-                  style: GoogleFonts.roboto(
-                    fontSize: ThemeNotifier.small.minSp,
-                    color: Provider.of<ThemeNotifier>(context)
-                        .currentTheme
-                        .basicAdvanceTextColor,
-                  )),
+              Text(
+                content,
+                style: GoogleFonts.roboto(
+                  fontSize: ThemeNotifier.small.minSp,
+                  color: Provider.of<ThemeNotifier>(context)
+                      .currentTheme
+                      .basicAdvanceTextColor,
+                ),
+              ),
           ],
         ),
       );
@@ -331,7 +333,7 @@ class _MonthlyChartState extends State<MonthlyChart> {
       ));
       colorIndex++;
     });
-
+    colorIndex = 0;
     allEntries.forEach((year, entries) {
       series.add(LineSeries<Entries, String>(
         animationDuration: animationDuration,

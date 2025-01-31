@@ -69,11 +69,25 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
         BlocProvider.of<DashboardBloc>(context, listen: false).userInfo.email;
     _phoneController.text =
         BlocProvider.of<DashboardBloc>(context, listen: false).userInfo.phone;
+    selectedCountryCode = findCountry(
+        _phoneController.text.substring(0, _phoneController.text.length - 10));
     emailOtpFieldController.clear();
     phoneOtpFieldController.clear();
     clearPasswords();
     refreshPhoneCode.value = _phoneController.text;
     refreshPhoneCode.notifyListeners();
+  }
+
+  CountryCode findCountry(String dialCode) {
+    List<CountryCode> countries =
+        codes.map((e) => CountryCode.fromJson(e)).toList();
+
+    for (var country in countries) {
+      if (country.dialCode == dialCode) {
+        return country; // Returns the country code like "IN", "US"
+      }
+    }
+    return CountryCode(code: "IN", dialCode: "+91", name: "India");
   }
 
   clearPasswords() {
@@ -169,6 +183,7 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
         FocusScope.of(context).unfocus();
       },
       child: Scaffold(
+        resizeToAvoidBottomInset: false,
         body: BlocBuilder<DashboardBloc, DashboardState>(
             buildWhen: (previous, current) {
           if (current is UserInfoUpdate || current is UserInfoUpdate2) {
@@ -296,7 +311,8 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                                             },
                                             // isEditable: false,
                                             initialSelection:
-                                                _phoneController.text,
+                                                selectedCountryCode!.code ??
+                                                    "IN",
                                           ),
                                         ),
                                       ),
