@@ -5,7 +5,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:water_metering/model/chartModels.dart';
 import 'package:water_metering/utils/pok.dart';
+import 'package:water_metering/utils/utils.dart';
 import '../../bloc/dashboardBloc/dashboardBloc.dart';
 import '../../theme/theme2.dart';
 import '../../utils/no_entries.dart';
@@ -18,6 +20,7 @@ class DataGridWidget extends StatelessWidget {
   final int frozenColumns;
   Map<int, int> columnsToTakeHeaderWidthAndExtraPadding;
   final bool exportToIncludeWholeData;
+  final bool? devicesTable;
 
   DataGridWidget({
     super.key,
@@ -25,6 +28,7 @@ class DataGridWidget extends StatelessWidget {
     this.frozenColumns = 1,
     this.columnsToTakeHeaderWidthAndExtraPadding = const {},
     this.exportToIncludeWholeData = false,
+    this.devicesTable = false,
   });
 
   final ScrollController _verticalScrollController1 = ScrollController();
@@ -68,7 +72,7 @@ class DataGridWidget extends StatelessWidget {
         8 +
         3.minSp +
         (hasDownloadButton
-            ? rowHeight
+            ? rowHeight - 10
             : 0.0); // Add small padding to account for edges
   }
 
@@ -132,31 +136,63 @@ class DataGridWidget extends StatelessWidget {
   }
 
   _getHeaderWidget(int index, BuildContext context) {
-    return Container(
-      height: rowHeight,
-      width: columnWidths[index],
-      decoration: BoxDecoration(
-        color: Provider.of<ThemeNotifier>(context)
-            .currentTheme
-            .onSecondaryContainer,
-        border: Border(
-          right: BorderSide(
-            color:
-                Provider.of<ThemeNotifier>(context).currentTheme.gridLineColor,
-            width: index == columnWidths.length - 1 ? 0 : 3.minSp,
-          ),
-          bottom: BorderSide(
-            color:
-                Provider.of<ThemeNotifier>(context).currentTheme.gridLineColor,
-            width: 3.minSp,
+    if (devicesTable == true) {
+      return Container(
+        height: rowHeight,
+        width: columnWidths[index],
+        decoration: BoxDecoration(
+          color: Provider.of<ThemeNotifier>(context)
+              .currentTheme
+              .onSecondaryContainer,
+          border: Border(
+            right: BorderSide(
+              color: Provider.of<ThemeNotifier>(context)
+                  .currentTheme
+                  .gridLineColor,
+              width: index == columnWidths.length - 1 ? 0 : 3.minSp,
+            ),
+            bottom: BorderSide(
+              color: Provider.of<ThemeNotifier>(context)
+                  .currentTheme
+                  .gridLineColor,
+              width: 3.minSp,
+            ),
           ),
         ),
-      ),
-      alignment: Alignment.center,
-      child: HeaderWidget(
-        title: data![0][index].toString(),
-      ),
-    );
+        alignment: Alignment.center,
+        child: HeaderWidget(
+          title: Utils.cleanFieldName(data![0][index].toString()),
+        ),
+      );
+    } else {
+      return Container(
+        height: rowHeight,
+        width: columnWidths[index],
+        decoration: BoxDecoration(
+          color: Provider.of<ThemeNotifier>(context)
+              .currentTheme
+              .onSecondaryContainer,
+          border: Border(
+            right: BorderSide(
+              color: Provider.of<ThemeNotifier>(context)
+                  .currentTheme
+                  .gridLineColor,
+              width: index == columnWidths.length - 1 ? 0 : 3.minSp,
+            ),
+            bottom: BorderSide(
+              color: Provider.of<ThemeNotifier>(context)
+                  .currentTheme
+                  .gridLineColor,
+              width: 3.minSp,
+            ),
+          ),
+        ),
+        alignment: Alignment.center,
+        child: HeaderWidget(
+          title: Utils.cleanFieldName(data![0][index].toString()),
+        ),
+      );
+    }
   }
 
   _getNormalWidget(int index, int index2, BuildContext context) {
@@ -196,18 +232,49 @@ class DataGridWidget extends StatelessWidget {
   }
 
   _getNCNormalWidget(int index, int index2, BuildContext context) {
-    return Text(
-      data![1][index][index2].toString(),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: GoogleFonts.robotoMono(
-        fontSize: ThemeNotifier.medium.minSp,
-        height: 1.2,
-        fontWeight: FontWeight.normal,
-        letterSpacing: 0.5,
-        color: Provider.of<ThemeNotifier>(context).currentTheme.tableText,
-      ),
-    );
+    String? field = data![0][index2].toString();
+    if (field[0] == '%' && devicesTable == true) {
+      print("Index: $index $index2");
+      return Text(
+        Utils.lastSeenFromMilliseconds(data![1][index][index2].toString())
+            .toString(),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: GoogleFonts.robotoMono(
+          fontSize: ThemeNotifier.medium.minSp,
+          height: 1.2,
+          fontWeight: FontWeight.normal,
+          letterSpacing: 0.5,
+          color: Provider.of<ThemeNotifier>(context).currentTheme.tableText,
+        ),
+      );
+    } else if (field[0] == '@' && devicesTable == true) {
+      return Text(
+        NudronChartMap.convertDaysToDate(data![1][index][index2].toString()),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: GoogleFonts.robotoMono(
+          fontSize: ThemeNotifier.medium.minSp,
+          height: 1.2,
+          fontWeight: FontWeight.normal,
+          letterSpacing: 0.5,
+          color: Provider.of<ThemeNotifier>(context).currentTheme.tableText,
+        ),
+      );
+    } else {
+      return Text(
+        data![1][index][index2].toString(),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: GoogleFonts.robotoMono(
+          fontSize: ThemeNotifier.medium.minSp,
+          height: 1.2,
+          fontWeight: FontWeight.normal,
+          letterSpacing: 0.5,
+          color: Provider.of<ThemeNotifier>(context).currentTheme.tableText,
+        ),
+      );
+    }
   }
 
   @override
@@ -302,11 +369,14 @@ class DataGridWidget extends StatelessWidget {
                                     },
                                   ),
                                 ),
-                                Container(
-                                  alignment: Alignment.center,
-                                  padding: EdgeInsets.symmetric(horizontal: 4),
-                                  child: HeaderWidget(
-                                    title: data![0][0].toString(),
+                                Center(
+                                  child: Container(
+                                    alignment: Alignment.center,
+                                    padding: EdgeInsets.fromLTRB(0, 0, 0, 0),
+                                    child: HeaderWidget(
+                                      title: Utils.cleanFieldName(
+                                          data![0][0].toString()),
+                                    ),
                                   ),
                                 ),
                               ],

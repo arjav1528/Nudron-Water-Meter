@@ -337,6 +337,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
           "Error in loading device data : ${e.toString()}", AlertType.error);
       return;
     }
+    refreshSummaryPage();
     refreshDashboard();
   }
 

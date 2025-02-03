@@ -54,6 +54,20 @@ class NudronChartMap {
     }
   }
 
+  static String convertDaysToDate(String daysSince2020,
+      {String format = 'dd-MMM-yy'}) {
+    try {
+      int days = int.parse(daysSince2020);
+      // First get the DateTime object using the existing function
+      DateTime date = DateTime.utc(2020, 1, 1).add(Duration(days: days));
+
+      // Then format it using DateFormat from intl package
+      return DateFormat(format).format(date);
+    } catch (e) {
+      return "";
+    }
+  }
+
   static String getPreviousMonthName(int month) {
     List<String> monthNames = [
       'January',
@@ -96,7 +110,7 @@ class NudronChartMap {
 
   String getMMMYY(int month, int year) {
     DateTime date = DateTime(year, month, 1);
-    return DateFormat.MMM().format(date) + " '" + year.toString().substring(2);
+    return DateFormat.MMM().format(date) + " " + year.toString();
   }
 
   String getddmmmyy(int day, int month, int year) {

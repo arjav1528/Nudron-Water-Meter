@@ -1,5 +1,6 @@
 import 'package:clipboard/clipboard.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
@@ -48,7 +49,7 @@ class _DevicesPageState extends State<DevicesPage> {
     final dashboardBloc = BlocProvider.of<DashboardBloc>(context);
 
     return Scaffold(
-      resizeToAvoidBottomInset: true,
+      resizeToAvoidBottomInset: false,
       backgroundColor: Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
       body: Container(
         child: Column(
@@ -65,33 +66,101 @@ class _DevicesPageState extends State<DevicesPage> {
                 //   color: CommonColors.red,
                 // ),
                 Expanded(
-                  child: CustomTextField(
-                    controller: _searchController,
-                    hintText: 'Search Device Label or ID',
-                    hintStyle: GoogleFonts.robotoMono(
-                      fontSize: ThemeNotifier.small.minSp,
-                      // fontWeight: FontWeight.w500,
-                    ),
-                    style: GoogleFonts.robotoMono(
-                      fontSize: ThemeNotifier.small.minSp,
-                      // fontWeight: FontWeight.w500,
+                  child: Material(
+                    color: Colors.transparent,
+                    child: Ink(
                       color: Provider.of<ThemeNotifier>(context)
                           .currentTheme
-                          .basicAdvanceTextColor,
+                          .dropDownColor,
+                      child: InkWell(
+                        splashFactory: InkRipple.splashFactory,
+                        splashColor:
+                            Provider.of<ThemeNotifier>(context, listen: false)
+                                .currentTheme
+                                .splashColor,
+                        child: Container(
+                          height: 46.minSp,
+                          decoration: BoxDecoration(
+                            border: Border(
+                              left: BorderSide(
+                                color: CommonColors.red,
+                                width: 12.minSp,
+                              ),
+                            ),
+                          ),
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(12.w, 0.h, 0.w, 0.h),
+                            child: TextField(
+                              controller: _searchController,
+                              keyboardType: TextInputType.text,
+                              inputFormatters: [],
+                              style: GoogleFonts.robotoMono(
+                                fontSize: ThemeNotifier.small.minSp,
+                                color: Provider.of<ThemeNotifier>(context)
+                                    .currentTheme
+                                    .basicAdvanceTextColor,
+                              ),
+                              decoration: InputDecoration(
+                                contentPadding:
+                                    EdgeInsets.fromLTRB(0, 6.minSp, 0, 0),
+                                filled: true,
+                                fillColor: Colors.transparent,
+                                hintText: 'SEARCH DEVICE LABEL OR SERIAL NO.',
+                                hintStyle: GoogleFonts.robotoMono(
+                                  fontSize: ThemeNotifier.small.minSp,
+                                  color: Provider.of<ThemeNotifier>(context)
+                                      .currentTheme
+                                      .noEntriesColor,
+                                ),
+                                suffixIcon: Icon(
+                                  Icons.search,
+                                  color: Provider.of<ThemeNotifier>(context)
+                                      .currentTheme
+                                      .basicAdvanceTextColor,
+                                  size: 30.minSp,
+                                ),
+                                border:
+                                    InputBorder.none, // Removes default border
+                              ),
+                              onChanged: (query) {
+                                dashboardBloc
+                                    .filterDevices(_searchController.text);
+                              },
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
-                    keyboardType: TextInputType.text,
-                    suffixIcon: Icon(Icons.search),
-                    onChanged: (query) {
-                      dashboardBloc.filterDevices(_searchController.text);
-                    },
-                    border: OutlineInputBorder(
-                      borderSide: BorderSide.none,
-                    ),
-                    fillColor: Provider.of<ThemeNotifier>(context)
-                        .currentTheme
-                        .dropDownColor,
                   ),
                 ),
+                // Expanded(
+                //   child: CustomTextField(
+                //     controller: _searchController,
+                //     hintText: 'Search Device Label or ID',
+                //     hintStyle: GoogleFonts.robotoMono(
+                //       fontSize: ThemeNotifier.medium.minSp,
+                //       // fontWeight: FontWeight.w500,
+                //     ),
+                //     style: GoogleFonts.robotoMono(
+                //       fontSize: ThemeNotifier.medium.minSp,
+                //       // fontWeight: FontWeight.w500,
+                //       color: Provider.of<ThemeNotifier>(context)
+                //           .currentTheme
+                //           .basicAdvanceTextColor,
+                //     ),
+                //     keyboardType: TextInputType.text,
+                //     suffixIcon: Icon(Icons.search),
+                //     onChanged: (query) {
+                //       dashboardBloc.filterDevices(_searchController.text);
+                //     },
+                //     border: OutlineInputBorder(
+                //       borderSide: BorderSide.none,
+                //     ),
+                //     fillColor: Provider.of<ThemeNotifier>(context)
+                //         .currentTheme
+                //         .dropDownColor,
+                //   ),
+                // ),
               ],
             ),
             Container(
@@ -117,6 +186,7 @@ class _DevicesPageState extends State<DevicesPage> {
                       1: 0,
                     },
                     frozenColumns: 2,
+                    devicesTable: true,
                   );
                 },
               ),

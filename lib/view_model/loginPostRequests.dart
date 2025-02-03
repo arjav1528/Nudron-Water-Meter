@@ -49,6 +49,7 @@ class LoginPostRequests {
       } catch (e) {
         // print("Failed to check for update: $e");
         await deleteDataAndLogout();
+        print("Error: $e");
         throw CustomException(
             "Redirecting to login page.. Please update app and login again");
       }
@@ -98,40 +99,39 @@ class LoginPostRequests {
   }
 
   static Future<String?> getAccessToken2() async {
-    if(kDebugMode) {
+    if (kDebugMode) {
       print("Getting access token2");
     }
     try {
       String? accessToken = await secureStorage.read(key: 'access_token');
       if (accessToken == null || isTokenExpired(accessToken)) {
-        if(kDebugMode) {
+        if (kDebugMode) {
           print("access token2 expired. getting new");
         }
         return getNewAccessToken();
       } else if (isTokenExpiring(accessToken)) {
         //refresh in 10 seconds
-        if(kDebugMode) {
+        if (kDebugMode) {
           print("not yet expired but expiring. will get after 10s.");
         }
         print("Start");
         Future.delayed(const Duration(seconds: 10), () async {
-          if(kDebugMode) {
+          if (kDebugMode) {
             print("Getting access token2 after 10s.");
           }
           await getNewAccessToken();
         });
-        if(kDebugMode) {
+        if (kDebugMode) {
           print("returned old access token2");
         }
         return accessToken;
       }
-      if(kDebugMode) {
+      if (kDebugMode) {
         print("access token2 fine. returning.");
       }
       return accessToken;
     } catch (e) {
-      if(kDebugMode)
-      print(e);
+      if (kDebugMode) print(e);
       await deleteDataAndLogout();
       throw CustomException('Please login again');
     }

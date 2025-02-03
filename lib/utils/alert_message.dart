@@ -26,9 +26,7 @@ class CustomAlert {
                 ),
                 TextSpan(
                   text: message,
-                  style: GoogleFonts.roboto(
-                      fontSize: 18.minSp,
-                      color: color),
+                  style: GoogleFonts.roboto(fontSize: 18.minSp, color: color),
                 ),
               ],
             ),
@@ -67,9 +65,7 @@ class CustomAlert {
             ),
             TextSpan(
               text: message,
-              style: GoogleFonts.roboto(
-                  fontSize: 18.minSp,
-                  color: color),
+              style: GoogleFonts.roboto(fontSize: 18.minSp, color: color),
             ),
           ],
         ),

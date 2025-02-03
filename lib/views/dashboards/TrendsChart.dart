@@ -82,9 +82,9 @@ TooltipBehavior createCustomTooltipBehavior({
 
         if (yearData != null) {
           tooltipContent
-              .add("US '${year.toString().substring(2)}: ${yearData.usage}");
-          tooltipContent
               .add("AL '${year.toString().substring(2)}: ${yearData.alerts}");
+          tooltipContent
+              .add("US '${year.toString().substring(2)}: ${yearData.usage}");
         }
       }
 
@@ -129,16 +129,16 @@ TooltipBehavior createCustomTooltipBehavior({
 
 getLabelName(int year, bool isAlerts, bool isFullScreen) {
   if (isFullScreen) {
-    if (isAlerts) {
-      return "Alerts $year";
-    } else {
+    if (!isAlerts) {
       return "Usage $year";
+    } else {
+      return "Alerts $year";
     }
   } else {
-    if (isAlerts) {
-      return "AL '${year.toString().substring(2)}";
-    } else {
+    if (!isAlerts) {
       return "US '${year.toString().substring(2)}";
+    } else {
+      return "AL '${year.toString().substring(2)}";
     }
   }
 }
