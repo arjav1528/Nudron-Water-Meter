@@ -48,156 +48,177 @@ class _DevicesPageState extends State<DevicesPage> {
   Widget build(BuildContext context) {
     final dashboardBloc = BlocProvider.of<DashboardBloc>(context);
 
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      backgroundColor: Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
-      body: Container(
-        child: Column(
-          children: [
-            Container(
-              height: 3.minSp,
-              color: CommonColors.red,
-            ),
-            Row(
-              mainAxisSize: MainAxisSize.max,
-              children: [
-                // Container(
-                //   width: 16.minSp,
-                //   color: CommonColors.red,
-                // ),
-                Expanded(
-                  child: Material(
-                    color: Colors.transparent,
-                    child: Ink(
-                      color: Provider.of<ThemeNotifier>(context)
-                          .currentTheme
-                          .dropDownColor,
-                      child: InkWell(
-                        splashFactory: InkRipple.splashFactory,
-                        splashColor:
-                            Provider.of<ThemeNotifier>(context, listen: false)
-                                .currentTheme
-                                .splashColor,
-                        child: Container(
-                          height: 46.minSp,
-                          decoration: BoxDecoration(
-                            border: Border(
-                              left: BorderSide(
-                                color: CommonColors.red,
-                                width: 12.minSp,
+    return GestureDetector(
+      onTap: () {
+        FocusScope.of(context).unfocus();
+      },
+      child: Scaffold(
+        resizeToAvoidBottomInset: false,
+        backgroundColor:
+            Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
+        body: Container(
+          child: Column(
+            children: [
+              Container(
+                height: 3.minSp,
+                color: CommonColors.red,
+              ),
+              Row(
+                mainAxisSize: MainAxisSize.max,
+                children: [
+                  // Container(
+                  //   width: 16.minSp,
+                  //   color: CommonColors.red,
+                  // ),
+                  Expanded(
+                    child: Material(
+                      color: Colors.transparent,
+                      child: Ink(
+                        color: Provider.of<ThemeNotifier>(context)
+                            .currentTheme
+                            .dropDownColor,
+                        child: InkWell(
+                          splashFactory: InkRipple.splashFactory,
+                          splashColor:
+                              Provider.of<ThemeNotifier>(context, listen: false)
+                                  .currentTheme
+                                  .splashColor,
+                          child: Container(
+                            height: 46.minSp,
+                            decoration: BoxDecoration(
+                              border: Border(
+                                left: BorderSide(
+                                  color: CommonColors.red,
+                                  width: 12.minSp,
+                                ),
                               ),
                             ),
-                          ),
-                          child: Padding(
-                            padding: EdgeInsets.fromLTRB(12.w, 0.h, 0.w, 0.h),
-                            child: TextField(
-                              controller: _searchController,
-                              keyboardType: TextInputType.text,
-                              inputFormatters: [],
-                              style: GoogleFonts.robotoMono(
-                                fontSize: ThemeNotifier.small.minSp,
-                                color: Provider.of<ThemeNotifier>(context)
-                                    .currentTheme
-                                    .basicAdvanceTextColor,
-                              ),
-                              decoration: InputDecoration(
-                                contentPadding:
-                                    EdgeInsets.fromLTRB(0, 6.minSp, 0, 0),
-                                filled: true,
-                                fillColor: Colors.transparent,
-                                hintText: 'SEARCH DEVICE LABEL OR SERIAL NO.',
-                                hintStyle: GoogleFonts.robotoMono(
+                            child: Padding(
+                              padding: EdgeInsets.fromLTRB(12.w, 0.h, 0.w, 0.h),
+                              child: TextField(
+                                controller: _searchController,
+                                keyboardType: TextInputType.text,
+                                inputFormatters: [
+                                  UpperCaseTextFormatter(),
+                                ],
+                                textCapitalization:
+                                    TextCapitalization.characters,
+                                style: GoogleFonts.robotoMono(
                                   fontSize: ThemeNotifier.small.minSp,
                                   color: Provider.of<ThemeNotifier>(context)
                                       .currentTheme
-                                      .noEntriesColor,
-                                ),
-                                suffixIcon: Icon(
-                                  Icons.search,
-                                  color: Provider.of<ThemeNotifier>(context)
-                                      .currentTheme
                                       .basicAdvanceTextColor,
-                                  size: 30.minSp,
                                 ),
-                                border:
-                                    InputBorder.none, // Removes default border
+                                decoration: InputDecoration(
+                                  contentPadding:
+                                      EdgeInsets.fromLTRB(0, 6.minSp, 0, 0),
+                                  filled: true,
+                                  fillColor: Colors.transparent,
+                                  hintText: 'SEARCH DEVICE LABEL OR SERIAL NO.',
+                                  hintStyle: GoogleFonts.robotoMono(
+                                    fontSize: ThemeNotifier.small.minSp,
+                                    color: Provider.of<ThemeNotifier>(context)
+                                        .currentTheme
+                                        .noEntriesColor,
+                                  ),
+                                  suffixIcon: Icon(
+                                    Icons.search,
+                                    color: Provider.of<ThemeNotifier>(context)
+                                        .currentTheme
+                                        .basicAdvanceTextColor,
+                                    size: 30.minSp,
+                                  ),
+                                  border: InputBorder
+                                      .none, // Removes default border
+                                ),
+                                onChanged: (query) {
+                                  dashboardBloc
+                                      .filterDevices(_searchController.text);
+                                },
                               ),
-                              onChanged: (query) {
-                                dashboardBloc
-                                    .filterDevices(_searchController.text);
-                              },
                             ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
-                // Expanded(
-                //   child: CustomTextField(
-                //     controller: _searchController,
-                //     hintText: 'Search Device Label or ID',
-                //     hintStyle: GoogleFonts.robotoMono(
-                //       fontSize: ThemeNotifier.medium.minSp,
-                //       // fontWeight: FontWeight.w500,
-                //     ),
-                //     style: GoogleFonts.robotoMono(
-                //       fontSize: ThemeNotifier.medium.minSp,
-                //       // fontWeight: FontWeight.w500,
-                //       color: Provider.of<ThemeNotifier>(context)
-                //           .currentTheme
-                //           .basicAdvanceTextColor,
-                //     ),
-                //     keyboardType: TextInputType.text,
-                //     suffixIcon: Icon(Icons.search),
-                //     onChanged: (query) {
-                //       dashboardBloc.filterDevices(_searchController.text);
-                //     },
-                //     border: OutlineInputBorder(
-                //       borderSide: BorderSide.none,
-                //     ),
-                //     fillColor: Provider.of<ThemeNotifier>(context)
-                //         .currentTheme
-                //         .dropDownColor,
-                //   ),
-                // ),
-              ],
-            ),
-            Container(
-              height: 3.minSp,
-              color: CommonColors.red,
-            ),
-            // SizedBox(height: 16),
-            Expanded(
-              child: BlocBuilder<DashboardBloc, DashboardState>(
-                buildWhen: (previous, current) {
-                  if (current is RefreshSummaryPage ||
-                      current is RefreshSummaryPage2) {
-                    return true;
-                  }
-                  return false;
-                },
-                builder: (context, state) {
-                  return DataGridWidget(
-                    data: dashboardBloc.devicesData,
-                    key: UniqueKey(),
-                    columnsToTakeHeaderWidthAndExtraPadding: {
-                      0: 0,
-                      1: 0,
-                    },
-                    frozenColumns: 2,
-                    devicesTable: true,
-                  );
-                },
+                  // Expanded(
+                  //   child: CustomTextField(
+                  //     controller: _searchController,
+                  //     hintText: 'Search Device Label or ID',
+                  //     hintStyle: GoogleFonts.robotoMono(
+                  //       fontSize: ThemeNotifier.medium.minSp,
+                  //       // fontWeight: FontWeight.w500,
+                  //     ),
+                  //     style: GoogleFonts.robotoMono(
+                  //       fontSize: ThemeNotifier.medium.minSp,
+                  //       // fontWeight: FontWeight.w500,
+                  //       color: Provider.of<ThemeNotifier>(context)
+                  //           .currentTheme
+                  //           .basicAdvanceTextColor,
+                  //     ),
+                  //     keyboardType: TextInputType.text,
+                  //     suffixIcon: Icon(Icons.search),
+                  //     onChanged: (query) {
+                  //       dashboardBloc.filterDevices(_searchController.text);
+                  //     },
+                  //     border: OutlineInputBorder(
+                  //       borderSide: BorderSide.none,
+                  //     ),
+                  //     fillColor: Provider.of<ThemeNotifier>(context)
+                  //         .currentTheme
+                  //         .dropDownColor,
+                  //   ),
+                  // ),
+                ],
               ),
-            ),
-            Container(
-              height: 3.h,
-              color: CommonColors.red,
-            ),
-          ],
+              Container(
+                height: 3.minSp,
+                color: CommonColors.red,
+              ),
+              // SizedBox(height: 16),
+              Expanded(
+                child: BlocBuilder<DashboardBloc, DashboardState>(
+                  buildWhen: (previous, current) {
+                    if (current is RefreshSummaryPage ||
+                        current is RefreshSummaryPage2) {
+                      return true;
+                    }
+                    return false;
+                  },
+                  builder: (context, state) {
+                    return DataGridWidget(
+                      data: dashboardBloc.devicesData,
+                      key: UniqueKey(),
+                      columnsToTakeHeaderWidthAndExtraPadding: {
+                        0: 0,
+                        1: 0,
+                      },
+                      frozenColumns: 2,
+                      devicesTable: true,
+                    );
+                  },
+                ),
+              ),
+              Container(
+                height: 3.h,
+                color: CommonColors.red,
+              ),
+            ],
+          ),
         ),
       ),
+    );
+  }
+}
+
+class UpperCaseTextFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+      TextEditingValue oldValue, TextEditingValue newValue) {
+    return TextEditingValue(
+      text: newValue.text.toUpperCase(),
+      selection: newValue.selection,
     );
   }
 }
