@@ -82,9 +82,9 @@ TooltipBehavior createCustomTooltipBehavior({
 
         if (yearData != null) {
           tooltipContent
-              .add("AL '${year.toString().substring(2)}: ${yearData.alerts}");
-          tooltipContent
               .add("US '${year.toString().substring(2)}: ${yearData.usage}");
+          tooltipContent
+              .add("AL '${year.toString().substring(2)}: ${yearData.alerts}");
         }
       }
 
@@ -215,6 +215,7 @@ class _MonthlyChartState extends State<MonthlyChart> {
             x: monthLabel,
             x2: year.toString(),
           ));
+          check++;
           doneMonths.add(month); // Track months that have data
           maxAlerts =
               monthData.alerts > maxAlerts ? monthData.alerts : maxAlerts;
@@ -347,7 +348,12 @@ class _MonthlyChartState extends State<MonthlyChart> {
           int selectedMonth = NudronChartMap.getMonthNumberFromName(monthName);
           widget.onMonthSelected(selectedMonth);
         },
-        dataSource: (entries.length == 1) ? entries : entries.sublist(1),
+        dataSource: (entries.length == 1 ||
+                (entries[0].alerts != 0 &&
+                    entries[0].usages != 0 &&
+                    entries[0].x == "Jan"))
+            ? entries
+            : entries.sublist(1),
         xValueMapper: (Entries data, _) => data.x,
         yValueMapper: (Entries data, _) => data.usages,
         yAxisName: 'waterUsage',
@@ -549,7 +555,7 @@ class _DailyChartState extends State<DailyChart> {
             x2: NudronChartMap.getYearOfPreviousMonth(indexMonth, year),
           ));
           check++;
-        } // TODO: Make the adjustment for daily data when only one data point is available
+        }
         // int todayDate=
         // String dayLabel = day.toString();
         if (dayData != null) {
@@ -559,6 +565,7 @@ class _DailyChartState extends State<DailyChart> {
             x: dayLabel,
             x2: year.toString(),
           ));
+          check++;
           // Update maximum values
           maxAlerts = dayData.alerts > maxAlerts ? dayData.alerts : maxAlerts;
           maxUsages = dayData.usage > maxUsages ? dayData.usage : maxUsages;

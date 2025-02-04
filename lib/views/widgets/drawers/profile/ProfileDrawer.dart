@@ -204,6 +204,7 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                 Container(
                   height: constraints.maxHeight - 6.h,
                   child: SingleChildScrollView(
+                    physics: ClampingScrollPhysics(),
                     child: Container(
                       color: Provider.of<ThemeNotifier>(context)
                           .currentTheme

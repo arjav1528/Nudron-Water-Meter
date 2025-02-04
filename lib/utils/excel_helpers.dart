@@ -76,7 +76,14 @@ class ExcelHelper {
     if (fileBytes != null) {
       await Permission.storage.request();
       // Save the file in the application's external storage (Downloads directory)
-      Directory? directory = await getExternalStorageDirectory();
+      Directory? directory;
+      if (Platform.isAndroid) {
+        directory = (await getExternalStorageDirectory())!; // Android
+      } else if (Platform.isIOS) {
+        directory = await getApplicationDocumentsDirectory(); // iOS
+      } else {
+        throw UnsupportedError("Unsupported platform");
+      }
       String filePath = "${directory?.path}/output.xlsx";
       File(filePath)
         ..createSync(recursive: true)

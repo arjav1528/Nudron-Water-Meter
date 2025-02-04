@@ -71,6 +71,11 @@ dependencies:
   in_app_update: ^4.2.3
   timeago: ^3.7.0
 dev_dependencies:
+
+flutter_icons:
+  android: true
+  ios: true
+  image_path: "assets/icons/app_icon.png"
   flutter_test:
     sdk: flutter
 flutter:
