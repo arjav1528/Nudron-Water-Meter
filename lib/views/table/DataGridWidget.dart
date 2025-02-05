@@ -337,6 +337,8 @@ class DataGridWidget extends StatelessWidget {
                                     splashFactory: InkRipple.splashFactory,
                                     radius: 20.minSp,
                                     child: Container(
+                                      padding: EdgeInsets.symmetric(
+                                          vertical: 2.h, horizontal: 8.w),
                                       // height: rowHeight,
                                       // width: rowHeight,
                                       child: Icon(
@@ -369,9 +371,9 @@ class DataGridWidget extends StatelessWidget {
                                     },
                                   ),
                                 ),
-                                Center(
+                                Expanded(
                                   child: Container(
-                                    alignment: Alignment.center,
+                                    alignment: Alignment.centerLeft,
                                     padding: EdgeInsets.fromLTRB(0, 0, 0, 0),
                                     child: HeaderWidget(
                                       title: Utils.cleanFieldName(

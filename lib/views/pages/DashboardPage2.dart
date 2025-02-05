@@ -146,6 +146,19 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
   // ];
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) async {
+        bottomNavTabs = (await DashboardBloc.updateBottomNavTabs(
+            project: BlocProvider.of<DashboardBloc>(context)
+                .currentFilters
+                .firstOrNull))!;
+      },
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     double width = MediaQuery.of(context).size.width;
     List<Widget> list = [

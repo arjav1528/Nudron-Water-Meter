@@ -1,8 +1,14 @@
 import 'dart:io';
 import 'package:excel/excel.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:open_file/open_file.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:water_metering/bloc/dashboardBloc/dashboardBloc.dart';
+import 'package:water_metering/changeNotifiers/NudronChangeNotifiers.dart';
+import 'package:water_metering/model/chartModels.dart';
 
 import '../view_model/data_post_requests.dart';
 
@@ -15,11 +21,33 @@ class ExcelHelper {
         : title;
   }
 
-
-  static Future<String?> exportToExcel(List<List<dynamic>> sheetsData) async {
+  static Future<String?> exportToExcel(
+    List<List<dynamic>> sheetsData,
+  ) async {
     // Create a new Excel document
     var excel = Excel.createExcel();
 
+    // Get today's date in required formats
+    String todayDDMMYYYY = DateFormat('ddMMyyyy').format(DateTime.now());
+    String todayMMM = DateFormat('MMM').format(DateTime.now());
+    // List<String> identifier =
+    //     BlocProvider.of<DashboardBloc>(context).currentFilters;
+
+    // Generate filename based on export type
+    // final String fileName;
+    // switch (exportType) {
+    //   case 'trends':
+    //     fileName = "Water_Trends_${identifier}_$todayDDMMYYYY.xlsx";
+    //     break;
+    //   case 'summary':
+    //     fileName = "Water_Summary_${identifier[0]}_$todayMMM.xlsx";
+    //     break;
+    //   case 'devices':
+    //     fileName = "Water_Meters_${identifier[0]}_$todayDDMMYYYY.xlsx";
+    //     break;
+    //   default:
+    //     fileName = "Water_Export_$todayDDMMYYYY.xlsx";
+    // }
     // Loop over each sheet's data
     for (var sheetInfo in sheetsData) {
       String sheetName = sheetInfo[0]; // First element is the sheet name
@@ -42,7 +70,9 @@ class ExcelHelper {
         for (int j = 0; j < rows[i].length; j++) {
           var cellValue = rows[i][j];
           // Check if the value is a number, add directly; otherwise, convert to string
-          row.add((cellValue is num ? DoubleCellValue(cellValue.toDouble()) : TextCellValue(cellValue.toString())));
+          row.add((cellValue is num
+              ? DoubleCellValue(cellValue.toDouble())
+              : TextCellValue(cellValue.toString())));
         }
         sheetObject.insertRowIterables(row, i + 1);
       }
@@ -89,8 +119,19 @@ class ExcelHelper {
         ..createSync(recursive: true)
         ..writeAsBytesSync(fileBytes);
 
-      // Open the file
-      OpenFile.open(filePath, linuxByProcess: true);
+      File file = File(filePath);
+      OpenFile.open(filePath, linuxByProcess: true).then((result) async {
+        if (result.type == ResultType.done) {
+          // Delay slightly to ensure the file is opened before deletion
+          await Future.delayed(Duration(seconds: 3));
+
+          // Delete the file after opening
+          if (await file.exists()) {
+            await file.delete();
+            print("File deleted");
+          }
+        }
+      });
 
       return filePath;
     }

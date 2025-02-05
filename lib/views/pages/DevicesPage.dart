@@ -111,7 +111,7 @@ class _DevicesPageState extends State<DevicesPage> {
                                 ),
                                 decoration: InputDecoration(
                                   contentPadding:
-                                      EdgeInsets.fromLTRB(0.w, 8.h, 0.w, 0.h),
+                                      EdgeInsets.fromLTRB(0.w, 6.h, 0.w, 0.h),
                                   filled: true,
                                   fillColor: Colors.transparent,
                                   hintText: 'SEARCH DEVICE LABEL OR SERIAL NO.',

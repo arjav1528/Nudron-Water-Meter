@@ -80,7 +80,14 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
         // Request storage permission
         await Permission.storage.request();
 
-        Directory? directory = await getExternalStorageDirectory();
+        Directory? directory;
+        if (Platform.isAndroid) {
+          directory = (await getExternalStorageDirectory())!; // Android
+        } else if (Platform.isIOS) {
+          directory = await getApplicationDocumentsDirectory(); // iOS
+        } else {
+          throw UnsupportedError("Unsupported platform");
+        }
         if (directory == null) {
           throw Exception("Error: External storage directory not available");
         }
@@ -267,7 +274,10 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
         data: await DataPostRequests.getFilters(project: project));
   }
 
-  exportDataToExcel(var data, bool exportToIncludeWholeData) async {
+  exportDataToExcel(
+    var data,
+    bool exportToIncludeWholeData,
+  ) async {
     // try {
     //   await DataPostRequests.exportDataToExcel(
     //       data: trendsData, fileName: "TrendsData");
@@ -279,19 +289,24 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
         "Preparing data for export...", AlertType.info);
     String? path;
     if (exportToIncludeWholeData) {
-      path = await ExcelHelper.exportToExcel([
-        ["Selected Data", data],
-        ["Trends Data", nudronChartData?.getWholeData()]
-      ]);
+      path = await ExcelHelper.exportToExcel(
+        [
+          ["Selected Data", data],
+          ["Trends Data", nudronChartData?.getWholeData()],
+        ],
+      );
     } else {
-      path = await ExcelHelper.exportToExcel([
-        ["Selected Data", data]
-      ]);
+      path = await ExcelHelper.exportToExcel(
+        [
+          ["Selected Data", data]
+        ],
+      );
     }
 
     if (path != null) {
-      CustomAlert.showCustomScaffoldMessenger(mainNavigatorKey.currentContext!,
-          "Data exported successfully to $path", AlertType.success);
+      print("Data exported successfully to $path");
+      // CustomAlert.showCustomScaffoldMessenger(mainNavigatorKey.currentContext!,
+      //     "Data exported successfully to $path", AlertType.success);
     }
   }
 
@@ -309,6 +324,13 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
       }
     }
     this.filterData = filterData;
+    try {
+      await updateBottomNavTabs(project: currentFilters.first);
+    } catch (e) {
+      CustomAlert.showCustomScaffoldMessenger(mainNavigatorKey.currentContext!,
+          "Error in loading trends data : ${e.toString()}", AlertType.error);
+      return;
+    }
     await loadTrendsData(currentFilters.firstOrNull);
     try {
       await loadTrendsData(currentFilters.firstOrNull);
@@ -339,6 +361,34 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     }
     refreshSummaryPage();
     refreshDashboard();
+  }
+
+  static Future<List<String>?> updateBottomNavTabs(
+      {required String? project}) async {
+    if (project == null) return ['trends', 'summary', 'devices', 'profile'];
+    try {
+      // Fetch the response from API
+      dynamic response = await DataPostRequests.getFilters(project: project);
+      List<String> bottomNavTabs = [];
+      // Ensure the response is a list
+      if (response is List) {
+        // Extract the first element (title) from each top-level list
+        bottomNavTabs = response
+            .map((item) {
+              if (item is List && item.isNotEmpty && item[0] is String) {
+                return item[0].toLowerCase(); // Convert to lowercase
+              }
+              return null;
+            })
+            .whereType<String>()
+            .toList(); // Remove null values
+      }
+      bottomNavTabs.add('profile');
+      print("Updated bottomNavTabs: $bottomNavTabs");
+      return bottomNavTabs; // Debug print
+    } catch (e) {
+      print("Error fetching bottomNavTabs: $e");
+    }
   }
 
   getDateFromDayNumber(int dayNumber) {
