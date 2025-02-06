@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:open_file/open_file.dart';
@@ -54,58 +56,118 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
       if (screenIndex == 0) {
         screenIndex = 1;
         emit(ChangeScreen());
-        await Future.delayed(Duration(milliseconds: 10));
+        // Increase delay to ensure UI updates properly
+        await Future.delayed(const Duration(milliseconds: 20));
         screenIndex = 0;
         emit(ChangeScreen());
       }
 
-      // Allow some time for the UI to render fully
-      await Future.delayed(Duration(milliseconds: 100));
+      // Use a Completer to properly handle async screenshot capture
+      final completer = Completer<void>();
+
+      // Wait for any pending frame to complete
+      await WidgetsBinding.instance.endOfFrame;
 
       WidgetsBinding.instance.addPostFrameCallback((_) async {
-        RenderRepaintBoundary boundary = repaintBoundaryKey.currentContext!
-            .findRenderObject() as RenderRepaintBoundary;
+        try {
+          // Get the boundary after the frame is built
+          final boundary = repaintBoundaryKey.currentContext
+              ?.findRenderObject() as RenderRepaintBoundary?;
 
-        // Try to capture the screenshot
-        ui.Image image = await boundary.toImage(pixelRatio: 3);
-        ByteData? byteData =
-            await image.toByteData(format: ui.ImageByteFormat.png);
+          if (boundary == null) {
+            const errorMsg = "Error: RenderRepaintBoundary not found";
+            print(errorMsg);
+            CustomAlert.showCustomScaffoldMessenger(
+                mainNavigatorKey.currentContext!, errorMsg, AlertType.error);
+            completer.completeError(Exception(errorMsg));
+            return;
+          }
 
-        if (byteData == null) {
-          throw Exception("Error in capturing screenshot: ByteData is null");
+          // Keep trying until the widget is properly painted
+          int retryCount = 0;
+          while (boundary.debugNeedsPaint && retryCount < 3) {
+            await Future.delayed(const Duration(milliseconds: 50));
+            retryCount++;
+          }
+
+          if (boundary.debugNeedsPaint) {
+            const errorMsg = "Error: Widget still needs paint after retries";
+            print(errorMsg);
+            CustomAlert.showCustomScaffoldMessenger(
+                mainNavigatorKey.currentContext!, errorMsg, AlertType.error);
+            completer.completeError(Exception(errorMsg));
+            return;
+          }
+
+          // Capture the image
+          final image = await boundary.toImage(pixelRatio: 3);
+          final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+
+          if (byteData == null) {
+            const errorMsg = "Error: ByteData is null";
+            print(errorMsg);
+            CustomAlert.showCustomScaffoldMessenger(
+                mainNavigatorKey.currentContext!, errorMsg, AlertType.error);
+            completer.completeError(Exception(errorMsg));
+            return;
+          }
+
+          final pngBytes = byteData.buffer.asUint8List();
+
+          // Handle storage permission
+          final status = await Permission.storage.request();
+          if (!status.isGranted) {
+            const errorMsg = "Storage permission denied";
+            print(errorMsg);
+            CustomAlert.showCustomScaffoldMessenger(
+                mainNavigatorKey.currentContext!, errorMsg, AlertType.error);
+            completer.completeError(Exception(errorMsg));
+            return;
+          }
+
+          // Get directory
+          final Directory? directory;
+          if (Platform.isAndroid) {
+            directory = await getExternalStorageDirectory();
+          } else if (Platform.isIOS) {
+            directory = await getApplicationDocumentsDirectory();
+          } else {
+            throw UnsupportedError("Unsupported platform");
+          }
+
+          if (directory == null) {
+            const errorMsg = "Error: External storage directory not available";
+            print(errorMsg);
+            CustomAlert.showCustomScaffoldMessenger(
+                mainNavigatorKey.currentContext!, errorMsg, AlertType.error);
+            completer.completeError(Exception(errorMsg));
+            return;
+          }
+
+          // Save and open file
+          final filePath = "${directory.path}/chart_${DateTime.now().millisecondsSinceEpoch}.png";
+          final file = File(filePath);
+          await file.create(recursive: true);
+          await file.writeAsBytes(pngBytes);
+
+          await OpenFile.open(filePath, linuxByProcess: true);
+          completer.complete();
+        } catch (e) {
+          final errorMsg = "Screenshot capture failed: ${e.toString()}";
+          print(errorMsg);
+          CustomAlert.showCustomScaffoldMessenger(
+              mainNavigatorKey.currentContext!, errorMsg, AlertType.error);
+          completer.completeError(e);
         }
-
-        Uint8List pngBytes = byteData.buffer.asUint8List();
-
-        // Request storage permission
-        await Permission.storage.request();
-
-        Directory? directory;
-        if (Platform.isAndroid) {
-          directory = (await getExternalStorageDirectory())!; // Android
-        } else if (Platform.isIOS) {
-          directory = await getApplicationDocumentsDirectory(); // iOS
-        } else {
-          throw UnsupportedError("Unsupported platform");
-        }
-        if (directory == null) {
-          throw Exception("Error: External storage directory not available");
-        }
-
-        String filePath = "${directory.path}/chart.png";
-        File file = File(filePath);
-        await file.create(recursive: true);
-        await file.writeAsBytes(pngBytes);
-
-        // Open the saved file
-        OpenFile.open(filePath, linuxByProcess: true);
       });
+
+      // Wait for the screenshot process to complete
+      await completer.future;
     } catch (e) {
+      final errorMsg = "Error in capturing screenshot: ${e.toString()}";
+      print(errorMsg);
       CustomAlert.showCustomScaffoldMessenger(
-        mainNavigatorKey.currentContext!,
-        "Error in capturing screenshot: ${e.toString()}",
-        AlertType.error,
-      );
+          mainNavigatorKey.currentContext!, errorMsg, AlertType.error);
     }
   }
 
