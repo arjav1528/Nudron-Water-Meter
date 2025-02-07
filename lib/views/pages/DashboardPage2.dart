@@ -145,6 +145,13 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
     CommonColors.blue2
   ];
 
+  List<String> bottomNavTabIcons = [
+    'trends',
+    'billing',
+    'activity',
+    'profile',
+  ];
+
   // List<IconData> bottomNavTabsIcons = [
   //   Icons.trending_up,
   //   Icons.summarize,
@@ -168,17 +175,23 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
   @override
   Widget build(BuildContext context) {
     double width = MediaQuery.of(context).size.width;
-    Map<String, Widget> list = {
-      'trends': TrendsChartCombined(key: UniqueKey()),
-      'billing': SummaryTable(key: UniqueKey()),
-      'activity': DevicesPage(),
-      'profile': ProfileDrawer(),
-      //trends and summary
-      // ReadCombined(),
-      // WriteTab(),
-      // CalibratePage(),
-      // ActionsPage()
-    };
+    List<Widget> list = [
+      TrendsChartCombined(key: UniqueKey()),
+      SummaryTable(key: UniqueKey()),
+      DevicesPage(),
+      ProfileDrawer(),
+    ];
+    // Map<String, Widget> list = {
+    //   'trends': TrendsChartCombined(key: UniqueKey()),
+    //   'billing': SummaryTable(key: UniqueKey()),
+    //   'activity': DevicesPage(),
+    //   'profile': ProfileDrawer(),
+    //   //trends and summary
+    //   // ReadCombined(),
+    //   // WriteTab(),
+    //   // CalibratePage(),
+    //   // ActionsPage()
+    // };
     return WillPopScope(
       onWillPop: () {
         return Future.value(false);
@@ -194,6 +207,31 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
             builder: (context, state) {
               int currentPositionOfBottomNav =
                   BlocProvider.of<DashboardBloc>(context).bottomNavPos;
+              // if (MainDashboardPage.bottomNavTabs.length == 3) {
+              //   bottomNavTabIcons = [
+              //     'trends',
+              //     'billing',
+              //     'profile',
+              //   ];
+              //   list = [
+              //     TrendsChartCombined(key: UniqueKey()),
+              //     SummaryTable(key: UniqueKey()),
+              //     ProfileDrawer(),
+              //   ];
+              // } else {
+              //   List<String> bottomNavTabIcons = [
+              //     'trends',
+              //     'billing',
+              //     'activity',
+              //     'profile',
+              //   ];
+              //   list = [
+              //     TrendsChartCombined(key: UniqueKey()),
+              //     SummaryTable(key: UniqueKey()),
+              //     DevicesPage(),
+              //     ProfileDrawer(),
+              //   ];
+              // } //TODO: Implement properly
               return Row(
                 mainAxisSize: MainAxisSize.max,
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -219,7 +257,7 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
                           //   fill: 0.0,
                           // ),
                           SvgPicture.asset(
-                            "assets/icons/${MainDashboardPage.bottomNavTabs[index]}.svg",
+                            "assets/icons/${bottomNavTabIcons[index]}.svg",
                             color: currentPositionOfBottomNav == index
                                 ? selectedColor[index]
                                 : Provider.of<ThemeNotifier>(context)
@@ -288,9 +326,8 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
                                     .bottomNavPos;
                             return IndexedStack(
                               index: bottomNavPos,
-                              children: MainDashboardPage.bottomNavTabs
-                                  .map((tab) => list[tab] ?? SizedBox.shrink())
-                                  .toList(),
+                              children:
+                                  list, //MainDashboardPage.bottomNavTabs.map((tab) => list[tab] ?? SizedBox.shrink()).toList(),
                             );
                           }),
                     ),

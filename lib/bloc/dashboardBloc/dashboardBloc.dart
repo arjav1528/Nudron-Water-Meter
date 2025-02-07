@@ -429,8 +429,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     }
 
     try {
-      if (toRefreshSummaryPage &&
-          MainDashboardPage.bottomNavTabs.contains('activity')) {
+      if (toRefreshSummaryPage && MainDashboardPage.bottomNavTabs.length == 4) {
         await getDevicesData();
       }
     } catch (e) {
