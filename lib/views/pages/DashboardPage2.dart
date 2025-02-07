@@ -116,6 +116,13 @@ class _DashboardPageState extends State<DashboardPage> {
 }
 
 class MainDashboardPage extends StatefulWidget {
+  static List<String> bottomNavTabs = [
+    'trends',
+    'billing',
+    'activity',
+    'profile',
+  ];
+
   const MainDashboardPage({super.key});
 
   @override
@@ -138,8 +145,6 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
     CommonColors.blue2
   ];
 
-  List<String> bottomNavTabs = ['trends', 'billing', 'activity', 'profile'];
-  List<String> bottomNavTabsIcons = ['trends', 'summary', 'devices', 'profile'];
   // List<IconData> bottomNavTabsIcons = [
   //   Icons.trending_up,
   //   Icons.summarize,
@@ -151,10 +156,11 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback(
       (_) async {
-        bottomNavTabs = (await DashboardBloc.updateBottomNavTabs(
-            project: BlocProvider.of<DashboardBloc>(context)
-                .currentFilters
-                .firstOrNull))!;
+        MainDashboardPage.bottomNavTabs =
+            (await DashboardBloc.updateBottomNavTabs(
+                project: BlocProvider.of<DashboardBloc>(context)
+                    .currentFilters
+                    .firstOrNull))!;
       },
     );
   }
@@ -187,7 +193,7 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
               mainAxisSize: MainAxisSize.max,
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: List.generate(
-                bottomNavTabs.length,
+                MainDashboardPage.bottomNavTabs.length,
                 (index) => GestureDetector(
                   child: BlocBuilder<DashboardBloc, DashboardState>(
                     buildWhen: (previous, current) =>
@@ -199,7 +205,7 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
                           color: Provider.of<ThemeNotifier>(context)
                               .currentTheme
                               .bottomNavColor,
-                          width: width / bottomNavTabs.length,
+                          width: width / MainDashboardPage.bottomNavTabs.length,
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
@@ -214,7 +220,7 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
                               //   fill: 0.0,
                               // ),
                               SvgPicture.asset(
-                                "assets/icons/${bottomNavTabsIcons[index]}.svg",
+                                "assets/icons/${MainDashboardPage.bottomNavTabs[index]}.svg",
                                 color: currentPositionOfBottomNav == index
                                     ? selectedColor[index]
                                     : Provider.of<ThemeNotifier>(context)
@@ -224,7 +230,8 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
                                 height: 45.minSp,
                               ),
                               Text(
-                                bottomNavTabs[index].toUpperCase(),
+                                MainDashboardPage.bottomNavTabs[index]
+                                    .toUpperCase(),
                                 style: GoogleFonts.robotoMono(
                                   color: currentPositionOfBottomNav == index
                                       ? selectedColor[index]

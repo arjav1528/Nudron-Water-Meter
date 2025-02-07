@@ -16,6 +16,7 @@ import 'package:water_metering/utils/alert_message.dart';
 import 'package:water_metering/utils/excel_helpers.dart';
 import 'package:water_metering/view_model/custom_exception.dart';
 import 'package:water_metering/view_model/data_post_requests.dart';
+import 'package:water_metering/views/pages/DashboardPage2.dart';
 
 import '../../model/chartModels.dart';
 import '../../model/filterAndSummaryForProject.dart';
@@ -395,10 +396,17 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     }
     this.filterData = filterData;
     try {
-      await updateBottomNavTabs(project: currentFilters.first);
+      List<String>? updatedTabs =
+          await updateBottomNavTabs(project: currentFilters.first);
+      if (updatedTabs != null) {
+        MainDashboardPage.bottomNavTabs = updatedTabs;
+        emit(ChangeDashBoardNav()); // **Trigger UI update for AppBar**
+      }
     } catch (e) {
-      CustomAlert.showCustomScaffoldMessenger(mainNavigatorKey.currentContext!,
-          "Error in loading trends data : ${e.toString()}", AlertType.error);
+      CustomAlert.showCustomScaffoldMessenger(
+          mainNavigatorKey.currentContext!,
+          "Error in updating bottom NavTabs : ${e.toString()}",
+          AlertType.error);
       return;
     }
     await loadTrendsData(currentFilters.firstOrNull);
@@ -435,14 +443,13 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
 
   static Future<List<String>?> updateBottomNavTabs(
       {required String? project}) async {
-    if (project == null) return ['trends', 'summary', 'devices', 'profile'];
+    if (project == null) return ['trends', 'billing', 'activity', 'profile'];
     try {
       // Fetch the response from API
       dynamic response = await DataPostRequests.getFilters(project: project);
       List<String> bottomNavTabs = [];
       // Ensure the response is a list
       if (response is List) {
-        // Extract the first element (title) from each top-level list
         bottomNavTabs = response
             .map((item) {
               if (item is List && item.isNotEmpty && item[0] is String) {
