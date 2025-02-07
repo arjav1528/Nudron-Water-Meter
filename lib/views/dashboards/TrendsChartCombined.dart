@@ -74,8 +74,8 @@ class _TrendsChartCombinedState extends State<TrendsChartCombined> {
             return false;
           }, builder: (context, state) {
             return TrendsTable(
-                // key: UniqueKey(),
-                );
+              key: UniqueKey(),
+            );
             // return Container();
           }),
         ),

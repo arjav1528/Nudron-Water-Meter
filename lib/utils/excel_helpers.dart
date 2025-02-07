@@ -41,10 +41,10 @@ class ExcelHelper {
       case 'trends':
         fileName = "Water_Trends_${identifier}_$todayDDMMYYYY.xlsx";
         break;
-      case 'summary':
+      case 'billing':
         fileName = "Water_Summary_${identifier[0]}_$todayMMM.xlsx";
         break;
-      case 'devices':
+      case 'activity':
         fileName = "Water_Meters_${identifier[0]}_$todayDDMMYYYY.xlsx";
         break;
       default:

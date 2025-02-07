@@ -282,7 +282,7 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                                           // width: 42.w,
                                           // height: 51.h,
                                           child: CountryCodePicker2(
-                                            // key: UniqueKey(),
+                                            key: UniqueKey(),
                                             refreshPhoneCode: refreshPhoneCode,
                                             dropDownColor:
                                                 Provider.of<ThemeNotifier>(

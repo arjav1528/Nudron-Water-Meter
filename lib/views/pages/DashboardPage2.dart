@@ -168,17 +168,17 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
   @override
   Widget build(BuildContext context) {
     double width = MediaQuery.of(context).size.width;
-    List<Widget> list = [
-      TrendsChartCombined(key: UniqueKey()),
-      SummaryTable(key: UniqueKey()),
-      DevicesPage(),
-      ProfileDrawer()
+    Map<String, Widget> list = {
+      'trends': TrendsChartCombined(key: UniqueKey()),
+      'billing': SummaryTable(key: UniqueKey()),
+      'activity': DevicesPage(),
+      'profile': ProfileDrawer(),
       //trends and summary
       // ReadCombined(),
       // WriteTab(),
       // CalibratePage(),
       // ActionsPage()
-    ];
+    };
     return WillPopScope(
       onWillPop: () {
         return Future.value(false);
@@ -189,69 +189,70 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
           padding: const EdgeInsets.all(0),
           color:
               Provider.of<ThemeNotifier>(context).currentTheme.bottomNavColor,
-          child: Row(
-              mainAxisSize: MainAxisSize.max,
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: List.generate(
-                MainDashboardPage.bottomNavTabs.length,
-                (index) => GestureDetector(
-                  child: BlocBuilder<DashboardBloc, DashboardState>(
-                    buildWhen: (previous, current) =>
-                        current is ChangeDashBoardNav,
-                    builder: (context, state) {
-                      int currentPositionOfBottomNav =
-                          BlocProvider.of<DashboardBloc>(context).bottomNavPos;
-                      return Container(
-                          color: Provider.of<ThemeNotifier>(context)
-                              .currentTheme
-                              .bottomNavColor,
-                          width: width / MainDashboardPage.bottomNavTabs.length,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              // Icon(
-                              //   bottomNavTabsIcons[index],
-                              //   color: currentPositionOfBottomNav == index
-                              //       ? selectedColor[index]
-                              //       : Provider.of<ThemeNotifier>(context)
-                              //           .currentTheme
-                              //           .inactiveBottomNavbarIconColor,
-                              //   size: 45.minSp,
-                              //   fill: 0.0,
-                              // ),
-                              SvgPicture.asset(
-                                "assets/icons/${MainDashboardPage.bottomNavTabs[index]}.svg",
-                                color: currentPositionOfBottomNav == index
-                                    ? selectedColor[index]
-                                    : Provider.of<ThemeNotifier>(context)
-                                        .currentTheme
-                                        .inactiveBottomNavbarIconColor,
-                                width: 45.minSp,
-                                height: 45.minSp,
-                              ),
-                              Text(
-                                MainDashboardPage.bottomNavTabs[index]
-                                    .toUpperCase(),
-                                style: GoogleFonts.robotoMono(
-                                  color: currentPositionOfBottomNav == index
-                                      ? selectedColor[index]
-                                      : Provider.of<ThemeNotifier>(context)
-                                          .currentTheme
-                                          .inactiveBottomNavbarIconColor,
-                                  fontSize: 16.minSp,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ],
-                          ));
+          child: BlocBuilder<DashboardBloc, DashboardState>(
+            buildWhen: (previous, current) => current is ChangeDashBoardNav,
+            builder: (context, state) {
+              int currentPositionOfBottomNav =
+                  BlocProvider.of<DashboardBloc>(context).bottomNavPos;
+              return Row(
+                mainAxisSize: MainAxisSize.max,
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: List.generate(
+                  MainDashboardPage.bottomNavTabs.length,
+                  (index) => GestureDetector(
+                    child: Container(
+                      color: Provider.of<ThemeNotifier>(context)
+                          .currentTheme
+                          .bottomNavColor,
+                      width: width / MainDashboardPage.bottomNavTabs.length,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          // Icon(
+                          //   bottomNavTabsIcons[index],
+                          //   color: currentPositionOfBottomNav == index
+                          //       ? selectedColor[index]
+                          //       : Provider.of<ThemeNotifier>(context)
+                          //           .currentTheme
+                          //           .inactiveBottomNavbarIconColor,
+                          //   size: 45.minSp,
+                          //   fill: 0.0,
+                          // ),
+                          SvgPicture.asset(
+                            "assets/icons/${MainDashboardPage.bottomNavTabs[index]}.svg",
+                            color: currentPositionOfBottomNav == index
+                                ? selectedColor[index]
+                                : Provider.of<ThemeNotifier>(context)
+                                    .currentTheme
+                                    .inactiveBottomNavbarIconColor,
+                            width: 45.minSp,
+                            height: 45.minSp,
+                          ),
+                          Text(
+                            MainDashboardPage.bottomNavTabs[index]
+                                .toUpperCase(),
+                            style: GoogleFonts.robotoMono(
+                              color: currentPositionOfBottomNav == index
+                                  ? selectedColor[index]
+                                  : Provider.of<ThemeNotifier>(context)
+                                      .currentTheme
+                                      .inactiveBottomNavbarIconColor,
+                              fontSize: 16.minSp,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    onTap: () {
+                      BlocProvider.of<DashboardBloc>(context)
+                          .switchBottomNavPos(index);
                     },
                   ),
-                  onTap: () {
-                    BlocProvider.of<DashboardBloc>(context)
-                        .switchBottomNavPos(index);
-                  },
                 ),
-              )),
+              );
+            },
+          ),
         ),
         drawerEnableOpenDragGesture: false,
         key: _scaffoldKey,
@@ -287,7 +288,9 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
                                     .bottomNavPos;
                             return IndexedStack(
                               index: bottomNavPos,
-                              children: list,
+                              children: MainDashboardPage.bottomNavTabs
+                                  .map((tab) => list[tab] ?? SizedBox.shrink())
+                                  .toList(),
                             );
                           }),
                     ),

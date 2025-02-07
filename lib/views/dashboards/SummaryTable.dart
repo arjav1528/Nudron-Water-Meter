@@ -86,7 +86,7 @@ class _SummaryTableState extends State<SummaryTable> {
                     1: 0,
                   },
                   frozenColumns: 2,
-                  location: 'summary',
+                  location: 'billing',
                 );
               },
             ),
