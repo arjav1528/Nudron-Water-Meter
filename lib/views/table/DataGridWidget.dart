@@ -21,6 +21,7 @@ class DataGridWidget extends StatelessWidget {
   Map<int, int> columnsToTakeHeaderWidthAndExtraPadding;
   final bool exportToIncludeWholeData;
   final bool? devicesTable;
+  final String location;
 
   DataGridWidget({
     super.key,
@@ -29,6 +30,7 @@ class DataGridWidget extends StatelessWidget {
     this.columnsToTakeHeaderWidthAndExtraPadding = const {},
     this.exportToIncludeWholeData = false,
     this.devicesTable = false,
+    this.location = 'trends',
   });
 
   final ScrollController _verticalScrollController1 = ScrollController();
@@ -365,8 +367,12 @@ class DataGridWidget extends StatelessWidget {
 
                                       if (confirm == true) {
                                         BlocProvider.of<DashboardBloc>(context)
-                                            .exportDataToExcel(data!,
-                                                exportToIncludeWholeData);
+                                            .exportDataToExcel(
+                                          data!,
+                                          exportToIncludeWholeData,
+                                          location,
+                                          context,
+                                        );
                                       }
                                     },
                                   ),

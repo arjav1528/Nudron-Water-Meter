@@ -71,8 +71,8 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         try {
           // Get the boundary after the frame is built
-          final boundary = repaintBoundaryKey.currentContext
-              ?.findRenderObject() as RenderRepaintBoundary?;
+          final boundary = repaintBoundaryKey.currentContext?.findRenderObject()
+              as RenderRepaintBoundary?;
 
           if (boundary == null) {
             const errorMsg = "Error: RenderRepaintBoundary not found";
@@ -101,7 +101,8 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
 
           // Capture the image
           final image = await boundary.toImage(pixelRatio: 3);
-          final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+          final byteData =
+              await image.toByteData(format: ui.ImageByteFormat.png);
 
           if (byteData == null) {
             const errorMsg = "Error: ByteData is null";
@@ -145,7 +146,8 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
           }
 
           // Save and open file
-          final filePath = "${directory.path}/chart_${DateTime.now().millisecondsSinceEpoch}.png";
+          final filePath =
+              "${directory.path}/chart_${DateTime.now().millisecondsSinceEpoch}.png";
           final file = File(filePath);
           await file.create(recursive: true);
           await file.writeAsBytes(pngBytes);
@@ -339,6 +341,8 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   exportDataToExcel(
     var data,
     bool exportToIncludeWholeData,
+    String exportType,
+    BuildContext context,
   ) async {
     // try {
     //   await DataPostRequests.exportDataToExcel(
@@ -356,12 +360,16 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
           ["Selected Data", data],
           ["Trends Data", nudronChartData?.getWholeData()],
         ],
+        exportType,
+        context,
       );
     } else {
       path = await ExcelHelper.exportToExcel(
         [
           ["Selected Data", data]
         ],
+        exportType,
+        context,
       );
     }
 

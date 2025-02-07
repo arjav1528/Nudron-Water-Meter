@@ -8,6 +8,7 @@ import 'package:open_file/open_file.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:water_metering/bloc/dashboardBloc/dashboardBloc.dart';
 import 'package:water_metering/changeNotifiers/NudronChangeNotifiers.dart';
+import 'package:water_metering/main.dart';
 import 'package:water_metering/model/chartModels.dart';
 
 import '../view_model/data_post_requests.dart';
@@ -23,6 +24,8 @@ class ExcelHelper {
 
   static Future<String?> exportToExcel(
     List<List<dynamic>> sheetsData,
+    String exportType,
+    BuildContext context,
   ) async {
     // Create a new Excel document
     var excel = Excel.createExcel();
@@ -30,24 +33,23 @@ class ExcelHelper {
     // Get today's date in required formats
     String todayDDMMYYYY = DateFormat('ddMMyyyy').format(DateTime.now());
     String todayMMM = DateFormat('MMM').format(DateTime.now());
-    // List<String> identifier =
-    //     BlocProvider.of<DashboardBloc>(context).currentFilters;
-
+    List<String> identifier =
+        BlocProvider.of<DashboardBloc>(context).currentFilters;
     // Generate filename based on export type
-    // final String fileName;
-    // switch (exportType) {
-    //   case 'trends':
-    //     fileName = "Water_Trends_${identifier}_$todayDDMMYYYY.xlsx";
-    //     break;
-    //   case 'summary':
-    //     fileName = "Water_Summary_${identifier[0]}_$todayMMM.xlsx";
-    //     break;
-    //   case 'devices':
-    //     fileName = "Water_Meters_${identifier[0]}_$todayDDMMYYYY.xlsx";
-    //     break;
-    //   default:
-    //     fileName = "Water_Export_$todayDDMMYYYY.xlsx";
-    // }
+    final String fileName;
+    switch (exportType) {
+      case 'trends':
+        fileName = "Water_Trends_${identifier}_$todayDDMMYYYY.xlsx";
+        break;
+      case 'summary':
+        fileName = "Water_Summary_${identifier[0]}_$todayMMM.xlsx";
+        break;
+      case 'devices':
+        fileName = "Water_Meters_${identifier[0]}_$todayDDMMYYYY.xlsx";
+        break;
+      default:
+        fileName = "Water_Export_$todayDDMMYYYY.xlsx";
+    }
     // Loop over each sheet's data
     for (var sheetInfo in sheetsData) {
       String sheetName = sheetInfo[0]; // First element is the sheet name
@@ -114,7 +116,7 @@ class ExcelHelper {
       } else {
         throw UnsupportedError("Unsupported platform");
       }
-      String filePath = "${directory?.path}/output.xlsx";
+      String filePath = "${directory?.path}/${fileName}.xlsx";
       File(filePath)
         ..createSync(recursive: true)
         ..writeAsBytesSync(fileBytes);

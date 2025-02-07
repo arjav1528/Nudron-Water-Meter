@@ -196,6 +196,7 @@ class _DevicesPageState extends State<DevicesPage> {
                       },
                       frozenColumns: 2,
                       devicesTable: true,
+                      location: 'devices',
                     );
                   },
                 ),
