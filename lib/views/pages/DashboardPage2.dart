@@ -138,7 +138,8 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
     CommonColors.blue2
   ];
 
-  List<String> bottomNavTabs = ['trends', 'summary', 'devices', 'profile'];
+  List<String> bottomNavTabs = ['trends', 'billing', 'activity', 'profile'];
+  List<String> bottomNavTabsIcons = ['trends', 'summary', 'devices', 'profile'];
   // List<IconData> bottomNavTabsIcons = [
   //   Icons.trending_up,
   //   Icons.summarize,
@@ -213,7 +214,7 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
                               //   fill: 0.0,
                               // ),
                               SvgPicture.asset(
-                                "assets/icons/${bottomNavTabs[index]}.svg",
+                                "assets/icons/${bottomNavTabsIcons[index]}.svg",
                                 color: currentPositionOfBottomNav == index
                                     ? selectedColor[index]
                                     : Provider.of<ThemeNotifier>(context)

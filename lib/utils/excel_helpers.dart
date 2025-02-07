@@ -116,7 +116,7 @@ class ExcelHelper {
       } else {
         throw UnsupportedError("Unsupported platform");
       }
-      String filePath = "${directory?.path}/${fileName}.xlsx";
+      String filePath = "${directory?.path}/${fileName}";
       File(filePath)
         ..createSync(recursive: true)
         ..writeAsBytesSync(fileBytes);

@@ -101,8 +101,6 @@ class _DevicesPageState extends State<DevicesPage> {
                                 inputFormatters: [
                                   UpperCaseTextFormatter(),
                                 ],
-                                textCapitalization:
-                                    TextCapitalization.characters,
                                 style: GoogleFonts.robotoMono(
                                   fontSize: ThemeNotifier.small.minSp,
                                   color: Provider.of<ThemeNotifier>(context)
@@ -110,8 +108,12 @@ class _DevicesPageState extends State<DevicesPage> {
                                       .basicAdvanceTextColor,
                                 ),
                                 decoration: InputDecoration(
-                                  contentPadding:
-                                      EdgeInsets.fromLTRB(0.w, 8.h, 0.w, 0.h),
+                                  contentPadding: EdgeInsets.symmetric(
+                                      vertical:
+                                          ConfigurationCustom.isLargerTextField
+                                              ? 14.h
+                                              : 6.h),
+                                  // EdgeInsets.fromLTRB(0.w, 6.h, 0.w, 0.h),
                                   filled: true,
                                   fillColor: Colors.transparent,
                                   hintText: 'SEARCH DEVICE LABEL OR SERIAL NO.',
@@ -193,6 +195,7 @@ class _DevicesPageState extends State<DevicesPage> {
                       columnsToTakeHeaderWidthAndExtraPadding: {
                         0: 0,
                         1: 0,
+                        3: 0,
                       },
                       frozenColumns: 2,
                       devicesTable: true,
