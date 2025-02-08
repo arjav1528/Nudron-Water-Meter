@@ -57,9 +57,8 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
         screenIndex = 1;
         emit(ChangeScreen());
         // Increase delay to ensure UI updates properly
-        await Future.delayed(const Duration(milliseconds: 20));
-        screenIndex = 0;
-        emit(ChangeScreen());
+        // await Future.delayed(const Duration(milliseconds: 100));
+
       }
 
       // Use a Completer to properly handle async screenshot capture
@@ -100,8 +99,8 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
           }
 
           // Capture the image
-          final image = await boundary.toImage(pixelRatio: 3);
-          final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+          ui.Image image = await boundary.toImage(pixelRatio: 3);
+          ByteData? byteData = await image.toByteData(format: ui.ImageByteFormat.png);
 
           if (byteData == null) {
             const errorMsg = "Error: ByteData is null";
@@ -163,6 +162,9 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
 
       // Wait for the screenshot process to complete
       await completer.future;
+
+      screenIndex = 0;
+      emit(ChangeScreen());
     } catch (e) {
       final errorMsg = "Error in capturing screenshot: ${e.toString()}";
       print(errorMsg);
