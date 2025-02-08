@@ -81,12 +81,6 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
             return;
           }
 
-          // Keep trying until the widget is properly painted
-          int retryCount = 0;
-          while (boundary.debugNeedsPaint && retryCount < 3) {
-            await Future.delayed(const Duration(milliseconds: 50));
-            retryCount++;
-          }
 
           if (boundary.debugNeedsPaint) {
             const errorMsg = "Error: Widget still needs paint after retries";
