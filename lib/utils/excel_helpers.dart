@@ -144,7 +144,14 @@ class ExcelHelper {
   }
 
   static Future<void> deleteOldExportFiles() async {
-    Directory? directory = await getExternalStorageDirectory();
+    Directory? directory;
+    if (Platform.isAndroid) {
+      directory = await getExternalStorageDirectory();
+    } else if (Platform.isIOS) {
+      directory = await getApplicationDocumentsDirectory();
+    } else {
+      throw UnsupportedError("Unsupported platform");
+    }
     if (directory != null) {
       var files = directory.listSync();
       for (var file in files) {
