@@ -6,8 +6,6 @@ import '../../../theme/theme2.dart';
 import 'package:water_metering/utils/pok.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 
-
-
 class CustomDropDown extends StatefulWidget {
   CustomDropDown({
     super.key,
@@ -194,7 +192,7 @@ class _CustomDropDownState extends State<CustomDropDown> {
                         ),
                       );
                     }).toList(),
-                    onChanged: (dynamic newValue) async{
+                    onChanged: (dynamic newValue) async {
                       bool toChange = await widget.onChanged(newValue);
                       if (toChange) {
                         setState(() {
@@ -297,7 +295,7 @@ class _CustomDropdownButton2State extends State<CustomDropdownButton2> {
             // borderRadius: BorderRadius.circular(8),
             child: Container(
               constraints: BoxConstraints(
-                maxHeight: 200.h,
+                maxHeight: 215.h,
               ),
               decoration: BoxDecoration(
                 color: Provider.of<ThemeNotifier>(context)
@@ -325,6 +323,7 @@ class _CustomDropdownButton2State extends State<CustomDropdownButton2> {
                                 .basicAdvanceTextColor,
                           ),
                         ),
+                        visualDensity: VisualDensity(vertical: -4),
                         onTap: () {
                           widget.onChanged(item);
                           setState(() {

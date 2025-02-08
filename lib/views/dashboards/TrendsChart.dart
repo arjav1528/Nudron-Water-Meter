@@ -88,7 +88,7 @@ TooltipBehavior createCustomTooltipBehavior({
         }
       }
 
-      tooltipContent.sort();
+      // tooltipContent.sort((a, b) => b.compareTo(a));
 
       if (tooltipContent.isEmpty)
         return Container(
@@ -198,7 +198,10 @@ class _MonthlyChartState extends State<MonthlyChart> {
         var monthData = dataMap.getMonthDataChart(year, month);
         String monthLabel = NudronChartMap.getMonthName(month) +
             (month == int.parse(currentMonth) ? "*" : "");
-        if (monthData != null && check == 0 && month != 1) {
+        if (monthData != null &&
+            check == 0 &&
+            month != 1 &&
+            dataMap.getMonthDataLength(year) == 1) {
           monthlyEntries.add(Entries(
             alerts: 0,
             usages: 0,
@@ -348,12 +351,12 @@ class _MonthlyChartState extends State<MonthlyChart> {
           int selectedMonth = NudronChartMap.getMonthNumberFromName(monthName);
           widget.onMonthSelected(selectedMonth);
         },
-        dataSource: (entries.length == 1 ||
-                (entries[0].alerts != 0 &&
-                    entries[0].usages != 0 &&
-                    entries[0].x == "Jan"))
-            ? entries
-            : entries.sublist(1),
+        dataSource: (entries.length == 2 &&
+                entries[0].alerts == 0 &&
+                entries[0].usages == 0 &&
+                entries[0].x != 'Jan')
+            ? entries.sublist(1)
+            : entries,
         xValueMapper: (Entries data, _) => data.x,
         yValueMapper: (Entries data, _) => data.usages,
         yAxisName: 'waterUsage',
@@ -547,7 +550,10 @@ class _DailyChartState extends State<DailyChart> {
 
         NudronChartData2? dayData =
             dataMap.getDayDataChart(year, indexMonth, day);
-        if (dayData != null && check == 0 && day != 1) {
+        if (dayData != null &&
+            check == 0 &&
+            day != 1 &&
+            dataMap.getDayDataLength(year, indexMonth) == 1) {
           yearEntries.add(Entries(
             alerts: 0,
             usages: 0,
@@ -623,6 +629,7 @@ class _DailyChartState extends State<DailyChart> {
 
     // Generate the series for each year
     int seriesIndex = 0;
+
     allEntries.forEach((year, entries) {
       print("Adding column series");
       // Column series for alerts
@@ -642,12 +649,12 @@ class _DailyChartState extends State<DailyChart> {
       // Line series for usages
       series.add(LineSeries<Entries, String>(
         animationDuration: animationDuration,
-        dataSource: (entries.length == 1 ||
-                (entries[0].alerts != 0 &&
-                    entries[0].usages != 0 &&
-                    entries[0].x == "1"))
-            ? entries
-            : entries.sublist(1),
+        dataSource: (entries.length == 2 &&
+                entries[0].usages == 0 &&
+                entries[0].alerts == 0 &&
+                entries[0].x == '1')
+            ? entries.sublist(1)
+            : entries,
         xValueMapper: (Entries data, _) => data.x,
         yValueMapper: (Entries data, _) => data.usages,
         markerSettings: MarkerSettings(

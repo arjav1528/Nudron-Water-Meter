@@ -82,7 +82,7 @@ class _SummaryTableState extends State<SummaryTable> {
                   data: data,
                   key: UniqueKey(),
                   columnsToTakeHeaderWidthAndExtraPadding: {
-                    0: 0,
+                    0: 20.minSp.toInt(),
                     1: 0,
                   },
                   frozenColumns: 2,

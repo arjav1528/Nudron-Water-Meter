@@ -251,8 +251,13 @@ class DataGridWidget extends StatelessWidget {
         ),
       );
     } else if (field[0] == '@' && devicesTable == true) {
+      String? lastSeenDate =
+          NudronChartMap.convertDaysToDate(data![1][index][index2].toString());
+      if (lastSeenDate == '01-Jan-20') {
+        lastSeenDate = 'NA';
+      }
       return Text(
-        NudronChartMap.convertDaysToDate(data![1][index][index2].toString()),
+        lastSeenDate,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: GoogleFonts.robotoMono(
@@ -340,7 +345,7 @@ class DataGridWidget extends StatelessWidget {
                                     radius: 20.minSp,
                                     child: Container(
                                       padding: EdgeInsets.symmetric(
-                                          vertical: 2.h, horizontal: 8.w),
+                                          vertical: 2.h, horizontal: 7.w),
                                       // height: rowHeight,
                                       // width: rowHeight,
                                       child: Icon(

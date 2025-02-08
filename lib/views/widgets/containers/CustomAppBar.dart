@@ -55,7 +55,7 @@ class _CustomAppBarState extends State<CustomAppBar> {
                               // color: Colors.blue,
                               child: Text("WATER METERING",
                                   // textAlign: TextAlign.center,
-                                  style: GoogleFonts.roboto(
+                                  style: GoogleFonts.robotoMono(
                                     fontSize: 24.minSp,
                                     fontWeight: FontWeight.w500,
                                     color: Provider.of<ThemeNotifier>(context)

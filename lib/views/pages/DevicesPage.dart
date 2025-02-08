@@ -108,12 +108,8 @@ class _DevicesPageState extends State<DevicesPage> {
                                       .basicAdvanceTextColor,
                                 ),
                                 decoration: InputDecoration(
-                                  contentPadding: EdgeInsets.symmetric(
-                                      vertical:
-                                          ConfigurationCustom.isLargerTextField
-                                              ? 14.h
-                                              : 6.h),
-                                  // EdgeInsets.fromLTRB(0.w, 6.h, 0.w, 0.h),
+                                  contentPadding:
+                                      EdgeInsets.fromLTRB(0.w, 8.h, 0.w, 0.h),
                                   filled: true,
                                   fillColor: Colors.transparent,
                                   hintText: 'SEARCH DEVICE LABEL OR SERIAL NO.',
@@ -121,7 +117,7 @@ class _DevicesPageState extends State<DevicesPage> {
                                     fontSize: ThemeNotifier.small.minSp,
                                     color: Provider.of<ThemeNotifier>(context)
                                         .currentTheme
-                                        .noEntriesColor,
+                                        .basicAdvanceTextColor,
                                   ),
                                   suffixIcon: Icon(
                                     Icons.search,
