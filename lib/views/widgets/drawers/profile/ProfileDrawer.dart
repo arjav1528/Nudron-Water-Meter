@@ -111,11 +111,6 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
   //       BlocProvider.of<HomeBloc>(context, listen: false).userInfo.phone;
   // }
 
-  @override
-  void dispose() {
-    super.dispose();
-  }
-
   bool emailChanged() {
     return _emailController.text !=
         BlocProvider.of<DashboardBloc>(context, listen: false).userInfo.email;
@@ -172,6 +167,11 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
 
   @override
   Widget build(BuildContext context) {
+    // _phoneController.text =
+    //     BlocProvider.of<DashboardBloc>(context, listen: false)
+    //         .userInfo
+    //         .phone
+    //         .substring(_phoneController.text.length - 10);
     // UserInfo? userInfo =
     //     BlocProvider.of<DashboardBloc>(context, listen: false).userInfo;
     //
@@ -312,8 +312,7 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                                             },
                                             // isEditable: false,
                                             initialSelection:
-                                                selectedCountryCode!.code ??
-                                                    "IN",
+                                                _phoneController.text,
                                           ),
                                         ),
                                       ),

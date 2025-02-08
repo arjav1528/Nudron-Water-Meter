@@ -154,7 +154,9 @@ class LoginPostRequests {
     // print("Expiry time");
     // print(expiryDateTime);
     DateTime now = DateTime.now(); // use UTC time for comparisons
-    return now.add(const Duration(seconds: 30)).isAfter(expiryDateTime);
+    // return now.add(const Duration(seconds: 30)).isAfter(expiryDateTime);
+
+    return now.add(const Duration(seconds: 0)).isAfter(expiryDateTime);
   }
 
   static bool isTokenExpiring(String accessToken) {

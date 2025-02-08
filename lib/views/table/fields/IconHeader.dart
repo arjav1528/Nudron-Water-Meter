@@ -85,7 +85,7 @@ class CustomIconButton extends StatelessWidget {
               .currentTheme
               .splashColor,
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.w),
+            padding: EdgeInsets.symmetric(horizontal: 0.w, vertical: 0.w),
             child: Container(
               height: 25.h,
               decoration: BoxDecoration(

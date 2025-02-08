@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:water_metering/utils/excel_helpers.dart';
 import '../theme/theme2.dart';
 import '../views/pages/DashboardPage2.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -12,6 +13,7 @@ final mainNavigatorKey = GlobalKey<NavigatorState>();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await ExcelHelper.deleteOldExportFiles();
   final themeProvider = ThemeNotifier();
   await themeProvider.readThemeMode();
   runApp(

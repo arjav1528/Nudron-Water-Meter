@@ -8,6 +8,7 @@ import 'package:open_file/open_file.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:water_metering/bloc/dashboardBloc/dashboardBloc.dart';
 import 'package:water_metering/changeNotifiers/NudronChangeNotifiers.dart';
+import 'package:water_metering/main.dart';
 import 'package:water_metering/model/chartModels.dart';
 
 import '../view_model/data_post_requests.dart';
@@ -23,118 +24,135 @@ class ExcelHelper {
 
   static Future<String?> exportToExcel(
     List<List<dynamic>> sheetsData,
+    String exportType,
+    BuildContext context,
   ) async {
-    // Create a new Excel document
-    var excel = Excel.createExcel();
+    try {
+      // Create a new Excel document
+      var excel = Excel.createExcel();
 
-    // Get today's date in required formats
-    String todayDDMMYYYY = DateFormat('ddMMyyyy').format(DateTime.now());
-    String todayMMM = DateFormat('MMM').format(DateTime.now());
-    // List<String> identifier =
-    //     BlocProvider.of<DashboardBloc>(context).currentFilters;
+      // Get today's date in required formats
+      String todayDDMMYYYY = DateFormat('ddMMyyyy').format(DateTime.now());
+      String todayMMM = DateFormat('MMM').format(DateTime.now());
+      List<String> identifier =
+          BlocProvider.of<DashboardBloc>(context).currentFilters;
 
-    // Generate filename based on export type
-    // final String fileName;
-    // switch (exportType) {
-    //   case 'trends':
-    //     fileName = "Water_Trends_${identifier}_$todayDDMMYYYY.xlsx";
-    //     break;
-    //   case 'summary':
-    //     fileName = "Water_Summary_${identifier[0]}_$todayMMM.xlsx";
-    //     break;
-    //   case 'devices':
-    //     fileName = "Water_Meters_${identifier[0]}_$todayDDMMYYYY.xlsx";
-    //     break;
-    //   default:
-    //     fileName = "Water_Export_$todayDDMMYYYY.xlsx";
-    // }
-    // Loop over each sheet's data
-    for (var sheetInfo in sheetsData) {
-      String sheetName = sheetInfo[0]; // First element is the sheet name
-      List<dynamic> data = sheetInfo[1]; // Second element is the data
+      // Generate filename based on export type
+      final String fileName;
+      switch (exportType) {
+        case 'trends':
+          fileName = "Water_Trends_${identifier}_$todayDDMMYYYY.xlsx";
+          break;
+        case 'billing':
+          fileName = "Water_Summary_${identifier[0]}_$todayMMM.xlsx";
+          break;
+        case 'activity':
+          fileName = "Water_Meters_${identifier[0]}_$todayDDMMYYYY.xlsx";
+          break;
+        default:
+          fileName = "Water_Export_$todayDDMMYYYY.xlsx";
+      }
 
-      // Create or get the sheet
-      Sheet sheetObject = excel[sheetName];
+      // Loop over each sheet's data
+      for (var sheetInfo in sheetsData) {
+        String sheetName = sheetInfo[0]; // First element is the sheet name
+        List<dynamic> data = sheetInfo[1]; // Second element is the data
 
-      // Add column names (first row) and apply formatting
-      List<dynamic> columnNames = data[0];
-      List<TextCellValue> textColumnNames = columnNames
-          .map((e) => TextCellValue(getActualTitle(e.toString())))
-          .toList();
-      sheetObject.insertRowIterables(textColumnNames, 0);
+        // Create or get the sheet
+        Sheet sheetObject = excel[sheetName];
 
-      // Add rows of data (subsequent rows)
-      List<dynamic> rows = data[1];
-      for (int i = 0; i < rows.length; i++) {
-        List<CellValue> row = [];
-        for (int j = 0; j < rows[i].length; j++) {
-          var cellValue = rows[i][j];
-          // Check if the value is a number, add directly; otherwise, convert to string
-          row.add((cellValue is num
-              ? DoubleCellValue(cellValue.toDouble())
-              : TextCellValue(cellValue.toString())));
+        // Add column names (first row) and apply formatting
+        List<dynamic> columnNames = data[0];
+        List<TextCellValue> textColumnNames = columnNames
+            .map((e) => TextCellValue(getActualTitle(e.toString())))
+            .toList();
+        sheetObject.insertRowIterables(textColumnNames, 0);
+
+        // Add rows of data (subsequent rows)
+        List<dynamic> rows = data[1];
+        for (int i = 0; i < rows.length; i++) {
+          List<CellValue> row = [];
+          for (int j = 0; j < rows[i].length; j++) {
+            var cellValue = rows[i][j];
+            row.add((cellValue is num
+                ? DoubleCellValue(cellValue.toDouble())
+                : TextCellValue(cellValue.toString())));
+          }
+          sheetObject.insertRowIterables(row, i + 1);
         }
-        sheetObject.insertRowIterables(row, i + 1);
-      }
 
-      // Apply formatting to the title row
-      for (var i = 0; i < columnNames.length; i++) {
-        var cell = sheetObject
-            .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 0));
-        cell.cellStyle = CellStyle(
-          bold: true,
-          horizontalAlign: HorizontalAlign.Center,
-        );
-        sheetObject.setColumnAutoFit(i);
-      }
-
-      // Apply formatting to data rows
-      for (var i = 1; i <= rows.length; i++) {
-        for (var j = 0; j < rows[0].length; j++) {
+        // Apply formatting to the title row
+        for (var i = 0; i < columnNames.length; i++) {
           var cell = sheetObject
-              .cell(CellIndex.indexByColumnRow(columnIndex: j, rowIndex: i));
+              .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 0));
           cell.cellStyle = CellStyle(
+            bold: true,
             horizontalAlign: HorizontalAlign.Center,
           );
+          sheetObject.setColumnAutoFit(i);
         }
-      }
-    }
-    excel.delete('Sheet1');
 
-    // Save the file
-    var fileBytes = excel.save();
-    if (fileBytes != null) {
-      await Permission.storage.request();
-      // Save the file in the application's external storage (Downloads directory)
-      Directory? directory;
-      if (Platform.isAndroid) {
-        directory = (await getExternalStorageDirectory())!; // Android
-      } else if (Platform.isIOS) {
-        directory = await getApplicationDocumentsDirectory(); // iOS
-      } else {
-        throw UnsupportedError("Unsupported platform");
-      }
-      String filePath = "${directory?.path}/output.xlsx";
-      File(filePath)
-        ..createSync(recursive: true)
-        ..writeAsBytesSync(fileBytes);
-
-      File file = File(filePath);
-      OpenFile.open(filePath, linuxByProcess: true).then((result) async {
-        if (result.type == ResultType.done) {
-          // Delay slightly to ensure the file is opened before deletion
-          await Future.delayed(Duration(seconds: 3));
-
-          // Delete the file after opening
-          if (await file.exists()) {
-            await file.delete();
-            print("File deleted");
+        // Apply formatting to data rows
+        for (var i = 1; i <= rows.length; i++) {
+          for (var j = 0; j < rows[0].length; j++) {
+            var cell = sheetObject
+                .cell(CellIndex.indexByColumnRow(columnIndex: j, rowIndex: i));
+            cell.cellStyle = CellStyle(
+              horizontalAlign: HorizontalAlign.Center,
+            );
           }
         }
-      });
+      }
 
-      return filePath;
+      // Delete the default empty sheet
+      excel.delete('Sheet1');
+
+      // Save the file
+      var fileBytes = excel.save();
+      if (fileBytes != null) {
+        await Permission.storage.request();
+
+        // Get directory path based on platform
+        Directory? directory;
+        if (Platform.isAndroid) {
+          directory = await getExternalStorageDirectory();
+        } else if (Platform.isIOS) {
+          directory = await getApplicationDocumentsDirectory();
+        } else {
+          throw UnsupportedError("Unsupported platform");
+        }
+
+        if (directory == null) return null;
+
+        // Define file path
+        String filePath = "${directory.path}/$fileName";
+        File file = File(filePath);
+
+        // Write data to file
+        await file.create(recursive: true);
+        await file.writeAsBytes(fileBytes);
+
+        // Open the file
+        await OpenFile.open(filePath, linuxByProcess: true);
+
+        return filePath;
+      }
+    } catch (e) {
+      print("Error exporting Excel file: $e");
     }
     return null;
+  }
+
+  static Future<void> deleteOldExportFiles() async {
+    Directory? directory = await getExternalStorageDirectory();
+    if (directory != null) {
+      var files = directory.listSync();
+      for (var file in files) {
+        if (file is File && file.path.endsWith(".xlsx")) {
+          await file.delete();
+          print("Deleted old file: ${file.path}");
+        }
+      }
+    }
   }
 }

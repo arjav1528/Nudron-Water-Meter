@@ -58,28 +58,57 @@ class Utils {
           : int.tryParse(milliseconds.toString()) ?? 0;
 
       DateTime timestamp = DateTime.fromMillisecondsSinceEpoch(ms);
+      Duration diffEpoch = DateTime.now().difference(DateTime(2020, 1, 1));
       Duration diff = DateTime.now().difference(timestamp);
 
-      // Extract time components
-      int years = diff.inDays ~/ 365;
-      int months = (diff.inDays % 365) ~/ 30;
-      int days = (diff.inDays % 365) % 30;
-      int hours = diff.inHours % 24;
-      int minutes = diff.inMinutes % 60;
-      int seconds = diff.inSeconds % 60;
+      if (diff.inDays == diffEpoch.inDays) return "NA";
+      if (diff.inDays >= 365) return "${diff.inDays ~/ 365} years";
+      if (diff.inDays >= 30) return "${diff.inDays ~/ 30} months";
+      if (diff.inDays > 0) return "${diff.inDays} days";
+      if (diff.inHours > 0) return "${diff.inHours} hours";
+      if (diff.inMinutes > 0) return "${diff.inMinutes} minutes";
+      if (diff.inSeconds > 0) return "${diff.inSeconds} seconds";
 
-      List<String> parts = [];
-
-      if (years > 0) parts.add("$years yr");
-      if (months > 0) parts.add("$months mo");
-      if (days > 0) parts.add("$days dy");
-      if (hours > 0) parts.add("$hours hr");
-      if (minutes > 0) parts.add("$minutes min");
-      // if (seconds > 0) parts.add("$seconds sec");
-
-      return parts.isEmpty ? "Just now" : "${parts.join(" ")}";
+      return "Just now";
     } catch (e) {
       return "Invalid date";
     }
   }
+
+  // static String lastSeenFromMilliseconds(dynamic milliseconds) {
+  //   try {
+  //     if (milliseconds == null || milliseconds.toString().isEmpty) {
+  //       return "";
+  //     }
+  //
+  //     // Convert to integer
+  //     int ms = (milliseconds is int)
+  //         ? milliseconds
+  //         : int.tryParse(milliseconds.toString()) ?? 0;
+  //
+  //     DateTime timestamp = DateTime.fromMillisecondsSinceEpoch(ms);
+  //     Duration diff = DateTime.now().difference(timestamp);
+  //
+  //     // Extract time components
+  //     int years = diff.inDays ~/ 365;
+  //     int months = (diff.inDays % 365) ~/ 30;
+  //     int days = (diff.inDays % 365) % 30;
+  //     int hours = diff.inHours % 24;
+  //     int minutes = diff.inMinutes % 60;
+  //     int seconds = diff.inSeconds % 60;
+  //
+  //     List<String> parts = [];
+  //
+  //     if (years > 0) parts.add("$years yr");
+  //     if (months > 0) parts.add("$months mo");
+  //     if (days > 0) parts.add("$days dy");
+  //     if (hours > 0) parts.add("$hours hr");
+  //     if (minutes > 0) parts.add("$minutes min");
+  //     // if (seconds > 0) parts.add("$seconds sec");
+  //
+  //     return parts.isEmpty ? "Just now" : "${parts.join(" ")}";
+  //   } catch (e) {
+  //     return "Invalid date";
+  //   }
+  // }
 }

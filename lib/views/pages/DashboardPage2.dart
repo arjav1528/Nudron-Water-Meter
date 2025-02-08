@@ -116,6 +116,13 @@ class _DashboardPageState extends State<DashboardPage> {
 }
 
 class MainDashboardPage extends StatefulWidget {
+  static List<String> bottomNavTabs = [
+    'trends',
+    'billing',
+    'activity',
+    'profile',
+  ];
+
   const MainDashboardPage({super.key});
 
   @override
@@ -138,7 +145,13 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
     CommonColors.blue2
   ];
 
-  List<String> bottomNavTabs = ['trends', 'summary', 'devices', 'profile'];
+  List<String> bottomNavTabIcons = [
+    'trends',
+    'billing',
+    'activity',
+    'profile',
+  ];
+
   // List<IconData> bottomNavTabsIcons = [
   //   Icons.trending_up,
   //   Icons.summarize,
@@ -150,10 +163,11 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback(
       (_) async {
-        bottomNavTabs = (await DashboardBloc.updateBottomNavTabs(
-            project: BlocProvider.of<DashboardBloc>(context)
-                .currentFilters
-                .firstOrNull))!;
+        MainDashboardPage.bottomNavTabs =
+            (await DashboardBloc.updateBottomNavTabs(
+                project: BlocProvider.of<DashboardBloc>(context)
+                    .currentFilters
+                    .firstOrNull))!;
       },
     );
   }
@@ -165,13 +179,19 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
       TrendsChartCombined(key: UniqueKey()),
       SummaryTable(key: UniqueKey()),
       DevicesPage(),
-      ProfileDrawer()
-      //trends and summary
-      // ReadCombined(),
-      // WriteTab(),
-      // CalibratePage(),
-      // ActionsPage()
+      ProfileDrawer(),
     ];
+    // Map<String, Widget> list = {
+    //   'trends': TrendsChartCombined(key: UniqueKey()),
+    //   'billing': SummaryTable(key: UniqueKey()),
+    //   'activity': DevicesPage(),
+    //   'profile': ProfileDrawer(),
+    //   //trends and summary
+    //   // ReadCombined(),
+    //   // WriteTab(),
+    //   // CalibratePage(),
+    //   // ActionsPage()
+    // };
     return WillPopScope(
       onWillPop: () {
         return Future.value(false);
@@ -182,68 +202,95 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
           padding: const EdgeInsets.all(0),
           color:
               Provider.of<ThemeNotifier>(context).currentTheme.bottomNavColor,
-          child: Row(
-              mainAxisSize: MainAxisSize.max,
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: List.generate(
-                bottomNavTabs.length,
-                (index) => GestureDetector(
-                  child: BlocBuilder<DashboardBloc, DashboardState>(
-                    buildWhen: (previous, current) =>
-                        current is ChangeDashBoardNav,
-                    builder: (context, state) {
-                      int currentPositionOfBottomNav =
-                          BlocProvider.of<DashboardBloc>(context).bottomNavPos;
-                      return Container(
-                          color: Provider.of<ThemeNotifier>(context)
-                              .currentTheme
-                              .bottomNavColor,
-                          width: width / bottomNavTabs.length,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              // Icon(
-                              //   bottomNavTabsIcons[index],
-                              //   color: currentPositionOfBottomNav == index
-                              //       ? selectedColor[index]
-                              //       : Provider.of<ThemeNotifier>(context)
-                              //           .currentTheme
-                              //           .inactiveBottomNavbarIconColor,
-                              //   size: 45.minSp,
-                              //   fill: 0.0,
-                              // ),
-                              SvgPicture.asset(
-                                "assets/icons/${bottomNavTabs[index]}.svg",
-                                color: currentPositionOfBottomNav == index
-                                    ? selectedColor[index]
-                                    : Provider.of<ThemeNotifier>(context)
-                                        .currentTheme
-                                        .inactiveBottomNavbarIconColor,
-                                width: 45.minSp,
-                                height: 45.minSp,
-                              ),
-                              Text(
-                                bottomNavTabs[index].toUpperCase(),
-                                style: GoogleFonts.robotoMono(
-                                  color: currentPositionOfBottomNav == index
-                                      ? selectedColor[index]
-                                      : Provider.of<ThemeNotifier>(context)
-                                          .currentTheme
-                                          .inactiveBottomNavbarIconColor,
-                                  fontSize: 16.minSp,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ],
-                          ));
+          child: BlocBuilder<DashboardBloc, DashboardState>(
+            buildWhen: (previous, current) => current is ChangeDashBoardNav,
+            builder: (context, state) {
+              int currentPositionOfBottomNav =
+                  BlocProvider.of<DashboardBloc>(context).bottomNavPos;
+              // if (MainDashboardPage.bottomNavTabs.length == 3) {
+              //   bottomNavTabIcons = [
+              //     'trends',
+              //     'billing',
+              //     'profile',
+              //   ];
+              //   list = [
+              //     TrendsChartCombined(key: UniqueKey()),
+              //     SummaryTable(key: UniqueKey()),
+              //     ProfileDrawer(),
+              //   ];
+              // } else {
+              //   List<String> bottomNavTabIcons = [
+              //     'trends',
+              //     'billing',
+              //     'activity',
+              //     'profile',
+              //   ];
+              //   list = [
+              //     TrendsChartCombined(key: UniqueKey()),
+              //     SummaryTable(key: UniqueKey()),
+              //     DevicesPage(),
+              //     ProfileDrawer(),
+              //   ];
+              // } //TODO: Implement properly
+              return Row(
+                mainAxisSize: MainAxisSize.max,
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: List.generate(
+                  MainDashboardPage.bottomNavTabs.length,
+                  (index) => GestureDetector(
+                    child: Container(
+                      color: Provider.of<ThemeNotifier>(context)
+                          .currentTheme
+                          .bottomNavColor,
+                      width: width / MainDashboardPage.bottomNavTabs.length,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          // Icon(
+                          //   bottomNavTabsIcons[index],
+                          //   color: currentPositionOfBottomNav == index
+                          //       ? selectedColor[index]
+                          //       : Provider.of<ThemeNotifier>(context)
+                          //           .currentTheme
+                          //           .inactiveBottomNavbarIconColor,
+                          //   size: 45.minSp,
+                          //   fill: 0.0,
+                          // ),
+                          SvgPicture.asset(
+                            "assets/icons/${bottomNavTabIcons[index]}.svg",
+                            color: currentPositionOfBottomNav == index
+                                ? selectedColor[index]
+                                : Provider.of<ThemeNotifier>(context)
+                                    .currentTheme
+                                    .inactiveBottomNavbarIconColor,
+                            width: 45.minSp,
+                            height: 45.minSp,
+                          ),
+                          Text(
+                            MainDashboardPage.bottomNavTabs[index]
+                                .toUpperCase(),
+                            style: GoogleFonts.robotoMono(
+                              color: currentPositionOfBottomNav == index
+                                  ? selectedColor[index]
+                                  : Provider.of<ThemeNotifier>(context)
+                                      .currentTheme
+                                      .inactiveBottomNavbarIconColor,
+                              fontSize: 16.minSp,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    onTap: () {
+                      BlocProvider.of<DashboardBloc>(context)
+                          .switchBottomNavPos(index);
                     },
                   ),
-                  onTap: () {
-                    BlocProvider.of<DashboardBloc>(context)
-                        .switchBottomNavPos(index);
-                  },
                 ),
-              )),
+              );
+            },
+          ),
         ),
         drawerEnableOpenDragGesture: false,
         key: _scaffoldKey,
@@ -279,7 +326,8 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
                                     .bottomNavPos;
                             return IndexedStack(
                               index: bottomNavPos,
-                              children: list,
+                              children:
+                                  list, //MainDashboardPage.bottomNavTabs.map((tab) => list[tab] ?? SizedBox.shrink()).toList(),
                             );
                           }),
                     ),

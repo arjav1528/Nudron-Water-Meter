@@ -60,7 +60,9 @@ class NudronChartMap {
       int days = int.parse(daysSince2020);
       // First get the DateTime object using the existing function
       DateTime date = DateTime.utc(2020, 1, 1).add(Duration(days: days));
-
+      // if (date == DateTime(2020, 1, 1)) {
+      //   return "NA";
+      // }
       // Then format it using DateFormat from intl package
       return DateFormat(format).format(date);
     } catch (e) {
@@ -232,6 +234,15 @@ class NudronChartMap {
     return _dataMap[year]?[month]?[day];
   }
 
+  int? getDayDataLength(int year, int month) {
+    var data = _dataMap[year]?[month];
+    if (data == null) {
+      return null;
+    }
+    print("HERE: ${data.length}");
+    return data.length;
+  }
+
   NudronChartData2? getDayDataChart(int year, int month, int day) {
     var data = _dataMap[year]?[month]?[day];
     if (data == null) {
@@ -246,6 +257,14 @@ class NudronChartMap {
       return null;
     }
     return NudronChartData2(usage: data[0], alerts: data[1]);
+  }
+
+  int? getMonthDataLength(int year) {
+    var data = _dataMap[year];
+    if (data == null) {
+      return null;
+    }
+    return data.length;
   }
 
   // Example method to get aggregated data for a month

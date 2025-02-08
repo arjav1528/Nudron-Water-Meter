@@ -40,19 +40,43 @@ class _CountryCodePicker2State extends State<CountryCodePicker2> {
   final LayerLink _layerLink = LayerLink();
   List<String> priorityCountryCodes = ["IN", "GB", "SG", "MY"];
 
-  refresh(String selection) {
-    print('refreshing');
+  // refresh(String selection) {
+  //   print('refreshing');
+  //   selectedItem = allowedCountries.firstWhere(
+  //     (country) => selection.startsWith(country.code!),
+  //     orElse: () => allowedCountries.first,
+  //   );
+  //   print('selectedItem: $selectedItem');
+  //   widget.onChanged(selectedItem!);
+  //   //remove selected item.dialcode from the initialSelection
+  //   widget.getPhoneNumberWithoutCountryCode(
+  //       selectedItem!.dialCode!.length < selection.length
+  //           ? selection.substring(selectedItem!.dialCode!.length)
+  //           : '');
+  //   if (mounted) setState(() {});
+  // }
+
+  refresh(String fullNumber) {
+    print('Refreshing with: $fullNumber');
+
+    // Find the selected country code from allowedCountries
     selectedItem = allowedCountries.firstWhere(
-      (country) => selection.startsWith(country.code!),
+      (country) => fullNumber.startsWith(country.dialCode ?? ''),
       orElse: () => allowedCountries.first,
     );
-    print('selectedItem: $selectedItem');
+
+    print(
+        'Selected Country: ${selectedItem!.code}, Dial Code: ${selectedItem!.dialCode}');
+
     widget.onChanged(selectedItem!);
-    //remove selected item.dialcode from the initialSelection
-    widget.getPhoneNumberWithoutCountryCode(
-        selectedItem!.dialCode!.length < selection.length
-            ? selection.substring(selectedItem!.dialCode!.length)
-            : '');
+
+    // Remove country code from phone number
+    String purePhoneNumber =
+        fullNumber.replaceFirst(selectedItem!.dialCode ?? '', '');
+    print('Extracted Phone Number: $purePhoneNumber');
+
+    widget.getPhoneNumberWithoutCountryCode(purePhoneNumber);
+
     if (mounted) setState(() {});
   }
 
@@ -182,25 +206,29 @@ class _CountryCodePicker2State extends State<CountryCodePicker2> {
 
     // Add priority countries
     dropdownItems.addAll(
-      allowedCountries.sublist(0, priorityCountryCodes.length).map(buildDropdownItem),
+      allowedCountries
+          .sublist(0, priorityCountryCodes.length)
+          .map(buildDropdownItem),
     );
 
     // Add divider after priority countries
     dropdownItems.add(
       Container(
         height: 1.minSp,
-        color: Provider.of<ThemeNotifier>(context).currentTheme.textfieldTextColor,
+        color:
+            Provider.of<ThemeNotifier>(context).currentTheme.textfieldTextColor,
       ),
     );
 
     // Add the remaining countries
     dropdownItems.addAll(
-      allowedCountries.sublist(priorityCountryCodes.length).map(buildDropdownItem),
+      allowedCountries
+          .sublist(priorityCountryCodes.length)
+          .map(buildDropdownItem),
     );
 
     return dropdownItems;
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -216,11 +244,11 @@ class _CountryCodePicker2State extends State<CountryCodePicker2> {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8.0),
               child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
-                  Image.asset(
-                    'flags/${selectedItem?.code!.toLowerCase()}.png',
-                    package: 'country_code_picker',
-                    width: 20,
-                  ),
+                Image.asset(
+                  'flags/${selectedItem?.code!.toLowerCase()}.png',
+                  package: 'country_code_picker',
+                  width: 20,
+                ),
                 const SizedBox(width: 8.0),
                 Icon(
                   Icons.arrow_drop_down,
