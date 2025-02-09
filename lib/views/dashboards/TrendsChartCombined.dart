@@ -49,7 +49,7 @@ class _TrendsChartCombinedState extends State<TrendsChartCombined> {
         Expanded(
           child: BlocBuilder<DashboardBloc, DashboardState>(
               buildWhen: (previous, current) {
-            if (current is RefreshDashboard2 || current is RefreshDevicesPage) {
+            if (current is RefreshDashboard2 || current is RefreshDashboard) {
               return true;
             }
             return false;
@@ -68,14 +68,14 @@ class _TrendsChartCombinedState extends State<TrendsChartCombined> {
         Expanded(
           child: BlocBuilder<DashboardBloc, DashboardState>(
               buildWhen: (previous, current) {
-            if (current is RefreshDashboard2 || current is RefreshDevicesPage) {
+            if (current is RefreshDashboard2 || current is RefreshDashboard) {
               return true;
             }
             return false;
           }, builder: (context, state) {
             return TrendsTable(
-              key: UniqueKey(),
-            );
+                // key: UniqueKey(),
+                );
             // return Container();
           }),
         ),

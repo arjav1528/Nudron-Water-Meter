@@ -119,7 +119,7 @@ class _DevicesPageState extends State<DevicesPage> {
                                       fontSize: ThemeNotifier.small.minSp,
                                       color: Provider.of<ThemeNotifier>(context)
                                           .currentTheme
-                                          .basicAdvanceTextColor,
+                                          .noEntriesColor,
                                     ),
                                     suffixIcon: Padding(
                                       padding: EdgeInsets.only(
