@@ -292,30 +292,33 @@ class _CustomDropdownButton2State extends State<CustomDropdownButton2> {
           offset: Offset(0, size.height),
           child: Material(
             elevation: 4,
-            // borderRadius: BorderRadius.circular(8),
             child: Container(
               constraints: BoxConstraints(
-                maxHeight: 215.h,
+                maxHeight: 4.6 * 50.h, // Adjust height based on item count
               ),
               decoration: BoxDecoration(
                 color: Provider.of<ThemeNotifier>(context)
                     .currentTheme
                     .dropDownColor,
-                // borderRadius: BorderRadius.circular(8),
                 border: Border.all(
                   color: CommonColors.blue,
                   width: 1.w,
                 ),
               ),
-              child: ListView(
+              child: ListView.builder(
                 padding: EdgeInsets.zero,
                 shrinkWrap: true,
-                children: widget.items.map((item) {
+                physics: ClampingScrollPhysics(), // Prevents bounce effect
+                itemCount: widget.items.length,
+                itemBuilder: (context, index) {
                   return Column(
                     children: [
                       ListTile(
+                        minTileHeight: 50.h,
+                        titleAlignment: ListTileTitleAlignment.center,
                         title: Text(
-                          item,
+                          widget.items[index],
+                          textAlign: TextAlign.center,
                           style: GoogleFonts.robotoMono(
                             fontSize: ThemeNotifier.small.minSp,
                             color: Provider.of<ThemeNotifier>(context)
@@ -323,11 +326,10 @@ class _CustomDropdownButton2State extends State<CustomDropdownButton2> {
                                 .basicAdvanceTextColor,
                           ),
                         ),
-                        visualDensity: VisualDensity(vertical: -4),
                         onTap: () {
-                          widget.onChanged(item);
+                          widget.onChanged(widget.items[index]);
                           setState(() {
-                            selectedValue = item;
+                            selectedValue = widget.items[index];
                           });
                           _closeDropdown();
                         },
@@ -338,7 +340,7 @@ class _CustomDropdownButton2State extends State<CustomDropdownButton2> {
                       ),
                     ],
                   );
-                }).toList(),
+                },
               ),
             ),
           ),
