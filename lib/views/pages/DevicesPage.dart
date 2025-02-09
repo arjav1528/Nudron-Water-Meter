@@ -94,47 +94,64 @@ class _DevicesPageState extends State<DevicesPage> {
                               ),
                             ),
                             child: Padding(
-                              padding: EdgeInsets.fromLTRB(12.w, 0.h, 0.w, 0.h),
-                              child: TextField(
-                                controller: _searchController,
-                                keyboardType: TextInputType.text,
-                                inputFormatters: [
-                                  UpperCaseTextFormatter(),
-                                ],
-                                style: GoogleFonts.robotoMono(
-                                  fontSize: ThemeNotifier.small.minSp,
-                                  color: Provider.of<ThemeNotifier>(context)
-                                      .currentTheme
-                                      .basicAdvanceTextColor,
-                                ),
-                                decoration: InputDecoration(
-                                  contentPadding:
-                                      EdgeInsets.fromLTRB(0.w, 8.h, 0.w, 0.h),
-                                  filled: true,
-                                  fillColor: Colors.transparent,
-                                  hintText: 'SEARCH DEVICE LABEL OR SERIAL NO.',
-                                  hintStyle: GoogleFonts.robotoMono(
+                                padding:
+                                    EdgeInsets.fromLTRB(12.w, 0.h, 0.w, 0.h),
+                                child: TextField(
+                                  // textAlign: TextAlign
+                                  //     .center, // Centers input text & hint horizontally
+                                  controller: _searchController,
+                                  keyboardType: TextInputType.text,
+                                  inputFormatters: [
+                                    UpperCaseTextFormatter(),
+                                  ],
+                                  style: GoogleFonts.robotoMono(
                                     fontSize: ThemeNotifier.small.minSp,
                                     color: Provider.of<ThemeNotifier>(context)
                                         .currentTheme
                                         .basicAdvanceTextColor,
                                   ),
-                                  suffixIcon: Icon(
-                                    Icons.search,
-                                    color: Provider.of<ThemeNotifier>(context)
-                                        .currentTheme
-                                        .basicAdvanceTextColor,
-                                    size: 30.minSp,
+                                  decoration: InputDecoration(
+                                    filled: true,
+                                    fillColor: Colors.transparent,
+                                    hintText:
+                                        'SEARCH DEVICE LABEL OR SERIAL NO.',
+                                    hintStyle: GoogleFonts.robotoMono(
+                                      fontSize: ThemeNotifier.small.minSp,
+                                      color: Provider.of<ThemeNotifier>(context)
+                                          .currentTheme
+                                          .basicAdvanceTextColor,
+                                    ),
+                                    suffixIcon: Padding(
+                                      padding: EdgeInsets.only(
+                                          right:
+                                              8.w), // Adjust padding if needed
+                                      child: Icon(
+                                        Icons.search,
+                                        color:
+                                            Provider.of<ThemeNotifier>(context)
+                                                .currentTheme
+                                                .basicAdvanceTextColor,
+                                        size: 30.minSp,
+                                      ),
+                                    ),
+                                    border: InputBorder
+                                        .none, // Removesg default border
+
+                                    // Key Fix for Vertical Centering
+                                    contentPadding: EdgeInsets.symmetric(
+                                      vertical: 0,
+                                      // horizontal: 4.0,
+                                    ),
+                                    isCollapsed:
+                                        true, // Prevents excessive internal padding
                                   ),
-                                  border: InputBorder
-                                      .none, // Removes default border
-                                ),
-                                onChanged: (query) {
-                                  dashboardBloc
-                                      .filterDevices(_searchController.text);
-                                },
-                              ),
-                            ),
+                                  textAlignVertical: TextAlignVertical
+                                      .center, // Ensures vertical centering
+                                  onChanged: (query) {
+                                    dashboardBloc
+                                        .filterDevices(_searchController.text);
+                                  },
+                                )),
                           ),
                         ),
                       ),
