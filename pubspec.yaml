@@ -71,6 +71,7 @@ dependencies:
   in_app_update: ^4.2.3
   timeago: ^3.7.0
   device_preview: ^1.2.0
+  screenshot: ^3.0.0
 dev_dependencies:
 
 flutter_icons:

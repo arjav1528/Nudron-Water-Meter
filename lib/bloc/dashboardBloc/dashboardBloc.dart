@@ -4,23 +4,29 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import 'package:open_file/open_file.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:provider/provider.dart';
+import 'package:screenshot/screenshot.dart';
 import 'package:water_metering/main.dart';
 import 'package:water_metering/utils/alert_message.dart';
 import 'package:water_metering/utils/excel_helpers.dart';
 import 'package:water_metering/view_model/custom_exception.dart';
 import 'package:water_metering/view_model/data_post_requests.dart';
+import 'package:water_metering/views/pages/BackgroundChart.dart';
 
 import '../../model/chartModels.dart';
 import '../../model/filterAndSummaryForProject.dart';
 import '../../model/userInfo.dart';
 
+import '../../theme/theme2.dart';
 import '../../view_model/loginPostRequests.dart';
 import 'dashboardEvent.dart';
 import 'dashboardState.dart';
@@ -50,6 +56,210 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   changeKey(GlobalKey key) {
     repaintBoundaryKey = key;
   }
+
+  // Future<void> captureSS(BuildContext context) async {
+  //   try {
+  //     // Show loading indicator
+  //     showDialog(
+  //       context: context,
+  //       barrierDismissible: false,
+  //       builder: (BuildContext context) {
+  //         return Center(
+  //           child: Container(
+  //             padding: EdgeInsets.all(16),
+  //             decoration: BoxDecoration(
+  //               color:
+  //                   Provider.of<ThemeNotifier>(context).currentTheme.dialogBG,
+  //               borderRadius: BorderRadius.circular(8),
+  //             ),
+  //             child: Column(
+  //               mainAxisSize: MainAxisSize.min,
+  //               children: [
+  //                 CircularProgressIndicator(
+  //                   valueColor: AlwaysStoppedAnimation<Color>(
+  //                     Provider.of<ThemeNotifier>(context)
+  //                         .currentTheme
+  //                         .loginTitleColor,
+  //                   ),
+  //                 ),
+  //                 SizedBox(height: 16),
+  //                 Text(
+  //                   "Preparing chart...",
+  //                   style: TextStyle(
+  //                     color: Provider.of<ThemeNotifier>(context)
+  //                         .currentTheme
+  //                         .basicAdvanceTextColor,
+  //                   ),
+  //                 ),
+  //               ],
+  //             ),
+  //           ),
+  //         );
+  //       },
+  //     );
+  //
+  //     final screenshotController = ScreenshotController();
+  //
+  //     // Get necessary providers and data
+  //     final mediaQuery = MediaQuery.of(context);
+  //     final themeNotifier = Provider.of<ThemeNotifier>(context, listen: false);
+  //     final dashboardBloc = BlocProvider.of<DashboardBloc>(context);
+  //
+  //     // Create widget with proper dimensions and rotation
+  //     final screenWidth = mediaQuery.size.height;
+  //     final screenHeight = mediaQuery.size.width;
+  //
+  //     final widgetToCapture = ScreenUtilInit(
+  //       designSize: Size(screenWidth, screenHeight),
+  //       minTextAdapt: true,
+  //       splitScreenMode: true,
+  //       builder: (_, child) => MultiBlocProvider(
+  //         providers: [
+  //           BlocProvider.value(value: dashboardBloc),
+  //         ],
+  //         child: MultiProvider(
+  //           providers: [
+  //             ChangeNotifierProvider.value(value: themeNotifier),
+  //           ],
+  //           child: MaterialApp(
+  //             debugShowCheckedModeBanner: false,
+  //             builder: (context, child) => MediaQuery(
+  //               data: mediaQuery.copyWith(
+  //                 size: Size(screenWidth, screenHeight),
+  //                 devicePixelRatio: mediaQuery.devicePixelRatio,
+  //               ),
+  //               child: Scaffold(
+  //                 backgroundColor: themeNotifier.currentTheme.bgColor,
+  //                 body: BackgroundChart(),
+  //               ),
+  //             ),
+  //           ),
+  //         ),
+  //       ),
+  //     );
+  //
+  //     // Capture with a delay to ensure proper rendering
+  //     final capturedImage = await screenshotController.captureFromWidget(
+  //       widgetToCapture,
+  //       delay: const Duration(milliseconds: 300),
+  //       targetSize: Size(screenWidth, screenHeight),
+  //       context: context,
+  //       pixelRatio: mediaQuery.devicePixelRatio,
+  //     );
+  //
+  //     // Remove loading dialog
+  //     if (context.mounted) {
+  //       Navigator.of(context).pop();
+  //     }
+  //
+  //     // Request storage permission
+  //     final permissionStatus = await Permission.storage.request();
+  //     if (!permissionStatus.isGranted) {
+  //       if (context.mounted) {
+  //         CustomAlert.showCustomScaffoldMessenger(
+  //           context,
+  //           "Storage permission required to save screenshot",
+  //           AlertType.error,
+  //         );
+  //       }
+  //       return;
+  //     }
+  //
+  //     // Get appropriate directory
+  //     Directory? directory;
+  //     if (Platform.isAndroid) {
+  //       directory = await getExternalStorageDirectory();
+  //     } else if (Platform.isIOS) {
+  //       directory = await getApplicationDocumentsDirectory();
+  //     } else {
+  //       throw UnsupportedError("Unsupported platform");
+  //     }
+  //
+  //     if (directory == null) {
+  //       throw Exception("Error: External storage directory not available");
+  //     }
+  //
+  //     // Generate unique filename with timestamp and date
+  //     final now = DateTime.now();
+  //     final formattedDate =
+  //         "${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}";
+  //     final timestamp = now.millisecondsSinceEpoch;
+  //     final filePath =
+  //         "${directory.path}/chart_${formattedDate}_$timestamp.png";
+  //
+  //     // Save the file
+  //     final file = File(filePath);
+  //     await file.create(recursive: true);
+  //     await file.writeAsBytes(capturedImage);
+  //
+  //     if (context.mounted) {
+  //       // Show success message
+  //       CustomAlert.showCustomScaffoldMessenger(
+  //         context,
+  //         "Chart saved successfully",
+  //         AlertType.success,
+  //       );
+  //
+  //       // Open the saved file
+  //       await OpenFile.open(filePath, linuxByProcess: true);
+  //     }
+  //   } catch (e) {
+  //     // Remove loading dialog if still showing
+  //     if (context.mounted && Navigator.of(context).canPop()) {
+  //       Navigator.of(context).pop();
+  //     }
+  //
+  //     if (context.mounted) {
+  //       CustomAlert.showCustomScaffoldMessenger(
+  //         context,
+  //         "Error saving chart: ${e.toString()}",
+  //         AlertType.error,
+  //       );
+  //     }
+  //   }
+  // }
+
+  // Future<void> captureSS() async {
+  //   try {
+  //     ScreenshotController screenshotController = ScreenshotController();
+  //
+  //     screenshotController
+  //         .captureFromWidget(BackgroundChart())
+  //         .then((capturedImage) async {
+  //       await Permission.storage.request();
+  //
+  //       Directory? directory;
+  //       if (Platform.isAndroid) {
+  //         directory = await getExternalStorageDirectory();
+  //       } else if (Platform.isIOS) {
+  //         directory = await getApplicationDocumentsDirectory();
+  //       } else {
+  //         String errorMsg = "Unsupported platform";
+  //         CustomAlert.showCustomScaffoldMessenger(
+  //             mainNavigatorKey.currentContext!, errorMsg, AlertType.error);
+  //         throw UnsupportedError(errorMsg);
+  //       }
+  //
+  //       if (directory == null) {
+  //         throw Exception("Error: External storage directory not available");
+  //       }
+  //
+  //       String filePath = "${directory.path}/chart.png";
+  //       File file = File(filePath);
+  //       await file.create(recursive: true);
+  //       await file.writeAsBytes(capturedImage);
+  //
+  //       // Open the saved file
+  //       OpenFile.open(filePath, linuxByProcess: true);
+  //     });
+  //   } catch (e) {
+  //     CustomAlert.showCustomScaffoldMessenger(
+  //       mainNavigatorKey.currentContext!,
+  //       "Error in capturing screenshot: ${e.toString()}",
+  //       AlertType.error,
+  //     );
+  //   }
+  // }
 
   Future<void> captureSS() async {
     if (Platform.isAndroid) {
@@ -108,108 +318,45 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
         if (screenIndex == 0) {
           screenIndex = 1;
           emit(ChangeScreen());
+          await Future.delayed(Duration(milliseconds: 5));
+          screenIndex = 0;
+          emit(ChangeScreen());
         }
 
-        // Use a Completer to properly handle async screenshot capture
-        final completer = Completer<void>();
-
-        // Wait for any pending frame to complete
-        await WidgetsBinding.instance.endOfFrame;
+        // Allow some time for the UI to render fully
+        await Future.delayed(Duration(milliseconds: 50));
 
         WidgetsBinding.instance.addPostFrameCallback((_) async {
-          try {
-            // Get the boundary after the frame is built
-            final boundary = repaintBoundaryKey.currentContext
-                ?.findRenderObject() as RenderRepaintBoundary?;
+          RenderRepaintBoundary boundary = repaintBoundaryKey.currentContext!
+              .findRenderObject() as RenderRepaintBoundary;
 
-            if (boundary == null) {
-              const errorMsg = "Error: RenderRepaintBoundary not found";
-              print(errorMsg);
-              CustomAlert.showCustomScaffoldMessenger(
-                  mainNavigatorKey.currentContext!, errorMsg, AlertType.error);
-              completer.completeError(Exception(errorMsg));
-              return;
-            }
+          // Try to capture the screenshot
+          ui.Image image = await boundary.toImage(pixelRatio: 3);
+          ByteData? byteData =
+              await image.toByteData(format: ui.ImageByteFormat.png);
 
-            if (boundary.debugNeedsPaint) {
-              const errorMsg = "Error: Widget still needs paint after retries";
-              print(errorMsg);
-              CustomAlert.showCustomScaffoldMessenger(
-                  mainNavigatorKey.currentContext!, errorMsg, AlertType.error);
-              completer.completeError(Exception(errorMsg));
-              return;
-            }
-
-            // Capture the image
-            final image = await boundary.toImage(pixelRatio: 3);
-            final byteData =
-                await image.toByteData(format: ui.ImageByteFormat.png);
-
-            if (byteData == null) {
-              const errorMsg = "Error: ByteData is null";
-              print(errorMsg);
-              CustomAlert.showCustomScaffoldMessenger(
-                  mainNavigatorKey.currentContext!, errorMsg, AlertType.error);
-              completer.completeError(Exception(errorMsg));
-              return;
-            }
-
-            final pngBytes = byteData.buffer.asUint8List();
-
-            // Handle storage permission
-            final status = await Permission.storage.request();
-            if (!status.isGranted) {
-              const errorMsg = "Storage permission denied";
-              print(errorMsg);
-              CustomAlert.showCustomScaffoldMessenger(
-                  mainNavigatorKey.currentContext!, errorMsg, AlertType.error);
-              completer.completeError(Exception(errorMsg));
-              return;
-            }
-
-            // Get directory
-            final Directory? directory;
-            if (Platform.isAndroid) {
-              directory = await getExternalStorageDirectory();
-            } else if (Platform.isIOS) {
-              directory = await getApplicationDocumentsDirectory();
-            } else {
-              throw UnsupportedError("Unsupported platform");
-            }
-
-            if (directory == null) {
-              const errorMsg =
-                  "Error: External storage directory not available";
-              print(errorMsg);
-              CustomAlert.showCustomScaffoldMessenger(
-                  mainNavigatorKey.currentContext!, errorMsg, AlertType.error);
-              completer.completeError(Exception(errorMsg));
-              return;
-            }
-
-            // Save and open file
-            final filePath =
-                "${directory.path}/chart_${DateTime.now().millisecondsSinceEpoch}.png";
-            final file = File(filePath);
-            await file.create(recursive: true);
-            await file.writeAsBytes(pngBytes);
-
-            await OpenFile.open(filePath, linuxByProcess: true);
-            completer.complete();
-          } catch (e) {
-            final errorMsg = "Screenshot capture failed: ${e.toString()}";
-            print(errorMsg);
-            CustomAlert.showCustomScaffoldMessenger(
-                mainNavigatorKey.currentContext!, errorMsg, AlertType.error);
-            completer.completeError(e);
+          if (byteData == null) {
+            throw Exception("Error in capturing screenshot: ByteData is null");
           }
+
+          Uint8List pngBytes = byteData.buffer.asUint8List();
+
+          // Request storage permission
+          await Permission.storage.request();
+
+          Directory? directory = await getExternalStorageDirectory();
+          if (directory == null) {
+            throw Exception("Error: External storage directory not available");
+          }
+
+          String filePath = "${directory.path}/chart.png";
+          File file = File(filePath);
+          await file.create(recursive: true);
+          await file.writeAsBytes(pngBytes);
+
+          // Open the saved file
+          OpenFile.open(filePath, linuxByProcess: true);
         });
-
-        // Wait for the screenshot process to complete
-        await completer.future;
-
-        screenIndex = 0;
-        emit(ChangeScreen());
       } catch (e) {
         final errorMsg = "Error in capturing screenshot: ${e.toString()}";
         print(errorMsg);
