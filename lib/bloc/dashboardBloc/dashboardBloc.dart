@@ -318,22 +318,25 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
         if (screenIndex == 0) {
           screenIndex = 1;
           emit(ChangeScreen());
-          await Future.delayed(Duration(milliseconds: 5));
-          screenIndex = 0;
-          emit(ChangeScreen());
+
         }
 
         // Allow some time for the UI to render fully
-        await Future.delayed(Duration(milliseconds: 50));
+        // await Future.delayed(Duration(milliseconds: 50));
 
         WidgetsBinding.instance.addPostFrameCallback((_) async {
+          // await Future.delayed(Duration(milliseconds: 20000));
           RenderRepaintBoundary boundary = repaintBoundaryKey.currentContext!
               .findRenderObject() as RenderRepaintBoundary;
 
           // Try to capture the screenshot
+
           ui.Image image = await boundary.toImage(pixelRatio: 3);
+          screenIndex = 0;
+          emit(ChangeScreen());
           ByteData? byteData =
               await image.toByteData(format: ui.ImageByteFormat.png);
+
 
           if (byteData == null) {
             throw Exception("Error in capturing screenshot: ByteData is null");
@@ -344,7 +347,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
           // Request storage permission
           await Permission.storage.request();
 
-          Directory? directory = await getExternalStorageDirectory();
+          Directory? directory = await getApplicationDocumentsDirectory();
           if (directory == null) {
             throw Exception("Error: External storage directory not available");
           }

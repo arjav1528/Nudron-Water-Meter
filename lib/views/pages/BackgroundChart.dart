@@ -106,7 +106,7 @@ class _BackgroundChartState extends State<BackgroundChart> {
             child: BlocBuilder<DashboardBloc, DashboardState>(
                 buildWhen: (previous, current) {
               if (current is RefreshDashboard2 ||
-                  current is RefreshDevicesPage) {
+                  current is RefreshDashboard) {
                 return true;
               }
               return false;
