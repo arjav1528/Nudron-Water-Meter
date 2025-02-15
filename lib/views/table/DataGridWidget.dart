@@ -50,7 +50,7 @@ class DataGridWidget extends StatelessWidget {
 
     final TextPainter textPainter = TextPainter(
       text: TextSpan(
-        text: text,
+        text: Utils.cleanFieldName(text),
         style: isHeader
             ? GoogleFonts.robotoMono(
                 fontSize: ThemeNotifier.medium.minSp,

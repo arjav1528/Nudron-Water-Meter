@@ -267,20 +267,15 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
         if (screenIndex == 0) {
           screenIndex = 1;
           emit(ChangeScreen());
-          await Future.delayed(Duration(milliseconds: 5));
-          screenIndex = 0;
-          emit(ChangeScreen());
         }
-
-        // Allow some time for the UI to render fully
-        await Future.delayed(Duration(milliseconds: 50));
 
         WidgetsBinding.instance.addPostFrameCallback((_) async {
           RenderRepaintBoundary boundary = repaintBoundaryKey.currentContext!
               .findRenderObject() as RenderRepaintBoundary;
 
-          // Try to capture the screenshot
           ui.Image image = await boundary.toImage(pixelRatio: 3);
+          screenIndex = 0;
+          emit(ChangeScreen());
           ByteData? byteData =
               await image.toByteData(format: ui.ImageByteFormat.png);
 
@@ -318,7 +313,6 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
         if (screenIndex == 0) {
           screenIndex = 1;
           emit(ChangeScreen());
-
         }
 
         // Allow some time for the UI to render fully
@@ -336,7 +330,6 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
           emit(ChangeScreen());
           ByteData? byteData =
               await image.toByteData(format: ui.ImageByteFormat.png);
-
 
           if (byteData == null) {
             throw Exception("Error in capturing screenshot: ByteData is null");
@@ -455,9 +448,10 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
         return false;
       }
 
-      String id = device[0].toString(); // ID is at index 0
+      String id = device[0].toString().toLowerCase(); // ID is at index 0
       String label = device[1].toString().toLowerCase(); // Label is at index 1
-      return id.contains(query) || label.contains(query.toLowerCase());
+      return id.contains(query.toLowerCase()) ||
+          label.contains(query.toLowerCase());
     }).toList();
 
     devicesData = [header, filteredData];

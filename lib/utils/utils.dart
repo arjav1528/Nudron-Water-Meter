@@ -43,7 +43,7 @@ class Utils {
   }
 
   static String cleanFieldName(String fieldName) {
-    return fieldName.replaceAll(RegExp(r'^[^\w.!#]+|[^\w.#]+$'), '');
+    return fieldName.replaceAll(RegExp(r'^[^\w.!#( ]+|[^\w.#) ]+$'), '');
   }
 
   static String lastSeenFromMilliseconds(dynamic milliseconds) {
