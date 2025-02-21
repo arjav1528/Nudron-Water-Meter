@@ -10,7 +10,7 @@ import '../../../../theme/theme2.dart';
 class CountryCodePicker2 extends StatefulWidget {
   final double height;
   final Decoration decoration;
-  final String initialSelection;
+  final String? initialSelection;
   final Function(CountryCode) onChanged;
   final Function(String phoneNumber) getPhoneNumberWithoutCountryCode;
   final bool isEditable;
@@ -104,7 +104,7 @@ class _CountryCodePicker2State extends State<CountryCodePicker2> {
 
     // Combine the lists with priority countries first, followed by others
     allowedCountries = [...priorityCountries, ...otherCountries];
-    refresh(widget.initialSelection);
+    refresh(widget.initialSelection ?? "+91");
     if (widget.refreshPhoneCode != null) {
       widget.refreshPhoneCode!.addListener(() {
         refresh(widget.refreshPhoneCode!.value);

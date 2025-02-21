@@ -135,7 +135,7 @@ class _RegisterPageState extends State<RegisterPage> {
                           _phoneController.text = phoneNumber;
                         },
                         // isEditable: false,
-                        initialSelection: '91',
+                        initialSelection: null,
                       ),
                     ),
                   )),
