@@ -15,7 +15,7 @@ final mainNavigatorKey = GlobalKey<NavigatorState>();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await ExcelHelper.deleteOldExportFiles();
+  // await ExcelHelper.deleteOldExportFiles();
   final themeProvider = ThemeNotifier();
   await themeProvider.readThemeMode();
   runApp(
@@ -56,6 +56,8 @@ class _MyAppState extends State<MyApp> {
     // print(NFCFunctions().remove9000FromEnd("2102178411B20111223344556677889900AABBCCDDEEFF584D00004201000000000000000000000000000000000000000000000000000000000000000000000A00000102029F1C412C08230200100E00000000000000000000FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF4999C81A060AD111291A955C3458109000F1A2DCD42AA0F7FEE2FAE3F81C002E50A55F364E8CE50A62F3D1BE62E392472AF5EDF45A7303FD73105AF5880BC3A3573CA2A015CC2BADD762E695EE39BE14E5C87AF5905D72816498731991B9B553613CC7B2BF8A2D821203A9D9DDCCB73A072A5AC761A44D9EBED8ABA936C298FCF0EA5638BF2CE79DC435997D96E3B6D7E77C7CB37D03834B41B5B394370841F0C7DA01B419B4400A4DB2501B647E53616C2ED57B080E0D60B7FC84C741C5D565B348F0D80C175C608A525055CA4089F145593198F26A99F918997920079B0892AA06F4C9F56C7542C09E47BCA4D4B249439000"));
     SystemChrome.setPreferredOrientations(
         [DeviceOrientation.portraitDown, DeviceOrientation.portraitUp]);
+    // SystemChrome.setPreferredOrientations(
+    //     [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
     super.initState();
     checkLogin();
   }
@@ -81,6 +83,13 @@ class _MyAppState extends State<MyApp> {
           // useInheritedMediaQuery: true,
           // locale: DevicePreview.locale(context), // Ensures correct locale
           // builder: DevicePreview.appBuilder, // Important to wrap the whole app
+          builder: (context, child) {
+            return MediaQuery(
+              child: child!,
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(1.0)),
+            );
+          },
           navigatorKey: mainNavigatorKey,
           routes: {
             '/': (context) {

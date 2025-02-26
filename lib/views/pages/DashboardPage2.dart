@@ -161,6 +161,7 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
   @override
   void initState() {
     super.initState();
+    print("YES I AM BEING HIT");
     WidgetsBinding.instance.addPostFrameCallback(
       (_) async {
         MainDashboardPage.bottomNavTabs =
@@ -198,6 +199,7 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
       },
       child: Scaffold(
         bottomNavigationBar: BottomAppBar(
+          key: UniqueKey(),
           height: 67.h,
           padding: const EdgeInsets.all(0),
           color:

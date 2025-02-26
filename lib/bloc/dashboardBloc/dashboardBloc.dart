@@ -21,6 +21,7 @@ import 'package:water_metering/utils/excel_helpers.dart';
 import 'package:water_metering/view_model/custom_exception.dart';
 import 'package:water_metering/view_model/data_post_requests.dart';
 import 'package:water_metering/views/pages/BackgroundChart.dart';
+import 'package:water_metering/views/pages/DashboardPage2.dart';
 
 import '../../model/chartModels.dart';
 import '../../model/filterAndSummaryForProject.dart';
@@ -588,6 +589,8 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     this.filterData = filterData;
     try {
       await updateBottomNavTabs(project: currentFilters.first);
+      print(MainDashboardPage.bottomNavTabs);
+      emit(ChangeDashBoardNav());
     } catch (e) {
       CustomAlert.showCustomScaffoldMessenger(mainNavigatorKey.currentContext!,
           "Error in loading trends data : ${e.toString()}", AlertType.error);
@@ -627,7 +630,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
 
   static Future<List<String>?> updateBottomNavTabs(
       {required String? project}) async {
-    if (project == null) return ['trends', 'summary', 'devices', 'profile'];
+    if (project == null) return ['trends', 'billing', 'activity', 'profile'];
     try {
       // Fetch the response from API
       dynamic response = await DataPostRequests.getFilters(project: project);
@@ -647,6 +650,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
       }
       bottomNavTabs.add('profile');
       print("Updated bottomNavTabs: $bottomNavTabs");
+      MainDashboardPage.bottomNavTabs = bottomNavTabs;
       return bottomNavTabs; // Debug print
     } catch (e) {
       print("Error fetching bottomNavTabs: $e");

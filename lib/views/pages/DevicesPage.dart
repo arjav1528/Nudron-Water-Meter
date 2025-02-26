@@ -84,7 +84,7 @@ class _DevicesPageState extends State<DevicesPage> {
                                   .currentTheme
                                   .splashColor,
                           child: Container(
-                            height: 46.minSp,
+                            height: 46.h,
                             decoration: BoxDecoration(
                               border: Border(
                                 left: BorderSide(

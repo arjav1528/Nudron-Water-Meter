@@ -31,12 +31,11 @@ class EnterTwoFacCode extends StatefulWidget {
 class _EnterTwoFacCodeState extends State<EnterTwoFacCode> with CodeAutoFill {
   TextEditingController otpFieldController = TextEditingController();
 
-  printdevicehash()async
-  {
-    String a=await SmsAutoFill().getAppSignature;
+  printdevicehash() async {
+    String a = await SmsAutoFill().getAppSignature;
     print("Getting my device code: $a. ");
-
   }
+
   @override
   void initState() {
     printdevicehash();
@@ -44,6 +43,8 @@ class _EnterTwoFacCodeState extends State<EnterTwoFacCode> with CodeAutoFill {
 
     SystemChrome.setPreferredOrientations(
         [DeviceOrientation.portraitDown, DeviceOrientation.portraitUp]);
+    // SystemChrome.setPreferredOrientations(
+    //     [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
     super.initState();
   }
 
@@ -127,8 +128,8 @@ class _EnterTwoFacCodeState extends State<EnterTwoFacCode> with CodeAutoFill {
                           inputFormatters: [
                             FilteringTextInputFormatter.allow(RegExp(r'[0-9]')),
                           ],
-                          keyboardType:
-                              const TextInputType.numberWithOptions(decimal: true),
+                          keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true),
                           cursorColor: Provider.of<ThemeNotifier>(context)
                               .currentTheme
                               .basicAdvanceTextColor,

@@ -37,7 +37,8 @@ class _LoginPageState extends State<LoginPage> {
   void initState() {
     SystemChrome.setPreferredOrientations(
         [DeviceOrientation.portraitDown, DeviceOrientation.portraitUp]);
-
+    // SystemChrome.setPreferredOrientations(
+    //     [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
     NudronRandomStuff.isSignIn.addListener(() {
       setState(() {});
     });
