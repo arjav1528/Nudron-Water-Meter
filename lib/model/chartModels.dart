@@ -240,6 +240,7 @@ class NudronChartMap {
       return null;
     }
     print("HERE: ${data.length}");
+    print("HERE: ${data}");
     return data.length;
   }
 
@@ -264,6 +265,7 @@ class NudronChartMap {
     if (data == null) {
       return null;
     }
+    print("THERE: ${data}");
     return data.length;
   }
 

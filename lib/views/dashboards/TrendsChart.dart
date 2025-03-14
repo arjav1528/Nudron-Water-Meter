@@ -553,15 +553,17 @@ class _DailyChartState extends State<DailyChart> {
         if (dayData != null &&
             check == 0 &&
             day != 1 &&
-            dataMap.getDayDataLength(year, indexMonth) == 1) {
+            dataMap.getDayDataLength(year, indexMonth) == 2) {
           yearEntries.add(Entries(
             alerts: 0,
             usages: 0,
             x: NudronChartMap.getPreviousDate(day, indexMonth),
             x2: NudronChartMap.getYearOfPreviousMonth(indexMonth, year),
           ));
+          print("Added dummy daily data");
           check++;
         }
+
         // int todayDate=
         // String dayLabel = day.toString();
         if (dayData != null) {
@@ -571,6 +573,7 @@ class _DailyChartState extends State<DailyChart> {
             x: dayLabel,
             x2: year.toString(),
           ));
+          print("Added actual daily data");
           check++;
           // Update maximum values
           maxAlerts = dayData.alerts > maxAlerts ? dayData.alerts : maxAlerts;
@@ -652,7 +655,7 @@ class _DailyChartState extends State<DailyChart> {
         dataSource: (entries.length == 2 &&
                 entries[0].usages == 0 &&
                 entries[0].alerts == 0 &&
-                entries[0].x == '1')
+                entries[0].x != '1')
             ? entries.sublist(1)
             : entries,
         xValueMapper: (Entries data, _) => data.x,
