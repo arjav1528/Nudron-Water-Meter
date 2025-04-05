@@ -47,7 +47,7 @@ class _RegisterPageState extends State<RegisterPage> {
           context, "Please fill all the fields", AlertType.warning);
       return false;
     }
-    if (RegExp(r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+")
+    if (RegExp(r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9-]+\.[a-zA-Z]+")
             .hasMatch(emailController.text) ==
         false) {
       CustomAlert.showCustomScaffoldMessenger(
