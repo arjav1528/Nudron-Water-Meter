@@ -1054,9 +1054,9 @@ class BasicChart extends StatelessWidget {
                                 ),
                                 zoomPanBehavior: ZoomPanBehavior(
                                   enablePanning: true,
-                                  enablePinching: true,
+                                  enablePinching: false,
                                   zoomMode: ZoomMode.x,
-                                  enableMouseWheelZooming: true,
+                                  enableMouseWheelZooming: false,
                                   enableDoubleTapZooming: false,
                                   enableSelectionZooming: false,
                                 ),
