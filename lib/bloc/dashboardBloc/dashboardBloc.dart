@@ -630,7 +630,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
 
   static Future<List<String>?> updateBottomNavTabs(
       {required String? project}) async {
-    if (project == null) return ['trends', 'billing', 'activity', 'profile'];
+    if (project == null) return ['trends', 'billing', 'activity'];
     try {
       // Fetch the response from API
       dynamic response = await DataPostRequests.getFilters(project: project);
@@ -648,7 +648,6 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
             .whereType<String>()
             .toList(); // Remove null values
       }
-      bottomNavTabs.add('profile');
       print("Updated bottomNavTabs: $bottomNavTabs");
       MainDashboardPage.bottomNavTabs = bottomNavTabs;
       return bottomNavTabs; // Debug print

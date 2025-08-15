@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:water_metering/utils/pok.dart';
@@ -7,9 +8,9 @@ import 'package:water_metering/utils/pok.dart';
 import '../../../theme/theme2.dart';
 
 class CustomAppBar extends StatefulWidget implements PreferredSizeWidget {
-  CustomAppBar({super.key, required this.choiceAction});
+  const CustomAppBar({super.key, required this.choiceAction});
 
-  void Function(dynamic)? choiceAction;
+  final void Function(dynamic)? choiceAction;
 
   @override
   _CustomAppBarState createState() => _CustomAppBarState();
@@ -69,6 +70,7 @@ class _CustomAppBarState extends State<CustomAppBar> {
                       Container(
                         child: Row(
                           children: [
+                            // Theme toggle button
                             Material(
                               color: Colors.transparent,
                               // Set this to transparent to only show the splash
@@ -78,14 +80,14 @@ class _CustomAppBarState extends State<CustomAppBar> {
                                 onTap: Provider.of<ThemeNotifier>(context)
                                     .toggleTheme,
                                 splashColor: Provider.of<ThemeNotifier>(context,
-                                        listen: false)
+                                    listen: false)
                                     .currentTheme
                                     .splashColor,
 
                                 // Customize the splash color
                                 highlightColor: Provider.of<ThemeNotifier>(
-                                        context,
-                                        listen: false)
+                                    context,
+                                    listen: false)
                                     .currentTheme
                                     .splashColor,
                                 // Customize the highlight color
@@ -107,6 +109,46 @@ class _CustomAppBarState extends State<CustomAppBar> {
                                 ),
                               ),
                             ),
+                            // Profile button
+
+                            Material(
+                              color: Colors.transparent,
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(50.r),
+                                onTap: () {
+                                  if (widget.choiceAction != null) {
+                                    widget.choiceAction!(0); // 0 is for profile
+                                  }
+                                },
+                                splashColor: Provider.of<ThemeNotifier>(context,
+                                        listen: false)
+                                    .currentTheme
+                                    .splashColor,
+                                highlightColor: Provider.of<ThemeNotifier>(
+                                        context,
+                                        listen: false)
+                                    .currentTheme
+                                    .splashColor,
+                                child: Padding(
+                                  padding: EdgeInsets.only(
+                                    right: 11.w,
+                                    top: (51.h - 28.minSp) / 2,
+                                    bottom: (51.h - 28.minSp) / 2,
+                                    left: 11.w,
+                                  ),
+                                  child: SvgPicture.asset(
+                                    "assets/icons/profile2.svg",
+                                    width: 28.minSp,
+                                    height: 28.minSp,
+                                    color: Provider.of<ThemeNotifier>(context)
+                                        .currentTheme
+                                        .loginTitleColor,
+                                  ),
+                                ),
+                              ),
+                            ),
+
+
                             // if (widget.choiceAction == null)
                             //   Container(width: 5.w)
                             // else

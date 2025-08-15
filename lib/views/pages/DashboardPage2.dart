@@ -120,7 +120,6 @@ class MainDashboardPage extends StatefulWidget {
     'trends',
     'billing',
     'activity',
-    'profile',
   ];
 
   const MainDashboardPage({super.key});
@@ -142,14 +141,12 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
     const Color(0xFFDFAC46),
     CommonColors.green,
     CommonColors.red,
-    CommonColors.blue2
   ];
 
   List<String> bottomNavTabIcons = [
     'trends',
     'billing',
     'activity',
-    'profile',
   ];
 
   // List<IconData> bottomNavTabsIcons = [
@@ -173,6 +170,58 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
     );
   }
 
+  void showProfileDrawer(BuildContext context) {
+    // Get the current DashboardBloc instance
+    final dashboardBloc = BlocProvider.of<DashboardBloc>(context);
+    
+    // Use Navigator to push a full-screen profile page
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => BlocProvider.value(
+          value: dashboardBloc,
+          child: SafeArea(
+            child: Scaffold(
+              appBar: PreferredSize(
+                preferredSize: Size.fromHeight(51.h),
+                child: Container(
+                  height: 51.h,
+                  color: Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
+                  child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        IconButton(
+                          icon: Icon(
+                            Icons.arrow_back,
+                            color: Provider.of<ThemeNotifier>(context).currentTheme.loginTitleColor,
+                          ),
+                          onPressed: () => Navigator.of(context).pop(),
+                        ),
+                        Text(
+                          "PROFILE",
+                          style: GoogleFonts.robotoMono(
+                            fontSize: 18.minSp,
+                            fontWeight: FontWeight.w500,
+                            color: Provider.of<ThemeNotifier>(context).currentTheme.loginTitleColor,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              ),
+              body: ProfileDrawer(),
+              backgroundColor: Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     double width = MediaQuery.of(context).size.width;
@@ -180,7 +229,6 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
       TrendsChartCombined(key: UniqueKey()),
       SummaryTable(key: UniqueKey()),
       DevicesPage(),
-      ProfileDrawer(),
     ];
     // Map<String, Widget> list = {
     //   'trends': TrendsChartCombined(key: UniqueKey()),
@@ -304,7 +352,11 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
         //   drawerIndex: drawerIndex,
         //   drawerName: drawerName,
         // ),
-        appBar: CustomAppBar(choiceAction: null),
+        appBar: CustomAppBar(
+          choiceAction: (value) {
+            showProfileDrawer(context);
+          },
+        ),
         body: Row(
           children: [
             LayoutBuilder(
