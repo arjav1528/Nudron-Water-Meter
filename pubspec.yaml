@@ -63,7 +63,7 @@ dependencies:
   flutter_breadcrumb: ^1.0.1
   excel: ^4.0.6
   open_file: ^3.3.2
-  syncfusion_flutter_charts: ^26.2.10
+  syncfusion_flutter_charts: ^30.2.5
   equatable: any
   syncfusion_flutter_core: any
   path_provider: any
@@ -73,6 +73,8 @@ dependencies:
   device_preview: ^1.2.0
   screenshot: ^3.0.0
 dev_dependencies:
+  flutter_test:
+    sdk: flutter
 
 flutter_icons:
   android: true
