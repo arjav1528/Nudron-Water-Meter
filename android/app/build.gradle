@@ -34,7 +34,7 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace "com.nudron.water_metering"
-    compileSdk 34 //flutter.compileSdkVersion
+    compileSdk 36 //flutter.compileSdkVersion
     ndkVersion flutter.ndkVersion
 
     compileOptions {
