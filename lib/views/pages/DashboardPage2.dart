@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:water_metering/view_model/loginPostRequests.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -171,6 +172,12 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
   }
 
   void showProfileDrawer(BuildContext context) {
+    // Check if user is logged in
+    if (!LoginPostRequests.isLoggedIn) {
+      // User is not logged in, don't show profile
+      return;
+    }
+    
     // Get the current DashboardBloc instance
     final dashboardBloc = BlocProvider.of<DashboardBloc>(context);
     
