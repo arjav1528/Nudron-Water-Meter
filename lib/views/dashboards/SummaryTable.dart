@@ -10,7 +10,7 @@ import 'package:water_metering/utils/pok.dart';
 
 import '../table/DataGridWidget.dart';
 import '../widgets/containers/BillingFormula.dart';
-import '../widgets/containers/CustomMonthDropDown.dart';
+import '../widgets/containers/CustomDateRangePicker.dart';
 
 class SummaryTable extends StatefulWidget {
   const SummaryTable({super.key});
@@ -53,8 +53,8 @@ class _SummaryTableState extends State<SummaryTable> {
             height: 3.minSp,
             color: CommonColors.green,
           ),
-          // CustomMonthDropdown at the top
-          const CustomMonthDropdown(),
+          // CustomDateRangePicker at the top
+          const CustomDateRangePicker(),
           Container(
             height: 3.minSp,
             color: CommonColors.green,

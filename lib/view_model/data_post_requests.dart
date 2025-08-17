@@ -55,6 +55,16 @@ class DataPostRequests {
     }
   }
 
+  static int getDayNumberFromDate(DateTime date) {
+    final startDate = DateTime(2020, 1, 1);
+    return date.difference(startDate).inDays;
+  }
+
+  static DateTime getDateFromDayNumber(int dayNumber) {
+    final startDate = DateTime(2020, 1, 1);
+    return startDate.add(Duration(days: dayNumber));
+  }
+
   static Future<void> printJson(Map<dynamic, dynamic> data, int number) async {
     // Convert map to JSON string
     String jsonString = jsonEncode(data);
@@ -435,6 +445,19 @@ class DataPostRequests {
     }
     // final response =
     //     await _makeRequest(body, url: wm1Url, contenttype: 'application/json');
+    return jsonDecode(response);
+  }
+
+  static Future<dynamic> getBillingDataByDateRange(
+      {required String project, required int startDayNum, required int endDayNum}) async {
+    String body = "05$project>Water Metering|$startDayNum|$endDayNum";
+    var response;
+
+    if (project.toLowerCase() == 'test') {
+      response = await getDummyBillingData();
+    } else {
+      response = await _makeRequest(body, url: wm1Url);
+    }
     return jsonDecode(response);
   }
 

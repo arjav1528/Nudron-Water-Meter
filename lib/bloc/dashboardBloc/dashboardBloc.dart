@@ -405,6 +405,21 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     refreshSummaryPage();
   }
 
+  selectDateRange(DateTime startDate, DateTime endDate) async {
+    String? project = currentFilters.firstOrNull;
+    if (project == null) {
+      throw CustomException(
+          "Please select a project in the TRENDS page first.");
+    }
+
+    int startDayNum = DataPostRequests.getDayNumberFromDate(startDate);
+    int endDayNum = DataPostRequests.getDayNumberFromDate(endDate);
+    
+    summaryData = await DataPostRequests.getBillingDataByDateRange(
+        project: project, startDayNum: startDayNum, endDayNum: endDayNum);
+    refreshSummaryPage();
+  }
+
   getDevicesData() async {
     String? project = currentFilters.firstOrNull;
     if (project == null) {

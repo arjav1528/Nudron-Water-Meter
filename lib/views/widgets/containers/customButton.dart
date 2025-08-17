@@ -12,6 +12,7 @@ class CustomButton extends StatelessWidget {
   final bool isRed;
   final double? width;
   final bool dynamicWidth;
+  final bool isEnabled;
 
   // final double horizontalPadding;
 
@@ -24,11 +25,14 @@ class CustomButton extends StatelessWidget {
     this.dynamicWidth = false,
     required this.onPressed,
     this.isRed = false,
+    this.isEnabled = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    final buttonColor = isRed ? CommonColors.red : CommonColors.blue;
+    final buttonColor = isEnabled 
+        ? (isRed ? CommonColors.red : CommonColors.blue)
+        : Colors.grey;
     final chamferHeight = (44.h) / 3;
 
     return ClipPath(
@@ -36,8 +40,8 @@ class CustomButton extends StatelessWidget {
       child: Material(
         color: buttonColor,
         child: InkWell(
-          onTap: onPressed,
-          splashColor: Colors.white.withOpacity(0.2),
+          onTap: isEnabled ? onPressed : null,
+          splashColor: isEnabled ? Colors.white.withOpacity(0.2) : Colors.transparent,
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
