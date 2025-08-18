@@ -603,8 +603,9 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     }
     this.filterData = filterData;
     try {
-      await updateBottomNavTabs(project: currentFilters.first);
-      print(MainDashboardPage.bottomNavTabs);
+      // Remove dynamic tab update, always use static tabs
+      // await updateBottomNavTabs(project: currentFilters.first);
+      // print(MainDashboardPage.bottomNavTabs);
       emit(ChangeDashBoardNav());
     } catch (e) {
       CustomAlert.showCustomScaffoldMessenger(mainNavigatorKey.currentContext!,
@@ -643,33 +644,34 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     refreshDashboard();
   }
 
-  static Future<List<String>?> updateBottomNavTabs(
-      {required String? project}) async {
-    if (project == null) return ['trends', 'billing', 'activity'];
-    try {
-      // Fetch the response from API
-      dynamic response = await DataPostRequests.getFilters(project: project);
-      List<String> bottomNavTabs = [];
-      // Ensure the response is a list
-      if (response is List) {
-        // Extract the first element (title) from each top-level list
-        bottomNavTabs = response
-            .map((item) {
-              if (item is List && item.isNotEmpty && item[0] is String) {
-                return item[0].toLowerCase(); // Convert to lowercase
-              }
-              return null;
-            })
-            .whereType<String>()
-            .toList(); // Remove null values
-      }
-      print("Updated bottomNavTabs: $bottomNavTabs");
-      MainDashboardPage.bottomNavTabs = bottomNavTabs;
-      return bottomNavTabs; // Debug print
-    } catch (e) {
-      print("Error fetching bottomNavTabs: $e");
-    }
-  }
+  // Remove updateBottomNavTabs, always use static tabs
+  // static Future<List<String>?> updateBottomNavTabs(
+  //     {required String? project}) async {
+  // if (project == null || project.isEmpty) return null;
+  //   try {
+  //     // Fetch the response from API
+  //     dynamic response = await DataPostRequests.getFilters(project: project);
+  //     List<String> bottomNavTabs = [];
+  //     // Ensure the response is a list
+  //     if (response is List) {
+  //       // Extract the first element (title) from each top-level list
+  //       bottomNavTabs = response
+  //           .map((item) {
+  //             if (item is List && item.isNotEmpty && item[0] is String) {
+  //               return item[0].toLowerCase(); // Convert to lowercase
+  //             }
+  //             return null;
+  //           })
+  //           .whereType<String>()
+  //           .toList(); // Remove null values
+  //     }
+  //     print("Updated bottomNavTabs: $bottomNavTabs");
+  //     MainDashboardPage.bottomNavTabs = bottomNavTabs;
+  //     return bottomNavTabs; // Debug print
+  //   } catch (e) {
+  //     print("Error fetching bottomNavTabs: $e");
+  //   }
+  // }
 
   getDateFromDayNumber(int dayNumber) {
     // var date = DateTime.now().subtract(Duration(days: dayNumber));

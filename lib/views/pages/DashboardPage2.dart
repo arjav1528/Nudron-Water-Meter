@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import 'package:water_metering/utils/pok.dart';
 import 'package:water_metering/views/dashboards/SummaryTable.dart';
 import 'package:water_metering/views/pages/DevicesPage.dart';
+import 'package:water_metering/views/pages/ProjectSelectionPage.dart';
 import 'package:water_metering/views/widgets/drawers/profile/ProfileDrawer.dart';
 
 import '../../bloc/dashboardBloc/dashboardState.dart';
@@ -118,6 +119,7 @@ class _DashboardPageState extends State<DashboardPage> {
 
 class MainDashboardPage extends StatefulWidget {
   static List<String> bottomNavTabs = [
+    'project', // Move project to 0th index
     'trends',
     'billing',
     'activity',
@@ -144,31 +146,28 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
     CommonColors.red,
   ];
 
+  // Always use static tabs
   List<String> bottomNavTabIcons = [
+    'project', // Move project to 0th index
     'trends',
     'billing',
     'activity',
   ];
 
-  // List<IconData> bottomNavTabsIcons = [
-  //   Icons.trending_up,
-  //   Icons.summarize,
-  //   Icons.person
-  // ];
-
   @override
   void initState() {
     super.initState();
     print("YES I AM BEING HIT");
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) async {
-        MainDashboardPage.bottomNavTabs =
-            (await DashboardBloc.updateBottomNavTabs(
-                project: BlocProvider.of<DashboardBloc>(context)
-                    .currentFilters
-                    .firstOrNull))!;
-      },
-    );
+    // Remove dynamic tab update
+    // WidgetsBinding.instance.addPostFrameCallback(
+    //   (_) async {
+    //     MainDashboardPage.bottomNavTabs =
+    //         (await DashboardBloc.updateBottomNavTabs(
+    //             project: BlocProvider.of<DashboardBloc>(context)
+    //                 .currentFilters
+    //                 .firstOrNull))!;
+    //   },
+    // );
   }
 
   void showProfileDrawer(BuildContext context) {
@@ -219,20 +218,20 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
                   ],
                 ),
               ),
-              ),
+            ),
               body: ProfileDrawer(),
               backgroundColor: Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
-            ),
           ),
         ),
       ),
-    );
+    ));
   }
 
   @override
   Widget build(BuildContext context) {
     double width = MediaQuery.of(context).size.width;
     List<Widget> list = [
+      ProjectSelectionPage(), // Move projectPage to 0th index
       TrendsChartCombined(key: UniqueKey()),
       SummaryTable(key: UniqueKey()),
       DevicesPage(),
@@ -264,31 +263,6 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
             builder: (context, state) {
               int currentPositionOfBottomNav =
                   BlocProvider.of<DashboardBloc>(context).bottomNavPos;
-              // if (MainDashboardPage.bottomNavTabs.length == 3) {
-              //   bottomNavTabIcons = [
-              //     'trends',
-              //     'billing',
-              //     'profile',
-              //   ];
-              //   list = [
-              //     TrendsChartCombined(key: UniqueKey()),
-              //     SummaryTable(key: UniqueKey()),
-              //     ProfileDrawer(),
-              //   ];
-              // } else {
-              //   List<String> bottomNavTabIcons = [
-              //     'trends',
-              //     'billing',
-              //     'activity',
-              //     'profile',
-              //   ];
-              //   list = [
-              //     TrendsChartCombined(key: UniqueKey()),
-              //     SummaryTable(key: UniqueKey()),
-              //     DevicesPage(),
-              //     ProfileDrawer(),
-              //   ];
-              // } //TODO: Implement properly
               return Row(
                 mainAxisSize: MainAxisSize.max,
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -303,20 +277,10 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          // Icon(
-                          //   bottomNavTabsIcons[index],
-                          //   color: currentPositionOfBottomNav == index
-                          //       ? selectedColor[index]
-                          //       : Provider.of<ThemeNotifier>(context)
-                          //           .currentTheme
-                          //           .inactiveBottomNavbarIconColor,
-                          //   size: 45.minSp,
-                          //   fill: 0.0,
-                          // ),
                           SvgPicture.asset(
                             "assets/icons/${bottomNavTabIcons[index]}.svg",
                             color: currentPositionOfBottomNav == index
-                                ? selectedColor[index]
+                                ? selectedColor[index % selectedColor.length]
                                 : Provider.of<ThemeNotifier>(context)
                                     .currentTheme
                                     .inactiveBottomNavbarIconColor,
@@ -328,7 +292,7 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
                                 .toUpperCase(),
                             style: GoogleFonts.robotoMono(
                               color: currentPositionOfBottomNav == index
-                                  ? selectedColor[index]
+                                  ? selectedColor[index % selectedColor.length]
                                   : Provider.of<ThemeNotifier>(context)
                                       .currentTheme
                                       .inactiveBottomNavbarIconColor,
@@ -376,8 +340,6 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
                     Container(
                       padding: EdgeInsets.symmetric(vertical: 0, horizontal: 0),
                       height: constraints.maxHeight,
-                      // child: a[currentPositionOfLeftCarousel]
-                      //     [currentPositionOfCarousel],
                       child: BlocBuilder<DashboardBloc, DashboardState>(
                           buildWhen: (previous, current) =>
                               current is ChangeDashBoardNav,
@@ -387,8 +349,7 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
                                     .bottomNavPos;
                             return IndexedStack(
                               index: bottomNavPos,
-                              children:
-                                  list, //MainDashboardPage.bottomNavTabs.map((tab) => list[tab] ?? SizedBox.shrink()).toList(),
+                              children: list,
                             );
                           }),
                     ),

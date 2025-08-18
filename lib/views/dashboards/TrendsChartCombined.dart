@@ -32,8 +32,8 @@ class _TrendsChartCombinedState extends State<TrendsChartCombined> {
         const Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Flexible(
-                fit: FlexFit.loose, child: CustomMultipleSelectorHorizontal()),
+            // Flexible(
+            //     fit: FlexFit.loose, child: CustomMultipleSelectorHorizontal()),
             // CustomButton(
             //     text: "GET",
             //     dynamicWidth: true,

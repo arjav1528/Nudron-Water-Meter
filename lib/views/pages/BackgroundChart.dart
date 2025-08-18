@@ -6,11 +6,11 @@ import 'package:provider/provider.dart';
 import 'package:screenshot/screenshot.dart';
 import 'package:water_metering/bloc/dashboardBloc/dashboardBloc.dart';
 import 'package:water_metering/bloc/dashboardBloc/dashboardState.dart';
+import 'package:water_metering/utils/loader.dart';
 import 'package:water_metering/utils/pok.dart';
 
 import '../../theme/theme2.dart';
 import '../dashboards/TrendsChart.dart';
-import '../widgets/containers/CustomMultipleSelectorHorizontal.dart';
 
 class BackgroundChart extends StatefulWidget {
   const BackgroundChart({super.key});
@@ -100,36 +100,60 @@ class _BackgroundChartState extends State<BackgroundChart> {
             ),
           ),
         ),
-        body: Center(
-          child: RotatedBox(
-            quarterTurns: 1,
-            child: BlocBuilder<DashboardBloc, DashboardState>(
-                buildWhen: (previous, current) {
-              if (current is RefreshDashboard2 ||
-                  current is RefreshDashboard) {
-                return true;
-              }
-              return false;
-            }, builder: (context, state) {
-              GlobalKey key = GlobalKey();
-              BlocProvider.of<DashboardBloc>(context).changeKey(key);
-              return RepaintBoundary(
-                key: key,
-                child: Column(
-                  children: [
-                    CustomMultipleSelectorHorizontal2(),
-                    Container(
-                      height: 3.minSp, // Divider
-                      color: CommonColors.yellow,
-                    ),
-                    Expanded(
-                      child: TrendsChart(isFullScreen: true, key: UniqueKey()),
-                    ),
-                  ],
+        body: BlocBuilder<DashboardBloc, DashboardState>(
+          buildWhen: (previous, current) =>
+              current is DashboardPageLoaded ||
+              current is RefreshDashboard2 ||
+              current is RefreshDashboard ||
+              current is DashboardPageError,
+          builder: (context, state) {
+            if (state is DashboardPageLoaded ||
+                state is RefreshDashboard2 ||
+                state is RefreshDashboard) {
+              return Center(
+                child: RotatedBox(
+                  quarterTurns: 1,
+                  child: BlocBuilder<DashboardBloc, DashboardState>(
+                      buildWhen: (previous, current) {
+                    if (current is RefreshDashboard2 ||
+                        current is RefreshDashboard) {
+                      return true;
+                    }
+                    return false;
+                  }, builder: (context, state) {
+                    GlobalKey key = GlobalKey();
+                    BlocProvider.of<DashboardBloc>(context).changeKey(key);
+                    return RepaintBoundary(
+                      key: key,
+                      child: Column(
+                        children: [
+                          Container(
+                            height: 3.minSp, // Divider
+                            color: CommonColors.yellow,
+                          ),
+                          Expanded(
+                            child: TrendsChart(isFullScreen: true, key: UniqueKey()),
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
                 ),
               );
-            }),
-          ),
+            } else if (state is DashboardPageError) {
+              return Center(
+                child: Text(
+                  "Error loading chart data",
+                  style: GoogleFonts.roboto(
+                    color: CommonColors.red,
+                    fontSize: ThemeNotifier.medium.minSp,
+                  ),
+                ),
+              );
+            }
+            // Show loader while fetching
+            return CustomLoader();
+          },
         ),
       ),
     );

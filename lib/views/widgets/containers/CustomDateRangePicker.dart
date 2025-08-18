@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import 'package:date_picker_plus/date_picker_plus.dart';
 import 'package:water_metering/utils/pok.dart';
+import 'package:water_metering/views/widgets/containers/titleWidget.dart';
 import '../../../bloc/dashboardBloc/dashboardBloc.dart';
 import '../../../theme/theme2.dart';
 import '../../../utils/alert_message.dart';
@@ -175,23 +176,27 @@ class _CustomDateRangePickerState extends State<CustomDateRangePicker> {
                   // Custom Header
                   Container(
                     width: double.infinity,
-                    padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
                     decoration: BoxDecoration(
                       color: currentTheme.dialogBG,
+                      border: Border.all(
+                        color: currentTheme.profileBorderColor,
+                        width: 2,
+                      )
                     ),
                     child: Row(
                       children: [
-                        Expanded(
-                          child: Text(
-                            'SELECT MONTH RANGE',
-                            style: GoogleFonts.robotoMono(
-                              fontSize: 14.sp,
-                              fontWeight: FontWeight.w600,
-                              color: currentTheme.basicAdvanceTextColor,
-                              letterSpacing: 1.0,
-                            ),
-                          ),
-                        ),
+                        // Expanded(
+                        //   child: Text(
+                        //     'SELECT MONTH RANGE',
+                        //     style: GoogleFonts.robotoMono(
+                        //       fontSize: 14.sp,
+                        //       fontWeight: FontWeight.w600,
+                        //       color: currentTheme.basicAdvanceTextColor,
+                        //       letterSpacing: 1.0,
+                        //     ),
+                        //   ),
+                        // ),
+                        Container(child: PolygonButton(text: "SELECT RANGE", child: Container()), width: 200.w,),
                         InkWell(
                           onTap: () => Navigator.of(context).pop(),
                           borderRadius: BorderRadius.circular(20.r),
