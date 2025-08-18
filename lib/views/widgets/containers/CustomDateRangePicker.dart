@@ -315,51 +315,54 @@ class _CustomDateRangePickerState extends State<CustomDateRangePicker> {
                     child: Row(
                       children: [
                         Expanded(
-                          child: ElevatedButton(
-                            onPressed: () => Navigator.of(context).pop(),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.red.shade400,
-                              foregroundColor: Colors.white,
-                              elevation: 2,
-                              padding: EdgeInsets.symmetric(vertical: 12.h),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8.r),
-                              ),
-                            ),
-                            child: Text(
-                              'CANCEL',
-                              style: TextStyle(
-                                fontSize: 14.sp,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: 0.5,
-                              ),
-                            ),
-                          ),
-                        ),
-                        SizedBox(width: 12.w),
-                        Expanded(
-                          child: ElevatedButton(
+                          // child: ElevatedButton(
+                          //   onPressed: () => Navigator.of(context).pop(),
+                          //   style: ElevatedButton.styleFrom(
+                          //     backgroundColor: Colors.red.shade400,
+                          //     foregroundColor: Colors.white,
+                          //     elevation: 2,
+                          //     padding: EdgeInsets.symmetric(vertical: 12.h),
+                          //     shape: RoundedRectangleBorder(
+                          //       borderRadius: BorderRadius.circular(8.r),
+                          //     ),
+                          //   ),
+                          //   child: Text(
+                          //     'CANCEL',
+                          //     style: TextStyle(
+                          //       fontSize: 14.sp,
+                          //       fontWeight: FontWeight.w600,
+                          //       letterSpacing: 0.5,
+                          //     ),
+                          //   ),
+                          // ),
+                          child: CustomButton(
+                            text: 'CANCEL',
+                            isEnabled: true,
+                            isRed: true,
                             onPressed: () {
                               // Get the currently selected range from the picker
                               Navigator.of(context).pop(selectedRange);
                             },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: CommonColors.green.withOpacity(0.8),
-                              foregroundColor: Colors.white,
-                              elevation: 2,
-                              padding: EdgeInsets.symmetric(vertical: 12.h),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8.r),
-                              ),
-                            ),
-                            child: Text(
-                              'CONFIRM',
-                              style: TextStyle(
-                                fontSize: 14.sp,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: 0.5,
-                              ),
-                            ),
+                            width: 120.w,
+                            fontSize: ThemeNotifier.medium.minSp,
+                            dynamicWidth: true,
+                          ),
+
+                        ),
+                        SizedBox(width: 12.w),
+                        Expanded(
+                          
+                          child: CustomButton(
+                            text: 'CONFIRM',
+                            isEnabled: true,
+                            isRed: false,
+                            onPressed: () {
+                              // Get the currently selected range from the picker
+                              Navigator.of(context).pop(selectedRange);
+                            },
+                            width: 120.w,
+                            fontSize: ThemeNotifier.medium.minSp,
+                            dynamicWidth: true,
                           ),
                         ),
                       ],
