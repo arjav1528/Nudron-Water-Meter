@@ -36,13 +36,18 @@ class _ProjectSelectionPageState extends State<ProjectSelectionPage> {
 
   void _onProjectChanged(String? value) async {
     if (value == null) return;
-    setState(() {
-      selectedProject = value;
-    });
-    final dashboardBloc = BlocProvider.of<DashboardBloc>(context, listen: false);
-    // Select project and update filters
-    var filterData = await dashboardBloc.selectProject(dashboardBloc.projects.indexOf(value));
-    await dashboardBloc.updateSelectedFilters([value], filterData);
+
+    await LoaderUtility.showLoader(
+      context,
+      () async {
+        setState(() {
+          selectedProject = value;
+        });
+        final dashboardBloc = BlocProvider.of<DashboardBloc>(context, listen: false);
+        var filterData = await dashboardBloc.selectProject(dashboardBloc.projects.indexOf(value));
+        await dashboardBloc.updateSelectedFilters([value], filterData);
+      }(),
+    );
   }
 
   void _showAddProjectDialog() {
