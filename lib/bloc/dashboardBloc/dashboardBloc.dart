@@ -588,29 +588,21 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     }
   }
 
-  updateSelectedFilters(
+  Future<FilterAndSummaryForProject?> updateSelectedFilters(
       List<String?> filters, FilterAndSummaryForProject? filterData) async {
-    bool toRefreshSummaryPage = false;
-    if (currentFilters.firstOrNull != filters.firstOrNull) {
-      toRefreshSummaryPage = true;
-    }
-
-    currentFilters.clear();
-    for (var filter in filters) {
-      if (filter != null) {
-        currentFilters.add(filter);
-      }
-    }
+    currentFilters = filters.where((filter) => filter != null).cast<String>().toList();
     this.filterData = filterData;
+    bool toRefreshSummaryPage = true;
+
     try {
       // Remove dynamic tab update, always use static tabs
-      // await updateBottomNavTabs(project: currentFilters.first);
+      await updateBottomNavTabs(project: currentFilters.first);
       // print(MainDashboardPage.bottomNavTabs);
       emit(ChangeDashBoardNav());
     } catch (e) {
       CustomAlert.showCustomScaffoldMessenger(mainNavigatorKey.currentContext!,
           "Error in loading trends data : ${e.toString()}", AlertType.error);
-      return;
+      return null; // Return null instead of just 'return'
     }
     await loadTrendsData(currentFilters.firstOrNull);
     try {
@@ -618,7 +610,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     } catch (e) {
       CustomAlert.showCustomScaffoldMessenger(mainNavigatorKey.currentContext!,
           "Error in loading trends data : ${e.toString()}", AlertType.error);
-      return;
+      return null; // Return null instead of just 'return'
     }
 
     try {
@@ -628,7 +620,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     } catch (e) {
       CustomAlert.showCustomScaffoldMessenger(mainNavigatorKey.currentContext!,
           "Error in loading summary data : ${e.toString()}", AlertType.error);
-      return;
+      return null; // Return null instead of just 'return'
     }
 
     try {
@@ -638,40 +630,50 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     } catch (e) {
       CustomAlert.showCustomScaffoldMessenger(mainNavigatorKey.currentContext!,
           "Error in loading device data : ${e.toString()}", AlertType.error);
-      return;
+      return null; // Return null instead of just 'return'
     }
     refreshSummaryPage();
     refreshDashboard();
+    
+    // Add explicit return statement at the end
+    return filterData;
   }
 
-  // Remove updateBottomNavTabs, always use static tabs
-  // static Future<List<String>?> updateBottomNavTabs(
-  //     {required String? project}) async {
-  // if (project == null || project.isEmpty) return null;
-  //   try {
-  //     // Fetch the response from API
-  //     dynamic response = await DataPostRequests.getFilters(project: project);
-  //     List<String> bottomNavTabs = [];
-  //     // Ensure the response is a list
-  //     if (response is List) {
-  //       // Extract the first element (title) from each top-level list
-  //       bottomNavTabs = response
-  //           .map((item) {
-  //             if (item is List && item.isNotEmpty && item[0] is String) {
-  //               return item[0].toLowerCase(); // Convert to lowercase
-  //             }
-  //             return null;
-  //           })
-  //           .whereType<String>()
-  //           .toList(); // Remove null values
-  //     }
-  //     print("Updated bottomNavTabs: $bottomNavTabs");
-  //     MainDashboardPage.bottomNavTabs = bottomNavTabs;
-  //     return bottomNavTabs; // Debug print
-  //   } catch (e) {
-  //     print("Error fetching bottomNavTabs: $e");
-  //   }
-  // }
+  static Future<List<String>?> updateBottomNavTabs(
+      {required String? project}) async {
+    if (project == null || project.isEmpty) return ["project"];
+    
+    // Always use these fixed tabs when a project is selected
+    List<String> standardTabs = ['project', 'trends', 'billing', 'activity'];
+    MainDashboardPage.bottomNavTabs = standardTabs;
+    return standardTabs;
+    
+    // Original dynamic code commented out
+    // try {
+    //   // Fetch the response from API
+    //   dynamic response = await DataPostRequests.getFilters(project: project);
+    //   List<String> bottomNavTabs = [];
+    //   // Ensure the response is a list
+    //   if (response is List) {
+    //     // Extract the first element (title) from each top-level list
+    //     bottomNavTabs = response
+    //         .map((item) {
+    //           if (item is List && item.isNotEmpty && item[0] is String) {
+    //             return item[0].toLowerCase(); // Convert to lowercase
+    //           }
+    //           return null;
+    //         })
+    //         .whereType<String>()
+    //         .toList(); // Remove null values
+    //   }
+    //   print("Updated bottomNavTabs: $bottomNavTabs");
+    //   MainDashboardPage.bottomNavTabs = bottomNavTabs;
+    //   return bottomNavTabs; // Debug print
+    // } catch (e) {
+    //   print("Error fetching bottomNavTabs: $e");
+    //   return ["project"];
+    // }
+  }
 
   getDateFromDayNumber(int dayNumber) {
     // var date = DateTime.now().subtract(Duration(days: dayNumber));
@@ -710,8 +712,17 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
       if (projects[selectedIndex] == currentFilters.firstOrNull) {
         return filterData;
       }
+      
+      // Reset bottom nav position to Project tab if clearing the project
+      if (selectedIndex == -1 || projects[selectedIndex] == null) {
+        switchBottomNavPos(0); // Project tab
+      }
+      
       return await getFiltersAndSummaryForProject(projects[selectedIndex]);
     }
+    
+    // If no project selected, ensure we're on the Project tab
+    switchBottomNavPos(0);
     return null;
   }
 

@@ -6,7 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import 'package:date_picker_plus/date_picker_plus.dart';
 import 'package:water_metering/utils/pok.dart';
-import 'package:water_metering/views/widgets/containers/titleWidget.dart';
+import 'package:water_metering/views/widgets/containers/DialogHeader.dart';
 import '../../../bloc/dashboardBloc/dashboardBloc.dart';
 import '../../../theme/theme2.dart';
 import '../../../utils/alert_message.dart';
@@ -162,12 +162,16 @@ class _CustomDateRangePickerState extends State<CustomDateRangePicker> {
               height: 500.h,
               decoration: BoxDecoration(
                 color: currentTheme.dropDownColor,
-                borderRadius: BorderRadius.circular(20.r),
+                border: Border.all(
+                  color: currentTheme.profileBorderColor,
+                  width: 2,
+                ),
+                 
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withOpacity(0.1),
-                    blurRadius: 10,
-                    offset: Offset(0, 4),
+                    blurRadius: 10.r,
+                    offset: Offset(0, 4.h),
                   ),
                 ],
               ),
@@ -177,35 +181,25 @@ class _CustomDateRangePickerState extends State<CustomDateRangePicker> {
                   Container(
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      color: currentTheme.dialogBG,
-                      border: Border.all(
-                        color: currentTheme.profileBorderColor,
-                        width: 2,
-                      )
+                      
                     ),
                     child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        // Expanded(
-                        //   child: Text(
-                        //     'SELECT MONTH RANGE',
-                        //     style: GoogleFonts.robotoMono(
-                        //       fontSize: 14.sp,
-                        //       fontWeight: FontWeight.w600,
-                        //       color: currentTheme.basicAdvanceTextColor,
-                        //       letterSpacing: 1.0,
-                        //     ),
-                        //   ),
-                        // ),
-                        Container(child: PolygonButton(text: "SELECT RANGE", child: Container()), width: 200.w,),
-                        InkWell(
-                          onTap: () => Navigator.of(context).pop(),
-                          borderRadius: BorderRadius.circular(20.r),
-                          child: Container(
-                            padding: EdgeInsets.all(4.w),
-                            child: Icon(
-                              Icons.close,
-                              color: currentTheme.basicAdvanceTextColor,
-                              size: 20.sp,
+                        Container(child: PolygonContainer(text: "SELECT MONTH RANGE")),
+                        Padding(
+                          padding: EdgeInsets.only(top: 5.h, right: 20.w),
+                          child: InkWell(
+                            onTap: () => Navigator.of(context).pop(),
+                            borderRadius: BorderRadius.circular(20.r),
+                            child: Container(
+                              padding: EdgeInsets.all(4.w),
+                              child: Icon(
+                                Icons.close,
+                                color: currentTheme.iconColor,
+                                size: 30.sp,
+                              ),
                             ),
                           ),
                         ),
@@ -226,6 +220,7 @@ class _CustomDateRangePickerState extends State<CustomDateRangePicker> {
 
                         // Styling
                         currentDateDecoration: BoxDecoration(
+                          color: Colors.transparent,
                           border: Border.all(
                             color: CommonColors.green,
                             width: 2,
@@ -318,57 +313,29 @@ class _CustomDateRangePickerState extends State<CustomDateRangePicker> {
                   Container(
                     padding: EdgeInsets.all(20.w),
                     child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        Expanded(
-                          // child: ElevatedButton(
-                          //   onPressed: () => Navigator.of(context).pop(),
-                          //   style: ElevatedButton.styleFrom(
-                          //     backgroundColor: Colors.red.shade400,
-                          //     foregroundColor: Colors.white,
-                          //     elevation: 2,
-                          //     padding: EdgeInsets.symmetric(vertical: 12.h),
-                          //     shape: RoundedRectangleBorder(
-                          //       borderRadius: BorderRadius.circular(8.r),
-                          //     ),
-                          //   ),
-                          //   child: Text(
-                          //     'CANCEL',
-                          //     style: TextStyle(
-                          //       fontSize: 14.sp,
-                          //       fontWeight: FontWeight.w600,
-                          //       letterSpacing: 0.5,
-                          //     ),
-                          //   ),
-                          // ),
-                          child: CustomButton(
-                            text: 'CANCEL',
-                            isEnabled: true,
-                            isRed: true,
-                            onPressed: () {
-                              // Get the currently selected range from the picker
-                              Navigator.of(context).pop(selectedRange);
-                            },
-                            width: 120.w,
-                            fontSize: ThemeNotifier.medium.minSp,
-                            dynamicWidth: true,
-                          ),
-
+                        CustomButton(
+                          text: 'CANCEL',
+                          isEnabled: true,
+                          isRed: true,
+                          onPressed: () {
+                            // Get the currently selected range from the picker
+                            Navigator.of(context).pop(selectedRange);
+                          },
+                          fontSize: ThemeNotifier.medium.minSp,
+                          dynamicWidth: true,
                         ),
-                        SizedBox(width: 12.w),
-                        Expanded(
-                          
-                          child: CustomButton(
-                            text: 'CONFIRM',
-                            isEnabled: true,
-                            isRed: false,
-                            onPressed: () {
-                              // Get the currently selected range from the picker
-                              Navigator.of(context).pop(selectedRange);
-                            },
-                            width: 120.w,
-                            fontSize: ThemeNotifier.medium.minSp,
-                            dynamicWidth: true,
-                          ),
+                        CustomButton(
+                          text: 'CONFIRM',
+                          isEnabled: true,
+                          isRed: false,
+                          onPressed: () {
+                            // Get the currently selected range from the picker
+                            Navigator.of(context).pop(selectedRange);
+                          },
+                          fontSize: ThemeNotifier.medium.minSp,
+                          dynamicWidth: true,
                         ),
                       ],
                     ),

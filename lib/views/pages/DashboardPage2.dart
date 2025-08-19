@@ -141,7 +141,8 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
   ];
 
   List<Color> selectedColor = [
-    const Color(0xFFDFAC46),
+    Color(0xFF14414e),
+    Color(0xFFDFAC46),
     CommonColors.green,
     CommonColors.red,
   ];
@@ -259,55 +260,67 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
           color:
               Provider.of<ThemeNotifier>(context).currentTheme.bottomNavColor,
           child: BlocBuilder<DashboardBloc, DashboardState>(
-            buildWhen: (previous, current) => current is ChangeDashBoardNav,
+            buildWhen: (previous, current) => current is ChangeDashBoardNav || current is RefreshDashboard,
             builder: (context, state) {
-              int currentPositionOfBottomNav =
-                  BlocProvider.of<DashboardBloc>(context).bottomNavPos;
+              final dashboardBloc = BlocProvider.of<DashboardBloc>(context);
+              int currentPositionOfBottomNav = dashboardBloc.bottomNavPos;
+              
+              // Check if project is selected
+              bool hasProjectSelected = dashboardBloc.currentFilters.isNotEmpty && 
+                                       dashboardBloc.currentFilters.first != null;
+                                       
+              // Get visible tabs based on project selection
+              List<String> visibleTabs = hasProjectSelected 
+                  ? MainDashboardPage.bottomNavTabs 
+                  : [MainDashboardPage.bottomNavTabs.first]; // Only show "project" tab
+              
               return Row(
                 mainAxisSize: MainAxisSize.max,
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: List.generate(
-                  MainDashboardPage.bottomNavTabs.length,
-                  (index) => GestureDetector(
-                    child: Container(
-                      color: Provider.of<ThemeNotifier>(context)
-                          .currentTheme
-                          .bottomNavColor,
-                      width: width / MainDashboardPage.bottomNavTabs.length,
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          SvgPicture.asset(
-                            "assets/icons/${bottomNavTabIcons[index]}.svg",
-                            color: currentPositionOfBottomNav == index
-                                ? selectedColor[index % selectedColor.length]
-                                : Provider.of<ThemeNotifier>(context)
-                                    .currentTheme
-                                    .inactiveBottomNavbarIconColor,
-                            width: 45.minSp,
-                            height: 45.minSp,
-                          ),
-                          Text(
-                            MainDashboardPage.bottomNavTabs[index]
-                                .toUpperCase(),
-                            style: GoogleFonts.robotoMono(
-                              color: currentPositionOfBottomNav == index
-                                  ? selectedColor[index % selectedColor.length]
+                  visibleTabs.length,
+                  (index) {
+                    int actualTabIndex = MainDashboardPage.bottomNavTabs.indexOf(visibleTabs[index]);
+                    
+                    return GestureDetector(
+                      child: Container(
+                        color: Provider.of<ThemeNotifier>(context)
+                            .currentTheme
+                            .bottomNavColor,
+                        width: width / visibleTabs.length,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            SvgPicture.asset(
+                              "assets/icons/${bottomNavTabIcons[actualTabIndex]}.svg",
+                              color: currentPositionOfBottomNav == actualTabIndex
+                                  ? selectedColor[actualTabIndex % selectedColor.length]
                                   : Provider.of<ThemeNotifier>(context)
                                       .currentTheme
                                       .inactiveBottomNavbarIconColor,
-                              fontSize: 16.minSp,
-                              fontWeight: FontWeight.w500,
+                              width: 45.minSp,
+                              height: 45.minSp,
                             ),
-                          ),
-                        ],
+                            Text(
+                              visibleTabs[index].toUpperCase(),
+                              style: GoogleFonts.robotoMono(
+                                color: currentPositionOfBottomNav == actualTabIndex
+                                    ? selectedColor[actualTabIndex % selectedColor.length]
+                                    : Provider.of<ThemeNotifier>(context)
+                                        .currentTheme
+                                        .inactiveBottomNavbarIconColor,
+                                fontSize: 16.minSp,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    onTap: () {
-                      BlocProvider.of<DashboardBloc>(context)
-                          .switchBottomNavPos(index);
-                    },
-                  ),
+                      onTap: () {
+                        dashboardBloc.switchBottomNavPos(actualTabIndex);
+                      },
+                    );
+                  },
                 ),
               );
             },

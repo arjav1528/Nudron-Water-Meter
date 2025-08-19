@@ -40,6 +40,7 @@ class CustomThemeData {
   Color calibrateTabBGColor;
   Color iconColor;
   Color splashColor;
+  Color shadowColor; // Added shadow color property
 
   CustomThemeData(
       {required this.bgColor,
@@ -74,6 +75,7 @@ class CustomThemeData {
       required this.profileBorderColor,
       required this.textfieldHintColor,
       required this.headingColor,
+      required this.shadowColor,
       required this.textfieldCursorColor});
 }
 
@@ -129,8 +131,10 @@ class ThemeNotifier with ChangeNotifier {
       toggleColor: const Color(0xFFCECACA),
       textfieldCursorColor: const Color(0xFFA9A9A9),
       splashColor: const Color(0x66c8c8c8).withOpacity(1),
+      shadowColor: Colors.black.withOpacity(0.16), // Light theme shadow - subtle
       textfieldHintColor: const Color(0xFFAEAEAE),
       textfieldTextColor: const Color(0xFF646464));
+      
 
   static final CustomThemeData _darkTheme = CustomThemeData(
       bottomNavColor: const Color(0xFF353535),
@@ -163,8 +167,9 @@ class ThemeNotifier with ChangeNotifier {
       drawerHeadingColor: const Color(0xFFCDCDCD),
       numberWheelSelectedBG: const Color(0xFF4F4F4F),
       textfieldCursorColor: const Color(0xFFA9A9A9),
+      shadowColor: Colors.black.withOpacity(0.3), // Dark theme shadow - more pronounced
       textfieldHintColor: const Color(0xFFAEAEAE),
-      dropDownColor: const Color(0xFF393939),
+      dropDownColor: const Color(0xff393939),
       textfieldTextColor: Colors.white);
 
   storeThemeMode() {

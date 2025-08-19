@@ -218,6 +218,7 @@ class CustomDropdownButton2 extends StatefulWidget {
   final ValueChanged<String?> onChanged;
   final double width1;
   final double width2;
+  final bool fieldNameVisible;
 
   const CustomDropdownButton2({
     super.key,
@@ -227,6 +228,7 @@ class CustomDropdownButton2 extends StatefulWidget {
     required this.onChanged,
     this.width1 = 80,
     this.width2 = 273,
+    this.fieldNameVisible = true,
   });
 
   @override
@@ -368,29 +370,35 @@ class _CustomDropdownButton2State extends State<CustomDropdownButton2> {
               ),
               child: Row(
                 children: [
-                  SizedBox(width: 10.w),
-                  SizedBox(
-                    width: widget.width1.w,
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Text(
-                        widget.fieldName,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.robotoMono(
-                          fontSize: ThemeNotifier.small.minSp,
-                          color: Provider.of<ThemeNotifier>(context)
-                              .currentTheme
-                              .basicAdvanceTextColor,
+                  widget.fieldNameVisible ? Container(
+                    child: Row(
+                      children: [
+                        SizedBox(width: 10.w),
+                        SizedBox(
+                          width: widget.width1.w,
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Text(
+                              widget.fieldName,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.robotoMono(
+                                fontSize: ThemeNotifier.small.minSp,
+                                color: Provider.of<ThemeNotifier>(context)
+                                    .currentTheme
+                                    .basicAdvanceTextColor,
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
+                        Container(width: 10.w),
+                        Container(
+                          height: 50.91.h,
+                          width: 1.w,
+                          color: CommonColors.blue,
+                        ),
+                      ],
                     ),
-                  ),
-                  Container(width: 10.w),
-                  Container(
-                    height: 50.91.h,
-                    width: 1.w,
-                    color: CommonColors.blue,
-                  ),
+                  ) : Container(),
                   GestureDetector(
                     onTap: _toggleDropdown,
                     child: Container(

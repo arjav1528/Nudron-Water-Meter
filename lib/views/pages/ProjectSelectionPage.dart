@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:water_metering/bloc/dashboardBloc/dashboardBloc.dart';
@@ -12,7 +13,7 @@ import 'package:water_metering/utils/alert_message.dart';
 import 'package:water_metering/utils/new_loader.dart';
 import 'package:water_metering/view_model/loginPostRequests.dart';
 import 'package:water_metering/utils/pok.dart';
-import 'package:water_metering/views/widgets/containers/titleWidget.dart'; // <-- Add this import for minSp extension
+import 'package:water_metering/views/widgets/containers/DialogHeader.dart'; // <-- Add this import for minSp extension
 
 
 
@@ -46,6 +47,7 @@ class _ProjectSelectionPageState extends State<ProjectSelectionPage> {
         final dashboardBloc = BlocProvider.of<DashboardBloc>(context, listen: false);
         var filterData = await dashboardBloc.selectProject(dashboardBloc.projects.indexOf(value));
         await dashboardBloc.updateSelectedFilters([value], filterData);
+        dashboardBloc.switchBottomNavPos(1);
       }(),
     );
   }
@@ -57,41 +59,71 @@ class _ProjectSelectionPageState extends State<ProjectSelectionPage> {
         return Dialog(
           backgroundColor: Provider.of<ThemeNotifier>(context).currentTheme.dialogBG,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10.r),
             side: BorderSide(
               color: Provider.of<ThemeNotifier>(context).currentTheme.profileBorderColor,
               width: 1,
             ),
           ),
           child: Padding(
-            padding: EdgeInsets.only(right: 24.w, bottom: 24.h),
+            padding: EdgeInsets.only(right: 12.w, bottom: 24.h),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                PolygonButton(text: "ADD PROJECT", child: Container()),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.only(left: 1.w, top: 1.h),
+                      child: PolygonContainer(text: "ADD PROJECT"),
+                    ),
+                    IconButton(
+                      icon: Icon(Icons.close),
+                      color: Provider.of<ThemeNotifier>(context).currentTheme.iconColor,
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                      },
+                    ),
+                  ],
+                ),
                 SizedBox(height: 16.h),
                 Padding(
-                  padding: EdgeInsets.only(left: 24.w),
-                  child: TextField(
-                    controller: activationCodeController,
-                    decoration: InputDecoration(
-                      hintText: "Enter Activation Code",
-                      hintStyle: TextStyle(
-                        color: Provider.of<ThemeNotifier>(context).currentTheme.textfieldHintColor,
-                        fontFamily: GoogleFonts.robotoMono().fontFamily,
+                  padding: EdgeInsets.only(left: 24.w,right: 12.w),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color: Provider.of<ThemeNotifier>(context).currentTheme.profileBorderColor,
                       ),
-                      filled: true,
-                      fillColor: Provider.of<ThemeNotifier>(context).currentTheme.textFieldFillColor,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        borderSide: BorderSide(
-                          color: Provider.of<ThemeNotifier>(context).currentTheme.profileBorderColor,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Provider.of<ThemeNotifier>(context).currentTheme.shadowColor,
+                          blurRadius: 1.r,
+                          offset: Offset(3.w, 4.h),
+                        ),
+                      ],
+                      borderRadius: BorderRadius.circular(8.r),
+                    ),
+                    child: TextField(
+                      controller: activationCodeController,
+                      decoration: InputDecoration(
+                        hintText: "Enter Activation Code",
+                        hintStyle: TextStyle(
+                          color: Provider.of<ThemeNotifier>(context).currentTheme.textfieldHintColor,
+                          fontFamily: GoogleFonts.robotoMono().fontFamily,
+                        ),
+                        filled: true,
+                        fillColor: Provider.of<ThemeNotifier>(context).currentTheme.textFieldFillColor,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8.r),
+                          borderSide: BorderSide(
+                            color: Provider.of<ThemeNotifier>(context).currentTheme.profileBorderColor,
+                          ),
                         ),
                       ),
-                    ),
-                    style: TextStyle(
-                      color: Provider.of<ThemeNotifier>(context).currentTheme.textfieldTextColor,
+                      style: TextStyle(
+                        color: Provider.of<ThemeNotifier>(context).currentTheme.textfieldTextColor,
+                      ),
                     ),
                   ),
                 ),
@@ -152,61 +184,98 @@ class _ProjectSelectionPageState extends State<ProjectSelectionPage> {
       return const CustomLoader();
     }
 
-    return Container(
-      color: theme.bgColor,
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 13.w, vertical: 24.h),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  "SELECT PROJECT",
-                  style: GoogleFonts.robotoMono(
-                    fontSize: ThemeNotifier.medium.minSp,
-                    fontWeight: FontWeight.bold,
-                    color: theme.basicAdvanceTextColor,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          height: 6.h,
+          color: Color(0xFF14414e),
+        ),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 24.h),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      SvgPicture.asset('assets/icons/project.svg',
+                        color: Color(0xFF14414e),
+                        height: 40.h,
+    
+                      ),
+                      SizedBox(width: 8.w),
+                      Text(
+                        "SELECT PROJECT",
+                        style: GoogleFonts.robotoMono(
+                          fontSize: ThemeNotifier.large,
+                          fontWeight: FontWeight.bold,
+                          color: theme.basicAdvanceTextColor,
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-                IconButton(
-                  onPressed: _showAddProjectDialog,
-                  icon: Icon(
-                    Icons.add,
-                    color: theme.basicAdvanceTextColor,
-                  ),
-                  style: ButtonStyle(
-                    backgroundColor: MaterialStateProperty.all(
-                      Provider.of<ThemeNotifier>(context).isDark
-                          ? Colors.black
-                          : Colors.white,
+                  IconButton(
+                    onPressed: _showAddProjectDialog,
+                    icon: Icon(
+                      Icons.add,
+                      color: theme.basicAdvanceTextColor,
                     ),
-                    shape: MaterialStateProperty.all(
-                      RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12.r),
-                        side: BorderSide(
-                          color: theme.basicAdvanceTextColor, // Border color
-                          width: 2, // Border width
+                    style: ButtonStyle(
+                      backgroundColor: MaterialStateProperty.all(Colors.transparent),
+                      shape: MaterialStateProperty.all(
+                        RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12.r),
+                          side: BorderSide(
+                            color: (Provider.of<ThemeNotifier>(context).currentTheme.profileBorderColor), // Border color
+                            width: 2, // Border width
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                )
-              ],
-            ),
-            SizedBox(height: 24.h),
-            CustomDropdownButton2(
-              fieldName: "PROJECT",
-              value: selectedProject,
-              items: projects,
-              onChanged: _onProjectChanged,
-            ),
-            SizedBox(height: 24.h),
-            
-          ],
+                  )
+                ],
+              ),
+              SizedBox(height: 24.h),
+              CustomDropdownButton2(
+                fieldName: "PROJECT",
+                value: selectedProject,
+                items: projects,
+                onChanged: (value) {
+                  setState(() {
+                    selectedProject = value;
+                  });
+                },
+                width1: 400.w,
+                width2: 360.w,
+                fieldNameVisible: false,
+              ),
+              SizedBox(height: 460.h),
+              CustomButton(
+                text: "DASHBOARD",
+                onPressed: () {
+                  if (selectedProject == null) {
+                    CustomAlert.showCustomScaffoldMessenger(
+                        context, "Please select a project", AlertType.error);
+                    return;
+                  }
+                  _onProjectChanged(selectedProject);
+                    
+                  // Proceed with the selected project
+                },
+              ),
+              
+            ],
+          ),
         ),
-      ),
+        Spacer(),
+        Container(
+          height: 3.h,
+          color: Color(0xFF14414e),
+        )
+      ],
     );
   }
 }
