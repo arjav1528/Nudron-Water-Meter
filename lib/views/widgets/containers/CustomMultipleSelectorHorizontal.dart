@@ -228,7 +228,11 @@ class _CustomMultipleSelectorHorizontalState
     List<BreadCrumbItem> breadcrumbItems = [];
 
     final selectedFilters = dashboardBloc.currentFilters;
-    if (selectedFilters.isEmpty) {
+    
+    // Debug what's in selectedFilters
+    print("Current filters in breadcrumb: $selectedFilters");
+    
+    if (selectedFilters.isEmpty || selectedFilters.first == null) {
       breadcrumbItems.add(
         BreadCrumbItem(
           content: Text(
@@ -238,27 +242,26 @@ class _CustomMultipleSelectorHorizontalState
               color: Provider.of<ThemeNotifier>(context)
                   .currentTheme
                   .basicAdvanceTextColor,
-              // fontWeight: FontWeight.bold,
-            ),
           ),
         ),
-      );
-    }
-    for (int index = 0; index < selectedFilters.length; index++) {
-      breadcrumbItems.add(
-        BreadCrumbItem(
-          content: Text(
-            selectedFilters[index].toUpperCase(),
-            style: GoogleFonts.robotoMono(
-              fontSize: ThemeNotifier.small.minSp,
-              color: Provider.of<ThemeNotifier>(context)
-                  .currentTheme
-                  .basicAdvanceTextColor,
-              // fontWeight: FontWeight.bold,
+      ));
+    } else {
+      for (int index = 0; index < selectedFilters.length; index++) {
+        if (selectedFilters[index] != null) {
+          breadcrumbItems.add(
+            BreadCrumbItem(
+              content: Text(
+                selectedFilters[index]!.toUpperCase(),
+                style: GoogleFonts.robotoMono(
+                  fontSize: ThemeNotifier.small.minSp,
+                  color: Provider.of<ThemeNotifier>(context)
+                      .currentTheme
+                      .basicAdvanceTextColor,
+              ),
             ),
-          ),
-        ),
-      );
+          ));
+        }
+      }
     }
 
     return breadcrumbItems;
@@ -316,7 +319,7 @@ class _DropdownContentState extends State<DropdownContent> {
       mainAxisSize: MainAxisSize.min,
       children: [
         SizedBox(height: 12.h),
-        for (int index = 0; index < levels.length; index++)
+        for (int index = 1; index < levels.length; index++)
           Builder(
             builder: (context) {
               var items = _getItemsForLevel(index, projects);

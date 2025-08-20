@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:water_metering/bloc/dashboardBloc/dashboardBloc.dart';
+import 'package:water_metering/bloc/dashboardBloc/dashboardState.dart';
 import 'package:water_metering/theme/theme2.dart';
 import 'package:water_metering/utils/loader.dart';
 import 'package:water_metering/views/widgets/containers/customButton.dart';
@@ -32,7 +33,9 @@ class _ProjectSelectionPageState extends State<ProjectSelectionPage> {
   void initState() {
     super.initState();
     final dashboardBloc = BlocProvider.of<DashboardBloc>(context, listen: false);
-    selectedProject = null;
+    selectedProject = dashboardBloc.currentFilters.isNotEmpty
+        ? dashboardBloc.currentFilters.first
+        : null;
   }
 
   void _onProjectChanged(String? value) async {
@@ -44,10 +47,22 @@ class _ProjectSelectionPageState extends State<ProjectSelectionPage> {
         setState(() {
           selectedProject = value;
         });
+        
         final dashboardBloc = BlocProvider.of<DashboardBloc>(context, listen: false);
+        
+        // First, select the project
         var filterData = await dashboardBloc.selectProject(dashboardBloc.projects.indexOf(value));
-        await dashboardBloc.updateSelectedFilters([value], filterData);
-        dashboardBloc.switchBottomNavPos(1);
+        
+        // Update selected filters with the project value
+        if (filterData != null) {
+          await dashboardBloc.updateSelectedFilters([value], filterData);
+          
+          // Ensure we're navigating to trends page
+          dashboardBloc.switchBottomNavPos(1); // Switch to trends tab
+          
+          // Force a UI update
+          dashboardBloc.emit(RefreshDashboard());
+        }
       }(),
     );
   }
