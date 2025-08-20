@@ -75,20 +75,18 @@ class _CustomMultipleSelectorHorizontalState
               child: Container(
                 decoration: BoxDecoration(
                     border: Border(
-                  left: BorderSide(
-                    color: CommonColors.yellow,
-                    width: 12.minSp,
-                  ),
-                )
-                    // borderRadius: BorderRadius.circular(8),
-                    // boxShadow: const [
-                    //   BoxShadow(
-                    //     color: CommonColors.yellow,
-                    //     blurRadius: 5,
-                    //     offset: Offset(0, 2),
-                    //   ),
-                    // ],
-                    ),
+                      left: BorderSide(
+                        color: CommonColors.yellow,
+                        width: 10.minSp,
+                      ),
+                      top: BorderSide(
+                        color: CommonColors.yellow,
+                        width: 3.minSp,
+                      ),
+                      
+                      
+                    )
+                ),
                 child: Padding(
                   padding:
                       EdgeInsets.symmetric(vertical: 8.h, horizontal: 12.w),

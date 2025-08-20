@@ -36,6 +36,10 @@ class _TrendsChartCombinedState extends State<TrendsChartCombined> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
+        Container(
+          height: 6.h,
+          color: CommonColors.yellow,
+        ),
         Padding(
           padding: EdgeInsets.only(left: 16.w, right: 16.w, top: 8.h, bottom: 8.h),
           child: Row(
@@ -58,19 +62,8 @@ class _TrendsChartCombinedState extends State<TrendsChartCombined> {
             ],
           ),
         ),
-        const Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Flexible(
-                fit: FlexFit.loose, child: CustomMultipleSelectorHorizontal()),
-            // CustomButton(
-            //     text: "GET",
-            //     dynamicWidth: true,
-            //     onPressed: () {
-            //       // BlocProvider.of<DashboardBloc>(context).add(GetTrendsData());
-            //     })
-          ],
-        ),
+        
+        CustomMultipleSelectorHorizontal(),
         Container(
           height: 3.minSp,
           color: CommonColors.yellow,
