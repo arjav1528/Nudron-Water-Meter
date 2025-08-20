@@ -768,12 +768,12 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     }
   }
 
-  switchBottomNavPos(int index) {
-    if (bottomNavPos == index) {
-      return;
-    }
-    bottomNavPos = index;
+  void switchBottomNavPos(int pos) {
+    bottomNavPos = pos;
     emit(ChangeDashBoardNav());
+    if (pos == 1 && currentFilters.isNotEmpty) { // If switching to trends tab
+      emit(RefreshDashboard());
+    }
   }
 
   int bottomNavPos = 0;

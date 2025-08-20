@@ -25,87 +25,109 @@ class TrendsChartCombined extends StatefulWidget {
 class _TrendsChartCombinedState extends State<TrendsChartCombined> {
   @override
   Widget build(BuildContext context) {
-    final dashboardBloc = BlocProvider.of<DashboardBloc>(context);
-    
-    // Check if we have any filters selected
-    final currentProject = dashboardBloc.currentFilters.isNotEmpty && 
-                         dashboardBloc.currentFilters.first != null
-      ? dashboardBloc.currentFilters.first.toUpperCase()
-      : "NO PROJECT SELECTED";
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Container(
-          height: 6.h,
-          color: CommonColors.yellow,
-        ),
-        Padding(
-          padding: EdgeInsets.only(left: 16.w, right: 16.w, top: 8.h, bottom: 8.h),
-          child: Row(
-            children: [
-              SvgPicture.asset('assets/icons/project.svg',
-                color: Color(0xFF14414e),
-                height: 30.h,
-              ),
-              SizedBox(width: 8.w),
-              Text(
-                currentProject.toUpperCase(),
-                style: TextStyle(
-                  color: Provider.of<ThemeNotifier>(context).currentTheme.basicAdvanceTextColor,
-                  fontFamily: GoogleFonts.robotoMono().fontFamily,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16.sp,
-                  letterSpacing: 0.5.sp
-                ),
-              ),
-            ],
-          ),
-        ),
+    return BlocConsumer<DashboardBloc, DashboardState>(
+      listenWhen: (previous, current) => 
+        current is RefreshDashboard || current is ChangeDashBoardNav,
+      listener: (context, state) {
+        if (mounted) {
+          setState(() {}); // Force rebuild when state changes
+        }
+      },
+      builder: (context, state) {
+        final dashboardBloc = BlocProvider.of<DashboardBloc>(context);
         
-        CustomMultipleSelectorHorizontal(),
-        Container(
-          height: 3.minSp,
-          color: CommonColors.yellow,
-        ),
-        Expanded(
-          child: BlocBuilder<DashboardBloc, DashboardState>(
-              buildWhen: (previous, current) {
-            if (current is RefreshDashboard2 || current is RefreshDashboard) {
-              return true;
-            }
-            return false;
-          }, builder: (context, state) {
-            return TrendsChart(
-              key: UniqueKey(),
-            );
+        // Check if we have any filters selected
+        final currentProject = dashboardBloc.currentFilters.isNotEmpty && 
+                             dashboardBloc.currentFilters.first != null
+          ? dashboardBloc.currentFilters.first.toUpperCase()
+          : "NO PROJECT SELECTED";
 
-            // return Container();
-          }),
-        ),
-        Container(
-          height: 3.minSp,
-          color: CommonColors.yellow,
-        ),
-        Expanded(
-          child: BlocBuilder<DashboardBloc, DashboardState>(
-              buildWhen: (previous, current) {
-            if (current is RefreshDashboard2 || current is RefreshDashboard) {
-              return true;
-            }
-            return false;
-          }, builder: (context, state) {
-            return TrendsTable(
-                // key: UniqueKey(),
+          print("Current Project: $currentProject");
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Container(
+              height: 6.h,
+              color: CommonColors.yellow,
+            ),
+            Padding(
+              padding: EdgeInsets.only(left: 16.w, right: 16.w, top: 8.h, bottom: 8.h),
+              child: Row(
+                children: [
+                  SvgPicture.asset('assets/icons/project.svg',
+                    color: Color(0xFF14414e),
+                    height: 30.h,
+                  ),
+                  SizedBox(width: 8.w),
+                  Text(
+                    currentProject.toUpperCase(),
+                    style: TextStyle(
+                      color: Provider.of<ThemeNotifier>(context).currentTheme.basicAdvanceTextColor,
+                      fontFamily: GoogleFonts.robotoMono().fontFamily,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16.sp,
+                      letterSpacing: 0.5.sp
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            
+            CustomMultipleSelectorHorizontal(),
+            Container(
+              height: 3.minSp,
+              color: CommonColors.yellow,
+            ),
+            Expanded(
+              child: BlocBuilder<DashboardBloc, DashboardState>(
+                  buildWhen: (previous, current) {
+                if (current is RefreshDashboard2 || current is RefreshDashboard) {
+                  return true;
+                }
+                return false;
+              }, builder: (context, state) {
+                return TrendsChart(
+                  key: UniqueKey(),
                 );
-            // return Container();
-          }),
-        ),
-        Container(
-          height: 3.h,
-          color: CommonColors.yellow,
-        ),
-      ],
+
+                // return Container();
+              }),
+            ),
+            Container(
+              height: 3.minSp,
+              color: CommonColors.yellow,
+            ),
+            Expanded(
+              child: BlocBuilder<DashboardBloc, DashboardState>(
+                  buildWhen: (previous, current) {
+                if (current is RefreshDashboard2 || current is RefreshDashboard) {
+                  return true;
+                }
+                return false;
+              }, builder: (context, state) {
+                return TrendsTable(
+                    // key: UniqueKey(),
+                    );
+                // return Container();
+              }),
+            ),
+            Container(
+              height: 3.h,
+              color: CommonColors.yellow,
+            ),
+          ],
+        );
+      },
     );
+  }
+  
+  @override
+  void didUpdateWidget(TrendsChartCombined oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final dashboardBloc = BlocProvider.of<DashboardBloc>(context, listen: false);
+    if (dashboardBloc.currentFilters.isNotEmpty && mounted) {
+      setState(() {}); // Ensure UI updates when widget updates
+    }
   }
 }

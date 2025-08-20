@@ -36,35 +36,63 @@ class _ProjectSelectionPageState extends State<ProjectSelectionPage> {
     selectedProject = dashboardBloc.currentFilters.isNotEmpty
         ? dashboardBloc.currentFilters.first
         : null;
+        
+    // If we already have a selected project, ensure trends data is loaded
+    if (selectedProject != null) {
+      dashboardBloc.loadTrendsData(selectedProject);
+    }
   }
 
   void _onProjectChanged(String? value) async {
     if (value == null) return;
 
-    await LoaderUtility.showLoader(
-      context,
-      () async {
-        setState(() {
-          selectedProject = value;
-        });
-        
-        final dashboardBloc = BlocProvider.of<DashboardBloc>(context, listen: false);
-        
-        // First, select the project
-        var filterData = await dashboardBloc.selectProject(dashboardBloc.projects.indexOf(value));
-        
-        // Update selected filters with the project value
-        if (filterData != null) {
-          await dashboardBloc.updateSelectedFilters([value], filterData);
-          
-          // Ensure we're navigating to trends page
-          dashboardBloc.switchBottomNavPos(1); // Switch to trends tab
-          
-          // Force a UI update
-          dashboardBloc.emit(RefreshDashboard());
-        }
-      }(),
-    );
+    final dashboardBloc = BlocProvider.of<DashboardBloc>(context, listen: false);
+
+    try {
+      await LoaderUtility.showLoader(
+        context,
+        () async {
+          // First, select the project and update filters
+          var filterData = await dashboardBloc.selectProject(dashboardBloc.projects.indexOf(value));
+          if (filterData != null) {
+            // Update filters and state
+            await dashboardBloc.updateSelectedFilters([value], filterData);
+            
+            setState(() {
+              selectedProject = value;
+            });
+
+            // Load trends data but don't navigate
+            await dashboardBloc.loadTrendsData(value);
+            
+            // Emit refresh without navigation
+            dashboardBloc.emit(RefreshDashboard());
+          }
+        }(),
+      );
+    } catch (e) {
+      CustomAlert.showCustomScaffoldMessenger(
+        context, 
+        "Error selecting project: ${e.toString()}", 
+        AlertType.error
+      );
+    }
+  }
+
+  // Add a separate method for dashboard button navigation
+  void _navigateToDashboard() async {
+    final dashboardBloc = BlocProvider.of<DashboardBloc>(context, listen: false);
+    
+    if (selectedProject == null && (dashboardBloc.currentFilters.isEmpty ||
+        dashboardBloc.currentFilters.first == null)) {
+      CustomAlert.showCustomScaffoldMessenger(
+          context, "Please select a project", AlertType.error);
+      return;
+    }
+    
+    // Switch to trends tab and emit navigation event
+    dashboardBloc.switchBottomNavPos(1);
+    dashboardBloc.emit(ChangeDashBoardNav());
   }
 
   void _showAddProjectDialog() {
@@ -256,12 +284,12 @@ class _ProjectSelectionPageState extends State<ProjectSelectionPage> {
               SizedBox(height: 24.h),
               CustomDropdownButton2(
                 fieldName: "PROJECT",
-                value: selectedProject,
+                value: dashboardBloc.currentFilters.isNotEmpty
+                    ? dashboardBloc.currentFilters.first
+                    : null,
                 items: projects,
                 onChanged: (value) {
-                  setState(() {
-                    selectedProject = value;
-                  });
+                  _onProjectChanged(value);
                 },
                 width1: 400.w,
                 width2: 360.w,
@@ -270,16 +298,7 @@ class _ProjectSelectionPageState extends State<ProjectSelectionPage> {
               SizedBox(height: 460.h),
               CustomButton(
                 text: "DASHBOARD",
-                onPressed: () {
-                  if (selectedProject == null) {
-                    CustomAlert.showCustomScaffoldMessenger(
-                        context, "Please select a project", AlertType.error);
-                    return;
-                  }
-                  _onProjectChanged(selectedProject);
-                    
-                  // Proceed with the selected project
-                },
+                onPressed: _navigateToDashboard,
               ),
               
             ],
