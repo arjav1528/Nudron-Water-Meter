@@ -255,7 +255,7 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
       child: Scaffold(
         bottomNavigationBar: BottomAppBar(
           key: UniqueKey(),
-          height: 67.h,
+          height: 69.h,
           padding: const EdgeInsets.all(0),
           color:
               Provider.of<ThemeNotifier>(context).currentTheme.bottomNavColor,

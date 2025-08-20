@@ -231,7 +231,7 @@ class _ProjectSelectionPageState extends State<ProjectSelectionPage> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          height: 6.h,
+          height: 3.h,
           color: Color(0xFF14414e),
         ),
         Padding(

@@ -48,7 +48,7 @@ class _TrendsChartCombinedState extends State<TrendsChartCombined> {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Container(
-              height: 6.h,
+              height: 3.h,
               color: CommonColors.yellow,
             ),
             Padding(
