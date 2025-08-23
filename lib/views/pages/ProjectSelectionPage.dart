@@ -33,18 +33,23 @@ class _ProjectSelectionPageState extends State<ProjectSelectionPage> {
   void initState() {
     super.initState();
     final dashboardBloc = BlocProvider.of<DashboardBloc>(context, listen: false);
-    selectedProject = dashboardBloc.currentFilters.isNotEmpty
-        ? dashboardBloc.currentFilters.first
-        : null;
-        
-    // If we already have a selected project, ensure trends data is loaded
-    if (selectedProject != null) {
-      dashboardBloc.loadTrendsData(selectedProject);
+    final projects = dashboardBloc.projects;
+    if (projects.length == 1) {
+      selectedProject = projects.first;
+      
+    } else {
+      selectedProject = dashboardBloc.currentFilters.isNotEmpty
+          ? dashboardBloc.currentFilters.first
+          : null;
     }
   }
 
-  void _onProjectChanged(String? value) async {
-    if (value == null) return;
+  
+
+  // Add a separate method for dashboard button navigation
+  void _navigateToDashboard() async {
+
+    if (selectedProject == null) return;
 
     final dashboardBloc = BlocProvider.of<DashboardBloc>(context, listen: false);
 
@@ -53,17 +58,17 @@ class _ProjectSelectionPageState extends State<ProjectSelectionPage> {
         context,
         () async {
           // First, select the project and update filters
-          var filterData = await dashboardBloc.selectProject(dashboardBloc.projects.indexOf(value));
+          var filterData = await dashboardBloc.selectProject(dashboardBloc.projects.indexOf(selectedProject ?? ""));
           if (filterData != null) {
             // Update filters and state
-            await dashboardBloc.updateSelectedFilters([value], filterData);
+            await dashboardBloc.updateSelectedFilters([selectedProject], filterData);
             
             setState(() {
-              selectedProject = value;
+              selectedProject = selectedProject;
             });
 
             // Load trends data but don't navigate
-            await dashboardBloc.loadTrendsData(value);
+            await dashboardBloc.loadTrendsData(selectedProject);
             
             // Emit refresh without navigation
             dashboardBloc.emit(RefreshDashboard());
@@ -77,11 +82,8 @@ class _ProjectSelectionPageState extends State<ProjectSelectionPage> {
         AlertType.error
       );
     }
-  }
 
-  // Add a separate method for dashboard button navigation
-  void _navigateToDashboard() async {
-    final dashboardBloc = BlocProvider.of<DashboardBloc>(context, listen: false);
+
     
     if (selectedProject == null && (dashboardBloc.currentFilters.isEmpty ||
         dashboardBloc.currentFilters.first == null)) {
@@ -284,12 +286,12 @@ class _ProjectSelectionPageState extends State<ProjectSelectionPage> {
               SizedBox(height: 24.h),
               CustomDropdownButton2(
                 fieldName: "PROJECT",
-                value: dashboardBloc.currentFilters.isNotEmpty
-                    ? dashboardBloc.currentFilters.first
-                    : null,
+                value: selectedProject ?? (projects.length == 1 ? projects.first : null),
                 items: projects,
                 onChanged: (value) {
-                  _onProjectChanged(value);
+                  setState(() {
+                    selectedProject = value;
+                  });
                 },
                 width1: 400.w,
                 width2: 360.w,

@@ -264,16 +264,12 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
             builder: (context, state) {
               final dashboardBloc = BlocProvider.of<DashboardBloc>(context);
               int currentPositionOfBottomNav = dashboardBloc.bottomNavPos;
-              
-              // Check if project is selected
-              bool hasProjectSelected = dashboardBloc.currentFilters.isNotEmpty && 
-                                       dashboardBloc.currentFilters.first != null;
-                                       
-              // Get visible tabs based on project selection
-              List<String> visibleTabs = hasProjectSelected 
-                  ? MainDashboardPage.bottomNavTabs 
-                  : [MainDashboardPage.bottomNavTabs.first]; // Only show "project" tab
-              
+
+              // If "Project" tab is selected, show only "Project" tab
+              List<String> visibleTabs = currentPositionOfBottomNav == 0
+                  ? [MainDashboardPage.bottomNavTabs.first] // Only "project"
+                  : MainDashboardPage.bottomNavTabs;        // All tabs
+
               return Row(
                 mainAxisSize: MainAxisSize.max,
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -281,13 +277,12 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
                   visibleTabs.length,
                   (index) {
                     int actualTabIndex = MainDashboardPage.bottomNavTabs.indexOf(visibleTabs[index]);
-                    
                     return GestureDetector(
                       child: Container(
                         color: Provider.of<ThemeNotifier>(context)
                             .currentTheme
                             .bottomNavColor,
-                        width: width / visibleTabs.length,
+                        width: MediaQuery.of(context).size.width / visibleTabs.length,
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [

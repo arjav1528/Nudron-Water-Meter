@@ -226,40 +226,42 @@ class _CustomMultipleSelectorHorizontalState
     List<BreadCrumbItem> breadcrumbItems = [];
 
     final selectedFilters = dashboardBloc.currentFilters;
-    
-    // Debug what's in selectedFilters
-    print("Current filters in breadcrumb: $selectedFilters");
-    
-    if (selectedFilters.isEmpty || selectedFilters.first == null) {
+
+    // Skip the first filter (project) and display only building > floor > device
+    for (int index = 1; index < selectedFilters.length; index++) {
+      final filter = selectedFilters[index];
+      if (filter != null && filter.isNotEmpty) {
+        breadcrumbItems.add(
+          BreadCrumbItem(
+            content: Text(
+              filter.toUpperCase(),
+              style: GoogleFonts.robotoMono(
+                fontSize: ThemeNotifier.small.minSp,
+                color: Provider.of<ThemeNotifier>(context)
+                    .currentTheme
+                    .basicAdvanceTextColor,
+              ),
+            ),
+          ),
+        );
+      }
+    }
+
+    // If nothing is selected, show a placeholder
+    if (breadcrumbItems.isEmpty) {
       breadcrumbItems.add(
         BreadCrumbItem(
           content: Text(
-            "SELECT PROJECT",
+            "SELECT BUILDING/FLOOR/DEVICE",
             style: GoogleFonts.robotoMono(
               fontSize: ThemeNotifier.small.minSp,
               color: Provider.of<ThemeNotifier>(context)
                   .currentTheme
                   .basicAdvanceTextColor,
+            ),
           ),
         ),
-      ));
-    } else {
-      for (int index = 0; index < selectedFilters.length; index++) {
-        if (selectedFilters[index] != null) {
-          breadcrumbItems.add(
-            BreadCrumbItem(
-              content: Text(
-                selectedFilters[index]!.toUpperCase(),
-                style: GoogleFonts.robotoMono(
-                  fontSize: ThemeNotifier.small.minSp,
-                  color: Provider.of<ThemeNotifier>(context)
-                      .currentTheme
-                      .basicAdvanceTextColor,
-              ),
-            ),
-          ));
-        }
-      }
+      );
     }
 
     return breadcrumbItems;
