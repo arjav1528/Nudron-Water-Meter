@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:water_metering/bloc/dashboardBloc/dashboardBloc.dart';
@@ -22,81 +23,105 @@ class SummaryTable extends StatefulWidget {
 class _SummaryTableState extends State<SummaryTable> {
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      backgroundColor: Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
-      // body: LayoutBuilder(builder: (context, constraints) {
-      //   print("SummaryTable: ${constraints.maxHeight}");
-      //   return Column(
-      //     children: [
-      //       Container(
-      //         height: 3.minSp,
-      //         color: CommonColors.green,
-      //       ),
-      //       SizedBox(
-      //         height: constraints.maxHeight - 3.minSp,
-      //         child: Center(
-      //             child: Text("COMING SOON",
-      //                 style: GoogleFonts.roboto(
-      //                     fontSize: 20.sp,
-      //                     color: Provider.of<ThemeNotifier>(context)
-      //                         .currentTheme
-      //                         .noEntriesColor,
-      //                     fontWeight: FontWeight.w500))),
-      //       ),
-      //     ],
-      //   );
-      // })
-      body: Column(
-        children: [
-          Container(
-            height: 3.minSp,
-            color: CommonColors.green,
-          ),
-          // CustomDateRangePicker at the top
-          const CustomDateRangePicker(),
-          Container(
-            height: 3.minSp,
-            color: CommonColors.green,
-          ),
-          const BillingFormula(),
-          Container(
-            height: 3.minSp,
-            color: CommonColors.green,
-          ),
-          // BlocBuilder takes the remaining space
-          Expanded(
-            child: BlocBuilder<DashboardBloc, DashboardState>(
-              buildWhen: (previous, current) {
-                if (current is RefreshSummaryPage ||
-                    current is RefreshSummaryPage2) {
-                  return true;
-                }
-                return false;
-              },
-              builder: (context, state) {
-                final data =
-                    BlocProvider.of<DashboardBloc>(context).summaryData;
+    return BlocConsumer<DashboardBloc,DashboardState>(
+      listenWhen: (previous, current) =>
+      current is RefreshDashboard || current is ChangeDashBoardNav,
+      listener: (context, state) {
+        if (mounted) {
+          setState(() {}); // Force rebuild when state changes
+        }
+      },
+      builder: (context, state){
+        final dashboardBloc = BlocProvider.of<DashboardBloc>(context);
 
-                return DataGridWidget(
-                  data: data,
-                  key: UniqueKey(),
-                  columnsToTakeHeaderWidthAndExtraPadding: {
-                    0: 20.minSp.toInt(),
-                    1: 0,
-                  },
-                  frozenColumns: 2,
-                  location: 'billing',
-                );
-              },
+        // Check if we have any filters selected
+        final currentProject = dashboardBloc.currentFilters.isNotEmpty &&
+            dashboardBloc.currentFilters.first != null
+            ? dashboardBloc.currentFilters.first.toUpperCase()
+            : "NO PROJECT SELECTED";
+
+        print("Current Project: $currentProject");
+
+        return Column(
+          children: [
+            Container(
+              height: 3.minSp,
+              color: CommonColors.green,
             ),
-          ),
-          Container(
-            height: 3.h,
-            color: CommonColors.green,
-          ),
-        ],
-      ),
+            Padding(
+              padding: EdgeInsets.only(left: 16.w, right: 16.w, top: 8.h, bottom: 8.h),
+              child: Row(
+                children: [
+                  SvgPicture.asset('assets/icons/project.svg',
+                    color: Color(0xFF14414e),
+                    height: 30.h,
+                  ),
+                  SizedBox(width: 8.w),
+                  Text(
+                    currentProject.toUpperCase(),
+                    style: TextStyle(
+                        color: Provider.of<ThemeNotifier>(context).currentTheme.basicAdvanceTextColor,
+                        fontFamily: GoogleFonts.robotoMono().fontFamily,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16.sp,
+                        letterSpacing: 0.5.sp
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              height: 3.minSp,
+              color: CommonColors.green,
+            ),
+
+
+            const CustomDateRangePicker(),
+            Container(
+              height: 3.minSp,
+              color: CommonColors.green,
+            ),
+            const BillingFormula(),
+            Container(
+              height: 3.minSp,
+              color: CommonColors.green,
+            ),
+            // BlocBuilder takes the remaining space
+            Expanded(
+              child: BlocBuilder<DashboardBloc, DashboardState>(
+                buildWhen: (previous, current) {
+                  if (current is RefreshSummaryPage ||
+                      current is RefreshSummaryPage2) {
+                    return true;
+                  }
+                  return false;
+                },
+                builder: (context, state) {
+                  final data =
+                      BlocProvider.of<DashboardBloc>(context).summaryData;
+
+                  return DataGridWidget(
+                    data: data,
+                    key: UniqueKey(),
+                    columnsToTakeHeaderWidthAndExtraPadding: {
+                      0: 20.minSp.toInt(),
+                      1: 0,
+                    },
+                    frozenColumns: 2,
+                    location: 'billing',
+                  );
+                },
+              ),
+            ),
+            Container(
+              height: 3.h,
+              color: CommonColors.green,
+            ),
+          ],
+        );
+
+      },
     );
+
   }
 }

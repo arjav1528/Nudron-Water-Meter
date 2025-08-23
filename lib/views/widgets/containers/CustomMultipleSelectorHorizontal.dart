@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -291,13 +293,11 @@ class _DropdownContentState extends State<DropdownContent> {
 
   late DashboardBloc dashboardBloc;
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // Initialize the dashboardBloc here
-    dashboardBloc = BlocProvider.of<DashboardBloc>(widget.context);
 
-    // Initialize data
+  @override
+  void initState() {
+    super.initState();
+    dashboardBloc = BlocProvider.of<DashboardBloc>(widget.context);
     _initializeData();
   }
 
@@ -306,10 +306,13 @@ class _DropdownContentState extends State<DropdownContent> {
     selectedFilters = List.filled(levels.length, null);
     selectedFilters[0] = dashboardBloc.currentFilters.firstOrNull;
     for (int i = 1; i < levels.length; i++) {
+      log("Selected filter for ${levels[i]}: ${dashboardBloc.currentFilters.elementAtOrNull(i)}");
       selectedFilters[i] = dashboardBloc.currentFilters.elementAtOrNull(i);
     }
     filterData = dashboardBloc.filterData;
   }
+  
+
 
   @override
   Widget build(BuildContext context) {
