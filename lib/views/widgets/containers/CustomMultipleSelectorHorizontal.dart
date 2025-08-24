@@ -302,15 +302,32 @@ class _DropdownContentState extends State<DropdownContent> {
   }
 
   void _initializeData() {
-    levels = ['Project', ...?dashboardBloc.filterData?.levels];
-    selectedFilters = List.filled(levels.length, null);
-    selectedFilters[0] = dashboardBloc.currentFilters.firstOrNull;
-    for (int i = 1; i < levels.length; i++) {
-      log("Selected filter for ${levels[i]}: ${dashboardBloc.currentFilters.elementAtOrNull(i)}");
-      selectedFilters[i] = dashboardBloc.currentFilters.elementAtOrNull(i);
+  levels = ['Project', ...?dashboardBloc.filterData?.levels];
+  selectedFilters = List.filled(levels.length, null);
+  
+  // Set project filter (index 0)
+  selectedFilters[0] = dashboardBloc.currentFilters.firstOrNull;
+  
+  // For other levels, apply the single-option auto-selection logic
+  for (int i = 1; i < levels.length; i++) {
+    final availableItems = _getItemsForLevel(i, dashboardBloc.projects);
+    
+    if (availableItems.length == 1) {
+      // If only one option available, select it automatically
+      selectedFilters[i] = availableItems.first;
+    } else if (availableItems.length > 1) {
+      // If multiple options available, keep it null initially
+      selectedFilters[i] = null;
+    } else {
+      // If no options available, keep it null
+      selectedFilters[i] = null;
     }
-    filterData = dashboardBloc.filterData;
+    
+    log("Selected filter for ${levels[i]}: ${selectedFilters[i]}");
   }
+  
+  filterData = dashboardBloc.filterData;
+}
   
 
 
@@ -360,47 +377,50 @@ class _DropdownContentState extends State<DropdownContent> {
   }
 
   void _onFilterChanged(int index, String? value) async {
-    // Update the selected filters synchronously
+  if (index == 0) {
+    try {
+      filterData = await LoaderUtility.showLoader(
+        context,
+        dashboardBloc.selectProject(dashboardBloc.projects.indexOf(value!)),
+      );
 
-    // If the first filter (project) changes, load the new project data asynchronously
-    if (index == 0) {
-
-      try {
-        // Show loader while fetching new data
-        filterData = await LoaderUtility.showLoader(
-          context,
-          dashboardBloc.selectProject(dashboardBloc.projects.indexOf(value!)),
-        );
-
-        // Once the data is loaded, update the levels and reset the filters
-        setState(() {
-          levels = ['Project', ...?filterData?.levels];
-          selectedFilters = [value, ...List.filled(levels.length - 1, null)];
-        });
-
-      } catch (e) {
-        // Handle errors
-        CustomAlert.showCustomScaffoldMessenger(
-          context,
-          e.toString(),
-          AlertType.error,
-        );
-      }
-    } else {
-
-      if (value == "-") {
-        value = null;
-      }
       setState(() {
-        selectedFilters[index] = value;
+        levels = ['Project', ...?filterData?.levels];
+        selectedFilters = [value, ...List.filled(levels.length - 1, null)];
 
-        // Clear subsequent filters
-        for (int i = index + 1; i < selectedFilters.length; i++) {
-          selectedFilters[i] = null;
+        // ✅ Immediately check if level 1 has only 1 option
+        final items = _getFilterItems(1);
+        if (items.length == 1) {
+          selectedFilters[1] = items.first;
         }
       });
+    } catch (e) {
+      CustomAlert.showCustomScaffoldMessenger(
+        context,
+        e.toString(),
+        AlertType.error,
+      );
     }
+  } else {
+    if (value == "-") value = null;
+
+    setState(() {
+      selectedFilters[index] = value;
+
+      for (int i = index + 1; i < selectedFilters.length; i++) {
+        selectedFilters[i] = null;
+      }
+
+      if (value != null && index + 1 < levels.length) {
+        final nextItems = _getFilterItems(index + 1);
+        if (nextItems.length == 1) {
+          selectedFilters[index + 1] = nextItems.first;
+        }
+      }
+    });
   }
+}
+
 
   void _onConfirm() {
     widget.onProjectSelected(selectedFilters.first, selectedFilters);
@@ -416,22 +436,34 @@ class _DropdownContentState extends State<DropdownContent> {
         AlertType.error,
       );
       throw e;
-      widget.onClose();
     });
   }
 
-  List<String> _getItemsForLevel(int level, List<String> projects) {
-    if (level == 0) {
-      return projects;
-    } else {
-      var items = _getFilterItems(level);
+List<String> _getItemsForLevel(int level, List<String> projects) {
+  if (level == 0) {
+    return projects;
+  } else {
+    var items = _getFilterItems(level);
 
-      if (items.isNotEmpty) {
-        items = ["-", ...items];
+    if (items.isNotEmpty) {
+      items = ["-", ...items];
+
+      if (items.length == 2 && selectedFilters[level] == null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            setState(() {
+              selectedFilters[level] = items[1]; // auto-select
+            });
+          }
+        });
       }
-      return items;
     }
+
+    return items;
   }
+}
+
+
 
   List<String> _getFilterItems(int level) {
     if (selectedFilters[0] == null || filterData == null) {

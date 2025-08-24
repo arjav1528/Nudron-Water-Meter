@@ -426,111 +426,111 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                                 ),
                               ],
                             ),
-                            const SizedBox(
-                              height: 16,
+                            SizedBox(
+                              height: 16.h,
                             ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                ChamferedTextWidget(
-                                  text: "ADD PROJECT",
-                                  fillColor: Provider.of<ThemeNotifier>(context)
-                                      .currentTheme
-                                      .bgColor,
-                                  bgColor: Provider.of<ThemeNotifier>(context)
-                                      .currentTheme
-                                      .profileChamferColor,
-                                  textColor: Provider.of<ThemeNotifier>(context)
-                                      .currentTheme
-                                      .drawerHeadingColor,
-                                  // text: "EEFWEFEW",
-                                  borderColor:
-                                      Provider.of<ThemeNotifier>(context)
-                                          .currentTheme
-                                          .profileBorderColor,
-                                ),
-                                Container(
-                                    padding: EdgeInsets.symmetric(
-                                        horizontal: 11.w, vertical: 13.h),
-                                    decoration: BoxDecoration(
-                                        border: Border.all(
-                                      color: Provider.of<ThemeNotifier>(context)
-                                          .currentTheme
-                                          .profileBorderColor,
-                                      width: 3.minSp,
-                                    )),
-                                    child: Column(
-                                      children: [
-                                        CustomTextField(
-                                          controller: _activationCodeController,
-                                          hintText: 'Enter activation code',
-                                          keyboardType: TextInputType.text,
-                                          prefixIcon: Padding(
-                                              padding: EdgeInsets.symmetric(
-                                                  horizontal: 16.w),
-                                              child: Icon(
-                                                Icons.key,
-                                                color:
-                                                    Provider.of<ThemeNotifier>(
-                                                            context)
-                                                        .currentTheme
-                                                        .textfieldHintColor,
-                                              )),
-                                          // suffixIcon: GestureDetector(
-                                          //   //clipboard paste
-                                          //     onTap: () {
-                                          //       FlutterClipboard.paste().then((value) {
-                                          //         String code = value.toString().split("=").last;
-                                          //         _activationCodeController.text = code;
-                                          //       });
-                                          //     },
-                                          //     child: Icon(
-                                          //       Icons.content_paste_go_outlined,
-                                          //       color: Provider.of<ThemeNotifier>(context)
-                                          //           .currentTheme
-                                          //           .textfieldHintColor,
-                                          //     )),
-                                        ),
-                                        SizedBox(height: 16.h),
-                                        CustomButton(
-                                          text: "SUBMIT",
-                                          onPressed: () async {
-                                            FocusScope.of(context).unfocus();
+                            // Column(
+                            //   crossAxisAlignment: CrossAxisAlignment.start,
+                            //   children: [
+                            //     ChamferedTextWidget(
+                            //       text: "ADD PROJECT",
+                            //       fillColor: Provider.of<ThemeNotifier>(context)
+                            //           .currentTheme
+                            //           .bgColor,
+                            //       bgColor: Provider.of<ThemeNotifier>(context)
+                            //           .currentTheme
+                            //           .profileChamferColor,
+                            //       textColor: Provider.of<ThemeNotifier>(context)
+                            //           .currentTheme
+                            //           .drawerHeadingColor,
+                            //       // text: "EEFWEFEW",
+                            //       borderColor:
+                            //           Provider.of<ThemeNotifier>(context)
+                            //               .currentTheme
+                            //               .profileBorderColor,
+                            //     ),
+                            //     Container(
+                            //         padding: EdgeInsets.symmetric(
+                            //             horizontal: 11.w, vertical: 13.h),
+                            //         decoration: BoxDecoration(
+                            //             border: Border.all(
+                            //           color: Provider.of<ThemeNotifier>(context)
+                            //               .currentTheme
+                            //               .profileBorderColor,
+                            //           width: 3.minSp,
+                            //         )),
+                            //         child: Column(
+                            //           children: [
+                            //             CustomTextField(
+                            //               controller: _activationCodeController,
+                            //               hintText: 'Enter activation code',
+                            //               keyboardType: TextInputType.text,
+                            //               prefixIcon: Padding(
+                            //                   padding: EdgeInsets.symmetric(
+                            //                       horizontal: 16.w),
+                            //                   child: Icon(
+                            //                     Icons.key,
+                            //                     color:
+                            //                         Provider.of<ThemeNotifier>(
+                            //                                 context)
+                            //                             .currentTheme
+                            //                             .textfieldHintColor,
+                            //                   )),
+                            //               // suffixIcon: GestureDetector(
+                            //               //   //clipboard paste
+                            //               //     onTap: () {
+                            //               //       FlutterClipboard.paste().then((value) {
+                            //               //         String code = value.toString().split("=").last;
+                            //               //         _activationCodeController.text = code;
+                            //               //       });
+                            //               //     },
+                            //               //     child: Icon(
+                            //               //       Icons.content_paste_go_outlined,
+                            //               //       color: Provider.of<ThemeNotifier>(context)
+                            //               //           .currentTheme
+                            //               //           .textfieldHintColor,
+                            //               //     )),
+                            //             ),
+                            //             SizedBox(height: 16.h),
+                            //             CustomButton(
+                            //               text: "SUBMIT",
+                            //               onPressed: () async {
+                            //                 FocusScope.of(context).unfocus();
 
-                                            if (_activationCodeController
-                                                .text.isEmpty) {
-                                              CustomAlert
-                                                  .showCustomScaffoldMessenger(
-                                                      context,
-                                                      "Activation code cannot be empty",
-                                                      AlertType.error);
-                                              return;
-                                            }
+                            //                 if (_activationCodeController
+                            //                     .text.isEmpty) {
+                            //                   CustomAlert
+                            //                       .showCustomScaffoldMessenger(
+                            //                           context,
+                            //                           "Activation code cannot be empty",
+                            //                           AlertType.error);
+                            //                   return;
+                            //                 }
 
-                                            LoaderUtility.showLoader(
-                                                    context,
-                                                    LoginPostRequests.addProject(
-                                                        _activationCodeController
-                                                            .text))
-                                                .then((s) async {
-                                              BlocProvider.of<DashboardBloc>(
-                                                      context,
-                                                      listen: false)
-                                                  .checkAndAddProject(s);
-                                              _activationCodeController.clear();
-                                            }).catchError((e) {
-                                              CustomAlert
-                                                  .showCustomScaffoldMessenger(
-                                                      context,
-                                                      e.toString(),
-                                                      AlertType.error);
-                                            });
-                                          },
-                                        ),
-                                      ],
-                                    )),
-                              ],
-                            ),
+                            //                 LoaderUtility.showLoader(
+                            //                         context,
+                            //                         LoginPostRequests.addProject(
+                            //                             _activationCodeController
+                            //                                 .text))
+                            //                     .then((s) async {
+                            //                   BlocProvider.of<DashboardBloc>(
+                            //                           context,
+                            //                           listen: false)
+                            //                       .checkAndAddProject(s);
+                            //                   _activationCodeController.clear();
+                            //                 }).catchError((e) {
+                            //                   CustomAlert
+                            //                       .showCustomScaffoldMessenger(
+                            //                           context,
+                            //                           e.toString(),
+                            //                           AlertType.error);
+                            //                 });
+                            //               },
+                            //             ),
+                            //           ],
+                            //         )),
+                            //   ],
+                            // ),
                             const SizedBox(
                               height: 16,
                             ),
