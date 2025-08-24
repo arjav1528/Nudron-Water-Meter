@@ -302,32 +302,16 @@ class _DropdownContentState extends State<DropdownContent> {
   }
 
   void _initializeData() {
-  levels = ['Project', ...?dashboardBloc.filterData?.levels];
-  selectedFilters = List.filled(levels.length, null);
-  
-  // Set project filter (index 0)
-  selectedFilters[0] = dashboardBloc.currentFilters.firstOrNull;
-  
-  // For other levels, apply the single-option auto-selection logic
-  for (int i = 1; i < levels.length; i++) {
-    final availableItems = _getItemsForLevel(i, dashboardBloc.projects);
-    
-    if (availableItems.length == 1) {
-      // If only one option available, select it automatically
-      selectedFilters[i] = availableItems.first;
-    } else if (availableItems.length > 1) {
-      // If multiple options available, keep it null initially
-      selectedFilters[i] = null;
-    } else {
-      // If no options available, keep it null
-      selectedFilters[i] = null;
+    levels = ['Project', ...?dashboardBloc.filterData?.levels];
+    selectedFilters = List.filled(levels.length, null);
+
+    // Load from Bloc's current filters
+    for (int i = 0; i < levels.length; i++) {
+      selectedFilters[i] = dashboardBloc.currentFilters.elementAtOrNull(i);
     }
-    
-    log("Selected filter for ${levels[i]}: ${selectedFilters[i]}");
+
+    filterData = dashboardBloc.filterData;
   }
-  
-  filterData = dashboardBloc.filterData;
-}
   
 
 
@@ -439,29 +423,35 @@ class _DropdownContentState extends State<DropdownContent> {
     });
   }
 
-List<String> _getItemsForLevel(int level, List<String> projects) {
-  if (level == 0) {
-    return projects;
-  } else {
-    var items = _getFilterItems(level);
+  List<String> _getItemsForLevel(int level, List<String> projects) {
+    if (level == 0) {
+      return projects;
+    } else {
+      var items = _getFilterItems(level);
 
-    if (items.isNotEmpty) {
-      items = ["-", ...items];
+      if (items.isNotEmpty) {
+        items = ["-", ...items];
 
-      if (items.length == 2 && selectedFilters[level] == null) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) {
-            setState(() {
-              selectedFilters[level] = items[1]; // auto-select
-            });
-          }
-        });
+        // Auto-preselect if only one valid option and not selected yet
+        if (items.length == 2 && selectedFilters[level] == null) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) {
+              setState(() {
+                selectedFilters[level] = items[1]; // auto-select first option
+              });
+
+              // Persist auto-selection into Bloc
+              dashboardBloc.updateSelectedFilters(selectedFilters, filterData);
+            }
+          });
+        }
       }
-    }
 
-    return items;
+      return items;
+    }
   }
-}
+
+
 
 
 
