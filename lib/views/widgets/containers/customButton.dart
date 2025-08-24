@@ -13,10 +13,11 @@ class CustomButton extends StatelessWidget {
   final double? width;
   final bool dynamicWidth;
   final bool isEnabled;
+  bool arrowWidget = false;
 
   // final double horizontalPadding;
 
-  const CustomButton({
+  CustomButton({
     super.key,
     required this.text,
     this.width,
@@ -26,6 +27,7 @@ class CustomButton extends StatelessWidget {
     required this.onPressed,
     this.isRed = false,
     this.isEnabled = true,
+    this.arrowWidget = false,
   });
 
   @override
@@ -54,15 +56,28 @@ class CustomButton extends StatelessWidget {
                   child: Padding(
                     padding:
                         EdgeInsets.symmetric(horizontal: dynamicWidth ? 20.w : 0),
-                    child: Text(
-                      text,
-                      maxLines: 1,
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.robotoMono(
-                        fontSize: (fontSize ?? ThemeNotifier.small).minSp,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          text,
+                          maxLines: 1,
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.robotoMono(
+                            fontSize: (fontSize ?? ThemeNotifier.small).minSp,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                        if (arrowWidget) ...[
+                          SizedBox(width: 8.w),
+                          Icon(
+                            Icons.arrow_forward,
+                            color: Colors.white,
+                            size: (fontSize ?? ThemeNotifier.small).minSp + 4,
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                 ),

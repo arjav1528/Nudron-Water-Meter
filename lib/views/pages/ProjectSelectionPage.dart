@@ -301,6 +301,8 @@ class _ProjectSelectionPageState extends State<ProjectSelectionPage> {
               CustomButton(
                 text: "DASHBOARD",
                 onPressed: _navigateToDashboard,
+                arrowWidget: true,
+                dynamicWidth: true,
               ),
               
             ],
