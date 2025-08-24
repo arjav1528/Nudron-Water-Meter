@@ -9,9 +9,11 @@ import 'package:water_metering/view_model/loginPostRequests.dart';
 import '../../../theme/theme2.dart';
 
 class CustomAppBar extends StatefulWidget implements PreferredSizeWidget {
-  const CustomAppBar({super.key, required this.choiceAction});
 
   final void Function(dynamic)? choiceAction;
+  bool isProfile = false;
+  CustomAppBar({super.key, required this.choiceAction, this.isProfile = false});
+
 
   @override
   _CustomAppBarState createState() => _CustomAppBarState();
@@ -125,7 +127,7 @@ class _CustomAppBarState extends State<CustomAppBar> {
                             // Profile button - only show when logged in
                             if (isUserLoggedIn)
                               Material(
-                                color: Colors.transparent,
+                                color:Colors.transparent,
                                 child: InkWell(
                                   borderRadius: BorderRadius.circular(50.r),
                                   onTap: () {
@@ -153,9 +155,11 @@ class _CustomAppBarState extends State<CustomAppBar> {
                                       "assets/icons/profile2.svg",
                                       width: 28.minSp,
                                       height: 28.minSp,
-                                      color: Provider.of<ThemeNotifier>(context)
-                                          .currentTheme
-                                          .loginTitleColor,
+                                      color: widget.isProfile
+                                          ? Colors.blue
+                                          : Provider.of<ThemeNotifier>(context)
+                                              .currentTheme
+                                              .iconColor,
                                     ),
                                   ),
                                 ),

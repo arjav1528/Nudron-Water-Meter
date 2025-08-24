@@ -167,22 +167,47 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
 
   @override
   Widget build(BuildContext context) {
-    // _phoneController.text =
-    //     BlocProvider.of<DashboardBloc>(context, listen: false)
-    //         .userInfo
-    //         .phone
-    //         .substring(_phoneController.text.length - 10);
-    // UserInfo? userInfo =
-    //     BlocProvider.of<DashboardBloc>(context, listen: false).userInfo;
-    //
-    // bool isDark = Provider.of<ThemeNotifier>(context, listen: true).isDark;
-    // double width = MediaQuery.of(context).size.width;
-    // double height = MediaQuery.of(context).size.height;
+
+
+
     return GestureDetector(
       onTap: () {
         FocusScope.of(context).unfocus();
       },
       child: Scaffold(
+        backgroundColor: Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
+        appBar: PreferredSize(
+          preferredSize: Size.fromHeight(51.h),
+          child: Container(
+            height: 51.h,
+            color: Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    IconButton(
+                      icon: Icon(
+                        Icons.arrow_back,
+                        color: Provider.of<ThemeNotifier>(context).currentTheme.loginTitleColor,
+                      ),
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                    Text(
+                      "PROFILE",
+                      style: GoogleFonts.robotoMono(
+                        fontSize: 18.minSp,
+                        fontWeight: FontWeight.w500,
+                        color: Provider.of<ThemeNotifier>(context).currentTheme.loginTitleColor,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
         resizeToAvoidBottomInset: false,
         body: BlocBuilder<DashboardBloc, DashboardState>(
             buildWhen: (previous, current) {
@@ -345,12 +370,12 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                                         text: "SUBMIT",
                                         onPressed: () async {
                                           FocusScope.of(context).unfocus();
-
+      
                                           try {
                                             if (kDebugMode) {
                                               print("Checking all text fields");
                                             }
-
+      
                                             checkAllTextFields();
                                           } catch (e) {
                                             if (kDebugMode) {
@@ -381,7 +406,7 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                                                           .text))
                                               .then((s) async {
                                             clearPasswords();
-
+      
                                             updateProfile(context);
                                           }).catchError((e) {
                                             CustomAlert
@@ -496,7 +521,7 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                             //               text: "SUBMIT",
                             //               onPressed: () async {
                             //                 FocusScope.of(context).unfocus();
-
+      
                             //                 if (_activationCodeController
                             //                     .text.isEmpty) {
                             //                   CustomAlert
@@ -506,7 +531,7 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                             //                           AlertType.error);
                             //                   return;
                             //                 }
-
+      
                             //                 LoaderUtility.showLoader(
                             //                         context,
                             //                         LoginPostRequests.addProject(
@@ -607,7 +632,7 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                                         ),
                                       ],
                                     )),
-
+      
                                 // const MenuBarContainer(
                                 //     "Global Logout", double.infinity, 36.19),
                               ],
@@ -699,7 +724,7 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                                         ],
                                       ),
                                     )),
-
+      
                                 // const MenuBarContainer(
                                 //     "Global Logout", double.infinity, 36.19),
                               ],

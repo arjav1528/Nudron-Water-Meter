@@ -188,42 +188,15 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
           value: dashboardBloc,
           child: SafeArea(
             child: Scaffold(
-              appBar: PreferredSize(
-                preferredSize: Size.fromHeight(51.h),
-                child: Container(
-                  height: 51.h,
-                  color: Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
-                  child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        IconButton(
-                          icon: Icon(
-                            Icons.arrow_back,
-                            color: Provider.of<ThemeNotifier>(context).currentTheme.loginTitleColor,
-                          ),
-                          onPressed: () => Navigator.of(context).pop(),
-                        ),
-                        Text(
-                          "PROFILE",
-                          style: GoogleFonts.robotoMono(
-                            fontSize: 18.minSp,
-                            fontWeight: FontWeight.w500,
-                            color: Provider.of<ThemeNotifier>(context).currentTheme.loginTitleColor,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+              appBar: CustomAppBar(
+                choiceAction: (value) {
+                  Navigator.of(context).pop();
+                },
+                isProfile: true,
               ),
-            ),
               body: ProfileDrawer(),
-              backgroundColor: Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
+            ),
           ),
-        ),
       ),
     ));
   }
