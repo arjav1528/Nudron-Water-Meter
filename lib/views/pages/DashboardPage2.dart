@@ -88,7 +88,7 @@ class _DashboardPageState extends State<DashboardPage> {
                               fontSize: ThemeNotifier.medium.minSp,
                               fontWeight: FontWeight.w500,
                             )),
-                        const SizedBox(height: 20),
+                        SizedBox(height: 20.h),
                         CustomButton(
                           text: "REFRESH",
                           onPressed: () {

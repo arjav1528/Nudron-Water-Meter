@@ -38,9 +38,9 @@ class _CustomAppBarState extends State<CustomAppBar> {
     // Update our local state to match the static value
     isUserLoggedIn = LoginPostRequests.isLoggedIn;
     return PreferredSize(
-        preferredSize: Size.fromHeight(49.h),
+        preferredSize: Size.fromHeight(50.h),
         child: Container(
-          // color: Colors.green,
+          color: Colors.transparent,
           child: Column(
             children: [
               Container(
