@@ -110,31 +110,34 @@ class _ProjectSelectionPageState extends State<ProjectSelectionPage> {
             ),
           ),
           child: Padding(
-            padding: EdgeInsets.only(right: 12.w, bottom: 24.h),
+            padding: EdgeInsets.only(bottom: 24.h),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.only(left: 1.w, top: 1.h),
-                      child: PolygonContainer(text: "ADD PROJECT"),
-                    ),
-                    IconButton(
-                      icon: Icon(Icons.close),
-                      color: Provider.of<ThemeNotifier>(context).currentTheme.iconColor,
-                      onPressed: () {
-                        Navigator.of(context).pop();
-                      },
-                    ),
-                  ],
+                Padding(
+                  padding: EdgeInsets.only(right: 12.w, bottom: 24.h),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.only(left: 1.w, top: 1.h),
+                        child: PolygonContainer(text: "ADD PROJECT"),
+                      ),
+                      IconButton(
+                        icon: Icon(Icons.close),
+                        color: Provider.of<ThemeNotifier>(context).currentTheme.iconColor,
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                        },
+                      ),
+                    ],
+                  ),
                 ),
                 SizedBox(height: 16.h),
                 Padding(
-                  padding: EdgeInsets.only(left: 24.w,right: 12.w),
+                  padding: EdgeInsets.only(left: 24.w,right: 24.w),
                   child: Container(
                     decoration: BoxDecoration(
                       border: Border.all(
@@ -173,42 +176,46 @@ class _ProjectSelectionPageState extends State<ProjectSelectionPage> {
                   ),
                 ),
                 SizedBox(height: 24.h),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    CustomButton(
-                      text: "CANCEL",
-                      isRed: true,
-                      onPressed: () {
-                        activationCodeController.clear();
-                        Navigator.of(context).pop();
-                      },
-                    ),
-                    CustomButton(
-                      text: "ADD",
-                      onPressed: () async {
-                        FocusScope.of(context).unfocus();
-                        if (activationCodeController.text.isEmpty) {
-                          CustomAlert.showCustomScaffoldMessenger(
-                              context, "Activation code cannot be empty", AlertType.error);
-                          return;
-                        }
-                        try {
-                          var result = await LoaderUtility.showLoader(
-                            context,
-                            LoginPostRequests.addProject(activationCodeController.text),
-                          );
-                          BlocProvider.of<DashboardBloc>(context, listen: false).checkAndAddProject(result);
+                Padding(
+                  padding: EdgeInsets.only(left: 24.w,right: 24.w),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.max,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      CustomButton(
+                        text: "CANCEL",
+                        isRed: true,
+                        onPressed: () {
                           activationCodeController.clear();
                           Navigator.of(context).pop();
-                          setState(() {}); // Refresh project list
-                        } catch (e) {
-                          CustomAlert.showCustomScaffoldMessenger(
-                              context, e.toString(), AlertType.error);
-                        }
-                      },
-                    ),
-                  ],
+                        },
+                      ),
+                      CustomButton(
+                        text: "CONFIRM",
+                        onPressed: () async {
+                          FocusScope.of(context).unfocus();
+                          if (activationCodeController.text.isEmpty) {
+                            CustomAlert.showCustomScaffoldMessenger(
+                                context, "Activation code cannot be empty", AlertType.error);
+                            return;
+                          }
+                          try {
+                            var result = await LoaderUtility.showLoader(
+                              context,
+                              LoginPostRequests.addProject(activationCodeController.text),
+                            );
+                            BlocProvider.of<DashboardBloc>(context, listen: false).checkAndAddProject(result);
+                            activationCodeController.clear();
+                            Navigator.of(context).pop();
+                            setState(() {}); // Refresh project list
+                          } catch (e) {
+                            CustomAlert.showCustomScaffoldMessenger(
+                                context, e.toString(), AlertType.error);
+                          }
+                        },
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -237,7 +244,7 @@ class _ProjectSelectionPageState extends State<ProjectSelectionPage> {
           color: Color(0xFF14414e),
         ),
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 24.h),
+          padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 10.h),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -248,18 +255,18 @@ class _ProjectSelectionPageState extends State<ProjectSelectionPage> {
                     children: [
                       SvgPicture.asset('assets/icons/project.svg',
                         color: Color(0xFF14414e),
-                        height: 40.h,
+                        height: 30.h,
     
                       ),
                       SizedBox(width: 8.w),
                       Text(
                         "SELECT PROJECT",
                         style: GoogleFonts.robotoMono(
-                          fontSize: ThemeNotifier.large,
-                          fontWeight: FontWeight.bold,
-                          color: theme.basicAdvanceTextColor,
-                        ),
+                          fontSize: 18.minSp,
+                          fontWeight: FontWeight.w500,
+                          color: Provider.of<ThemeNotifier>(context).currentTheme.loginTitleColor,
                       ),
+                    ),
                     ],
                   ),
                   IconButton(
@@ -283,7 +290,7 @@ class _ProjectSelectionPageState extends State<ProjectSelectionPage> {
                   )
                 ],
               ),
-              SizedBox(height: 24.h),
+              SizedBox(height: 5.h),
               CustomDropdownButton2(
                 fieldName: "PROJECT",
                 value: selectedProject ?? (projects.length == 1 ? projects.first : null),
@@ -297,7 +304,7 @@ class _ProjectSelectionPageState extends State<ProjectSelectionPage> {
                 width2: 360.w,
                 fieldNameVisible: false,
               ),
-              SizedBox(height: 460.h),
+              SizedBox(height: 470.h),
               CustomButton(
                 text: "DASHBOARD",
                 onPressed: _navigateToDashboard,

@@ -158,7 +158,7 @@ class _CustomDateRangePickerState extends State<CustomDateRangePicker> {
             backgroundColor: Colors.transparent,
             elevation: 0,
             child: Container(
-              width: 350.w,
+              width: 390.w,
               height: 500.h,
               decoration: BoxDecoration(
                 color: currentTheme.dropDownColor,
@@ -210,14 +210,14 @@ class _CustomDateRangePickerState extends State<CustomDateRangePicker> {
                   // Date Picker Content
                   Expanded(
                     child: Container(
-                      padding: EdgeInsets.all(16.w),
+                      width: 310.w,
                       child: RangeDatePicker(
                         minDate: minDate,
                         maxDate: maxDate,
                         initialDate: validStartDate ?? maxDate,
                         selectedRange: selectedRange,
                         centerLeadingDate: true,
-
+                    
                         // Styling
                         currentDateDecoration: BoxDecoration(
                           color: Colors.transparent,
@@ -231,9 +231,9 @@ class _CustomDateRangePickerState extends State<CustomDateRangePicker> {
                           color: CommonColors.green,
                           fontSize: 14.sp,
                           fontWeight: FontWeight.w600,
-
+                    
                         ),
-
+                    
                         enabledCellsDecoration: BoxDecoration(
                           color: Colors.transparent,
                             // shape: BoxShape.circle
@@ -243,7 +243,7 @@ class _CustomDateRangePickerState extends State<CustomDateRangePicker> {
                           color: currentTheme.basicAdvanceTextColor,
                           fontSize: 14.sp,
                         ),
-
+                    
                         selectedCellsDecoration: BoxDecoration(
                           color: CommonColors.green.withOpacity(0.15),
                           // borderRadius: BorderRadius.circular(20.r),
@@ -253,7 +253,7 @@ class _CustomDateRangePickerState extends State<CustomDateRangePicker> {
                           fontSize: 14.sp,
                           fontWeight: FontWeight.w500,
                         ),
-
+                    
                         singleSelectedCellDecoration: BoxDecoration(
                           color: CommonColors.green,
                             // shape: BoxShape.circle
@@ -264,28 +264,28 @@ class _CustomDateRangePickerState extends State<CustomDateRangePicker> {
                           fontSize: 14.sp,
                           fontWeight: FontWeight.w600,
                         ),
-
+                    
                         daysOfTheWeekTextStyle: TextStyle(
                           color: currentTheme.gridHeadingColor,
                           fontSize: 12.sp,
                           fontWeight: FontWeight.w500,
                         ),
-
+                    
                         disabledCellsTextStyle: TextStyle(
                           color: currentTheme.noEntriesColor,
                           fontSize: 14.sp,
                         ),
-
+                    
                         leadingDateTextStyle: GoogleFonts.robotoMono(
                           fontSize: 18.sp,
                           fontWeight: FontWeight.w600,
                           color: currentTheme.basicAdvanceTextColor,
                         ),
-
+                    
                         slidersColor: CommonColors.green,
                         splashColor: CommonColors.green.withOpacity(0.1),
                         highlightColor: CommonColors.green.withOpacity(0.2),
-
+                    
                         onRangeSelected: (DateTimeRange? range) {
                           if (range != null) {
                             Navigator.of(context).pop(range);
@@ -297,7 +297,7 @@ class _CustomDateRangePickerState extends State<CustomDateRangePicker> {
 
                   // Tip Text
                   Container(
-                    padding: EdgeInsets.symmetric(horizontal: 20.w),
+                    width: 270.w,
                     child: Text(
                       'Tip: You can select a range by tapping the start and end dates.',
                       style: TextStyle(
@@ -311,7 +311,8 @@ class _CustomDateRangePickerState extends State<CustomDateRangePicker> {
 
                   // Action Buttons
                   Container(
-                    padding: EdgeInsets.all(20.w),
+                    padding: EdgeInsets.only(top: 20.h, bottom: 20.h),
+                    width: 370.w,
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [

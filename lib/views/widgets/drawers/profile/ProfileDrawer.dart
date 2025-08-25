@@ -175,10 +175,39 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
         FocusScope.of(context).unfocus();
       },
       child: Scaffold(
-        backgroundColor: Provider.of<ThemeNotifier>(context)
-            .currentTheme
-            .bgColor,
-        
+        backgroundColor: Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
+        appBar: PreferredSize(
+          preferredSize: Size.fromHeight(51.h),
+          child: Container(
+            height: 51.h,
+            color: Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    IconButton(
+                      icon: Icon(
+                        Icons.arrow_back,
+                        color: Provider.of<ThemeNotifier>(context).currentTheme.loginTitleColor,
+                      ),
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                    Text(
+                      "PROFILE",
+                      style: GoogleFonts.robotoMono(
+                        fontSize: 18.minSp,
+                        fontWeight: FontWeight.w500,
+                        color: Provider.of<ThemeNotifier>(context).currentTheme.loginTitleColor,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
         resizeToAvoidBottomInset: false,
         body: BlocBuilder<DashboardBloc, DashboardState>(
             buildWhen: (previous, current) {
@@ -193,8 +222,10 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
           return LayoutBuilder(builder: (context, constraints) {
             return Column(
               children: [
-                
-                
+                Container(
+                  height: 3.h,
+                  color: CommonColors.blue2,
+                ),
                 Container(
                   height: constraints.maxHeight - 6.h,
                   child: SingleChildScrollView(
@@ -206,39 +237,12 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                       child: Padding(
                           padding: EdgeInsets.symmetric(
                               horizontal: 12.w, vertical: 0),
-                          child: Column(
-                            children: [
-                              SizedBox(height: 16.h),
-                              Row(
-                                children: [
-                                  IconButton(
-                                    icon: Icon(
-                                      Icons.arrow_back,
-                                      color: Color(0xFF14414e),
-                                      size: 30.h,
-                                    ),
-                                    onPressed: () {
-                                      Navigator.of(context).pop();
-                                    },
-                                  ),
-                                  SizedBox(width: 8.w),
-                                  Text(
-                                    "PROFILE",
-                                    style: GoogleFonts.robotoMono(
-                                      fontSize: ThemeNotifier.large,
-                                      fontWeight: FontWeight.bold,
-                                      color: Provider.of<ThemeNotifier>(context)
-                                          .currentTheme
-                                          .basicAdvanceTextColor,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              SizedBox(height: 16.h),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  ChamferedTextWidget(
+                          child: Column(children: [
+                            const SizedBox(height: 16),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                ChamferedTextWidget(
                                   text: "USER",
                                   fillColor: Provider.of<ThemeNotifier>(context)
                                       .currentTheme
