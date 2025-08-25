@@ -67,14 +67,14 @@ class DataGridWidget extends StatelessWidget {
       ),
       maxLines: 1,
       textDirection: TextDirection.ltr,
-    )..layout(minWidth: 0, maxWidth: double.infinity);
+    )..layout(minWidth: 0);
 
     // No longer multiplying the width excessively
     return textPainter.width +
         8 +
         3.minSp +
         (hasDownloadButton
-            ? rowHeight - 10
+            ? rowHeight
             : 0.0); // Add small padding to account for edges
   }
 

@@ -158,8 +158,7 @@ class _CustomDateRangePickerState extends State<CustomDateRangePicker> {
             backgroundColor: Colors.transparent,
             elevation: 0,
             child: Container(
-              width: 390.w,
-              height: 500.h,
+              height: 520.h,
               decoration: BoxDecoration(
                 color: currentTheme.dropDownColor,
                 border: Border.all(
@@ -185,9 +184,9 @@ class _CustomDateRangePickerState extends State<CustomDateRangePicker> {
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Container(child: PolygonContainer(text: "SELECT MONTH RANGE")),
+                        PolygonContainer(text: "SELECT RANGE"),
                         Padding(
                           padding: EdgeInsets.only(top: 5.h, right: 20.w),
                           child: InkWell(
@@ -208,96 +207,96 @@ class _CustomDateRangePickerState extends State<CustomDateRangePicker> {
                   ),
 
                   // Date Picker Content
-                  Expanded(
-                    child: Container(
-                      width: 310.w,
-                      child: RangeDatePicker(
-                        minDate: minDate,
-                        maxDate: maxDate,
-                        initialDate: validStartDate ?? maxDate,
-                        selectedRange: selectedRange,
-                        centerLeadingDate: true,
+                  Container(
+                    width: 310.w,
+                    height: 350.h,
                     
-                        // Styling
-                        currentDateDecoration: BoxDecoration(
-                          color: Colors.transparent,
-                          border: Border.all(
-                            color: CommonColors.green,
-                            width: 2,
-                          ),
-                            borderRadius: BorderRadius.circular(100.r)
-                        ),
-                        currentDateTextStyle: TextStyle(
+                    child: RangeDatePicker(
+                      minDate: minDate,
+                      maxDate: maxDate,
+                      initialDate: validStartDate ?? maxDate,
+                      selectedRange: selectedRange,
+                      centerLeadingDate: true,
+                  
+                      // Styling
+                      currentDateDecoration: BoxDecoration(
+                        color: Colors.transparent,
+                        border: Border.all(
                           color: CommonColors.green,
-                          fontSize: 14.sp,
-                          fontWeight: FontWeight.w600,
-                    
+                          width: 2,
                         ),
-                    
-                        enabledCellsDecoration: BoxDecoration(
-                          color: Colors.transparent,
-                            // shape: BoxShape.circle
-                          borderRadius: BorderRadius.circular(100.r),
-                        ),
-                        enabledCellsTextStyle: TextStyle(
-                          color: currentTheme.basicAdvanceTextColor,
-                          fontSize: 14.sp,
-                        ),
-                    
-                        selectedCellsDecoration: BoxDecoration(
-                          color: CommonColors.green.withOpacity(0.15),
-                          // borderRadius: BorderRadius.circular(20.r),
-                        ),
-                        selectedCellsTextStyle: TextStyle(
-                          color: currentTheme.basicAdvanceTextColor,
-                          fontSize: 14.sp,
-                          fontWeight: FontWeight.w500,
-                        ),
-                    
-                        singleSelectedCellDecoration: BoxDecoration(
-                          color: CommonColors.green,
-                            // shape: BoxShape.circle
-                          borderRadius: BorderRadius.circular(100.r),
-                        ),
-                        singleSelectedCellTextStyle: TextStyle(
-                          color: Colors.white,
-                          fontSize: 14.sp,
-                          fontWeight: FontWeight.w600,
-                        ),
-                    
-                        daysOfTheWeekTextStyle: TextStyle(
-                          color: currentTheme.gridHeadingColor,
-                          fontSize: 12.sp,
-                          fontWeight: FontWeight.w500,
-                        ),
-                    
-                        disabledCellsTextStyle: TextStyle(
-                          color: currentTheme.noEntriesColor,
-                          fontSize: 14.sp,
-                        ),
-                    
-                        leadingDateTextStyle: GoogleFonts.robotoMono(
-                          fontSize: 18.sp,
-                          fontWeight: FontWeight.w600,
-                          color: currentTheme.basicAdvanceTextColor,
-                        ),
-                    
-                        slidersColor: CommonColors.green,
-                        splashColor: CommonColors.green.withOpacity(0.1),
-                        highlightColor: CommonColors.green.withOpacity(0.2),
-                    
-                        onRangeSelected: (DateTimeRange? range) {
-                          if (range != null) {
-                            Navigator.of(context).pop(range);
-                          }
-                        },
+                          borderRadius: BorderRadius.circular(100.r)
                       ),
+                      currentDateTextStyle: TextStyle(
+                        color: CommonColors.green,
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w600,
+                  
+                      ),
+                  
+                      enabledCellsDecoration: BoxDecoration(
+                        color: Colors.transparent,
+                          // shape: BoxShape.circle
+                        borderRadius: BorderRadius.circular(100.r),
+                      ),
+                      enabledCellsTextStyle: TextStyle(
+                        color: currentTheme.basicAdvanceTextColor,
+                        fontSize: 14.sp,
+                      ),
+                  
+                      selectedCellsDecoration: BoxDecoration(
+                        color: CommonColors.green.withOpacity(0.15),
+                        // borderRadius: BorderRadius.circular(20.r),
+                      ),
+                      selectedCellsTextStyle: TextStyle(
+                        color: currentTheme.basicAdvanceTextColor,
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w500,
+                      ),
+                  
+                      singleSelectedCellDecoration: BoxDecoration(
+                        color: CommonColors.green,
+                          // shape: BoxShape.circle
+                        borderRadius: BorderRadius.circular(100.r),
+                      ),
+                      singleSelectedCellTextStyle: TextStyle(
+                        color: Colors.white,
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
+                  
+                      daysOfTheWeekTextStyle: TextStyle(
+                        color: currentTheme.gridHeadingColor,
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w500,
+                      ),
+                  
+                      disabledCellsTextStyle: TextStyle(
+                        color: currentTheme.noEntriesColor,
+                        fontSize: 14.sp,
+                      ),
+                  
+                      leadingDateTextStyle: GoogleFonts.robotoMono(
+                        fontSize: 18.sp,
+                        fontWeight: FontWeight.w600,
+                        color: currentTheme.basicAdvanceTextColor,
+                      ),
+                  
+                      slidersColor: CommonColors.green,
+                      splashColor: CommonColors.green.withOpacity(0.1),
+                      highlightColor: CommonColors.green.withOpacity(0.2),
+                  
+                      onRangeSelected: (DateTimeRange? range) {
+                        if (range != null) {
+                          Navigator.of(context).pop(range);
+                        }
+                      },
                     ),
                   ),
 
                   // Tip Text
                   Container(
-                    width: 270.w,
+                    width: 290.w,
                     child: Text(
                       'Tip: You can select a range by tapping the start and end dates.',
                       style: TextStyle(
@@ -312,9 +311,9 @@ class _CustomDateRangePickerState extends State<CustomDateRangePicker> {
                   // Action Buttons
                   Container(
                     padding: EdgeInsets.only(top: 20.h, bottom: 20.h),
-                    width: 370.w,
+                    width: 280.w,
                     child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         CustomButton(
                           text: 'CANCEL',
