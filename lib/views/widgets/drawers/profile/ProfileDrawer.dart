@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:water_metering/views/widgets/containers/CustomAppBar.dart';
 import '../../../../bloc/dashboardBloc/dashboardBloc.dart';
 import '../../../../bloc/dashboardBloc/dashboardState.dart';
 import '../../../../theme/theme2.dart';
@@ -175,39 +176,13 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
         FocusScope.of(context).unfocus();
       },
       child: Scaffold(
+        appBar: CustomAppBar(
+                choiceAction: (value) {
+                  Navigator.of(context).pop();
+                },
+                isProfile: true,
+              ),
         backgroundColor: Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
-        appBar: PreferredSize(
-          preferredSize: Size.fromHeight(51.h),
-          child: Container(
-            height: 51.h,
-            color: Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    IconButton(
-                      icon: Icon(
-                        Icons.arrow_back,
-                        color: Provider.of<ThemeNotifier>(context).currentTheme.loginTitleColor,
-                      ),
-                      onPressed: () => Navigator.of(context).pop(),
-                    ),
-                    Text(
-                      "PROFILE",
-                      style: GoogleFonts.robotoMono(
-                        fontSize: 18.minSp,
-                        fontWeight: FontWeight.w500,
-                        color: Provider.of<ThemeNotifier>(context).currentTheme.loginTitleColor,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
         resizeToAvoidBottomInset: false,
         body: BlocBuilder<DashboardBloc, DashboardState>(
             buildWhen: (previous, current) {
@@ -234,505 +209,437 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                       color: Provider.of<ThemeNotifier>(context)
                           .currentTheme
                           .bgColor,
-                      child: Padding(
-                          padding: EdgeInsets.symmetric(
-                              horizontal: 12.w, vertical: 0),
-                          child: Column(children: [
-                            const SizedBox(height: 16),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                ChamferedTextWidget(
-                                  text: "USER",
-                                  fillColor: Provider.of<ThemeNotifier>(context)
-                                      .currentTheme
-                                      .bgColor,
-                                  bgColor: Provider.of<ThemeNotifier>(context)
-                                      .currentTheme
-                                      .profileChamferColor,
-                                  textColor: Provider.of<ThemeNotifier>(context)
-                                      .currentTheme
-                                      .drawerHeadingColor,
-                                  // text: "EEFWEFEW",
-                                  borderColor:
-                                      Provider.of<ThemeNotifier>(context)
-                                          .currentTheme
-                                          .profileBorderColor,
-                                ),
-                                Container(
-                                  padding: EdgeInsets.symmetric(
-                                      horizontal: 11.w, vertical: 13.h),
-                                  decoration: BoxDecoration(
-                                      border: Border.all(
-                                    color: Provider.of<ThemeNotifier>(context)
+                      child: Column(
+                        children: [
+                        SizedBox(height: 10.h),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              height: 51.h,
+                              color: Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
+                              child: Row(
+                                children: [
+                                  IconButton(
+                                    icon: Icon(
+                                      Icons.arrow_back,
+                                      color: Provider.of<ThemeNotifier>(context).currentTheme.loginTitleColor,
+                                    ),
+                                    onPressed: () => Navigator.of(context).pop(),
+                                  ),
+                                  Text(
+                                    "PROFILE",
+                                    style: GoogleFonts.robotoMono(
+                                      fontSize: 18.minSp,
+                                      fontWeight: FontWeight.w500,
+                                      color: Provider.of<ThemeNotifier>(context).currentTheme.loginTitleColor,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 0),
+                              child: ChamferedTextWidget(
+                                text: "USER",
+                                fillColor: Provider.of<ThemeNotifier>(context)
+                                    .currentTheme
+                                    .bgColor,
+                                bgColor: Provider.of<ThemeNotifier>(context)
+                                    .currentTheme
+                                    .profileChamferColor,
+                                textColor: Provider.of<ThemeNotifier>(context)
+                                    .currentTheme
+                                    .drawerHeadingColor,
+                                // text: "EEFWEFEW",
+                                borderColor:
+                                    Provider.of<ThemeNotifier>(context)
                                         .currentTheme
                                         .profileBorderColor,
-                                    width: 3.minSp,
-                                  )),
-                                  child: Column(
-                                    children: [
-                                      CustomTextField(
-                                        controller: _nameController,
-                                        iconPath: 'assets/icons/profile2.svg',
-                                        hintText: 'Enter Full Name',
-                                        keyboardType: TextInputType.name,
-                                      ),
-                                      SizedBox(height: 8.h),
-                                      CustomTextField(
-                                        controller: _emailController,
-                                        iconPath: 'assets/icons/mail.svg',
-                                        hintText: 'Enter Email',
-                                        keyboardType:
-                                            TextInputType.emailAddress,
-                                      ),
-                                      SizedBox(height: 8.h),
-                                      CustomTextField(
-                                        controller: _phoneController,
-                                        hintText: 'Enter Phone number',
-                                        keyboardType: TextInputType.phone,
-                                        inputFormatters: [
-                                          FilteringTextInputFormatter
-                                              .digitsOnly,
-                                        ],
-                                        prefixIcon: Container(
-                                          // width: 60.w,
-                                          padding:
-                                              EdgeInsets.only(left: 16.w - 8),
-                                          decoration: const BoxDecoration(
-                                              borderRadius: BorderRadius.only(
-                                                topLeft: Radius.circular(10),
-                                                bottomLeft: Radius.circular(10),
-                                              ),
-                                              color: Colors.transparent),
-                                          // width: 42.w,
-                                          // height: 51.h,
-                                          child: CountryCodePicker2(
-                                            // key: UniqueKey(),
-                                            refreshPhoneCode: refreshPhoneCode,
-                                            dropDownColor:
-                                                Provider.of<ThemeNotifier>(
-                                                        context)
-                                                    .currentTheme
-                                                    .textFieldBGProfile,
-                                            height: 30.78.h,
-                                            decoration: const BoxDecoration(
-                                              color: Colors.transparent,
-                                              borderRadius: BorderRadius.only(
-                                                topLeft: Radius.circular(10),
-                                                bottomLeft: Radius.circular(10),
-                                              ),
+                              ),
+                            ),
+                            Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 0),
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: 11.w, vertical: 13.h),
+                                decoration: BoxDecoration(
+                                    border: Border.all(
+                                  color: Provider.of<ThemeNotifier>(context)
+                                      .currentTheme
+                                      .profileBorderColor,
+                                  width: 3.minSp,
+                                )),
+                                child: Column(
+                                  children: [
+                                    CustomTextField(
+                                      controller: _nameController,
+                                      iconPath: 'assets/icons/profile2.svg',
+                                      hintText: 'Enter Full Name',
+                                      keyboardType: TextInputType.name,
+                                    ),
+                                    SizedBox(height: 8.h),
+                                    CustomTextField(
+                                      controller: _emailController,
+                                      iconPath: 'assets/icons/mail.svg',
+                                      hintText: 'Enter Email',
+                                      keyboardType:
+                                          TextInputType.emailAddress,
+                                    ),
+                                    SizedBox(height: 8.h),
+                                    CustomTextField(
+                                      controller: _phoneController,
+                                      hintText: 'Enter Phone number',
+                                      keyboardType: TextInputType.phone,
+                                      inputFormatters: [
+                                        FilteringTextInputFormatter
+                                            .digitsOnly,
+                                      ],
+                                      prefixIcon: Container(
+                                        // width: 60.w,
+                                        padding:
+                                            EdgeInsets.only(left: 16.w - 8),
+                                        decoration: const BoxDecoration(
+                                            borderRadius: BorderRadius.only(
+                                              topLeft: Radius.circular(10),
+                                              bottomLeft: Radius.circular(10),
                                             ),
-                                            onChanged:
-                                                (CountryCode countryCode) {
-                                              selectedCountryCode = countryCode;
-                                            },
-                                            getPhoneNumberWithoutCountryCode:
-                                                (String phoneNumber) async {
-                                              // print("This is executed");
-                                              await Future.delayed(
-                                                  const Duration(
-                                                      milliseconds: 100));
-                                              _phoneController.text =
-                                                  phoneNumber;
-                                            },
-                                            // isEditable: false,
-                                            initialSelection:
-                                                _phoneController.text,
-                                          ),
-                                        ),
-                                      ),
-                                      SizedBox(height: 8.h),
-                                      Container(
-                                        height: 1.h,
-                                        color:
-                                            Provider.of<ThemeNotifier>(context)
-                                                .currentTheme
-                                                .profileBorderColor,
-                                      ),
-                                      SizedBox(height: 8.h),
-                                      PasswordTextField(
-                                        controller: oldPasswordController,
-                                        hint: "Enter current password",
-                                      ),
-                                      SizedBox(height: 8.h),
-                                      PasswordTextField(
-                                        controller: newPasswordController,
-                                        hint: "Enter new password",
-                                      ),
-                                      SizedBox(height: 8.h),
-                                      PasswordTextField(
-                                        controller:
-                                            confirmNewPasswordController,
-                                        hint: "Confirm new password",
-                                      ),
-                                      SizedBox(height: 16.h),
-                                      CustomButton(
-                                        text: "SUBMIT",
-                                        onPressed: () async {
-                                          FocusScope.of(context).unfocus();
-      
-                                          try {
-                                            if (kDebugMode) {
-                                              print("Checking all text fields");
-                                            }
-      
-                                            checkAllTextFields();
-                                          } catch (e) {
-                                            if (kDebugMode) {
-                                              print(
-                                                  "Error in checking all text fields $e");
-                                            }
-                                            CustomAlert
-                                                .showCustomScaffoldMessenger(
-                                                    context,
-                                                    e.toString(),
-                                                    AlertType.error);
-                                            return;
-                                          }
-                                          LoaderUtility.showLoader(
-                                                  context,
-                                                  LoginPostRequests.updateInfo(
-                                                      oldPasswordController
-                                                          .text,
-                                                      _nameController.text,
-                                                      emailChanged()
-                                                          ? _emailController
-                                                              .text
-                                                          : '',
-                                                      phoneChanged()
-                                                          ? getPhoneNumberFull()
-                                                          : '',
-                                                      newPasswordController
-                                                          .text))
-                                              .then((s) async {
-                                            clearPasswords();
-      
-                                            updateProfile(context);
-                                          }).catchError((e) {
-                                            CustomAlert
-                                                .showCustomScaffoldMessenger(
-                                                    context,
-                                                    e.toString(),
-                                                    AlertType.error);
-                                          });
-                                        },
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 16),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                ChamferedTextWidget(
-                                  text: "AUTHENTICATION",
-                                  fillColor: Provider.of<ThemeNotifier>(context)
-                                      .currentTheme
-                                      .bgColor,
-                                  bgColor: Provider.of<ThemeNotifier>(context)
-                                      .currentTheme
-                                      .profileChamferColor,
-                                  textColor: Provider.of<ThemeNotifier>(context)
-                                      .currentTheme
-                                      .drawerHeadingColor,
-                                  // text: "EEFWEFEW",
-                                  borderColor:
-                                      Provider.of<ThemeNotifier>(context)
-                                          .currentTheme
-                                          .profileBorderColor,
-                                ),
-                                AuthenticationWidget(
-                                  bottomOpen: true,
-                                ),
-                                BiometricWidget(
-                                  topOpen: true,
-                                ),
-                              ],
-                            ),
-                            SizedBox(
-                              height: 16.h,
-                            ),
-                            // Column(
-                            //   crossAxisAlignment: CrossAxisAlignment.start,
-                            //   children: [
-                            //     ChamferedTextWidget(
-                            //       text: "ADD PROJECT",
-                            //       fillColor: Provider.of<ThemeNotifier>(context)
-                            //           .currentTheme
-                            //           .bgColor,
-                            //       bgColor: Provider.of<ThemeNotifier>(context)
-                            //           .currentTheme
-                            //           .profileChamferColor,
-                            //       textColor: Provider.of<ThemeNotifier>(context)
-                            //           .currentTheme
-                            //           .drawerHeadingColor,
-                            //       // text: "EEFWEFEW",
-                            //       borderColor:
-                            //           Provider.of<ThemeNotifier>(context)
-                            //               .currentTheme
-                            //               .profileBorderColor,
-                            //     ),
-                            //     Container(
-                            //         padding: EdgeInsets.symmetric(
-                            //             horizontal: 11.w, vertical: 13.h),
-                            //         decoration: BoxDecoration(
-                            //             border: Border.all(
-                            //           color: Provider.of<ThemeNotifier>(context)
-                            //               .currentTheme
-                            //               .profileBorderColor,
-                            //           width: 3.minSp,
-                            //         )),
-                            //         child: Column(
-                            //           children: [
-                            //             CustomTextField(
-                            //               controller: _activationCodeController,
-                            //               hintText: 'Enter activation code',
-                            //               keyboardType: TextInputType.text,
-                            //               prefixIcon: Padding(
-                            //                   padding: EdgeInsets.symmetric(
-                            //                       horizontal: 16.w),
-                            //                   child: Icon(
-                            //                     Icons.key,
-                            //                     color:
-                            //                         Provider.of<ThemeNotifier>(
-                            //                                 context)
-                            //                             .currentTheme
-                            //                             .textfieldHintColor,
-                            //                   )),
-                            //               // suffixIcon: GestureDetector(
-                            //               //   //clipboard paste
-                            //               //     onTap: () {
-                            //               //       FlutterClipboard.paste().then((value) {
-                            //               //         String code = value.toString().split("=").last;
-                            //               //         _activationCodeController.text = code;
-                            //               //       });
-                            //               //     },
-                            //               //     child: Icon(
-                            //               //       Icons.content_paste_go_outlined,
-                            //               //       color: Provider.of<ThemeNotifier>(context)
-                            //               //           .currentTheme
-                            //               //           .textfieldHintColor,
-                            //               //     )),
-                            //             ),
-                            //             SizedBox(height: 16.h),
-                            //             CustomButton(
-                            //               text: "SUBMIT",
-                            //               onPressed: () async {
-                            //                 FocusScope.of(context).unfocus();
-      
-                            //                 if (_activationCodeController
-                            //                     .text.isEmpty) {
-                            //                   CustomAlert
-                            //                       .showCustomScaffoldMessenger(
-                            //                           context,
-                            //                           "Activation code cannot be empty",
-                            //                           AlertType.error);
-                            //                   return;
-                            //                 }
-      
-                            //                 LoaderUtility.showLoader(
-                            //                         context,
-                            //                         LoginPostRequests.addProject(
-                            //                             _activationCodeController
-                            //                                 .text))
-                            //                     .then((s) async {
-                            //                   BlocProvider.of<DashboardBloc>(
-                            //                           context,
-                            //                           listen: false)
-                            //                       .checkAndAddProject(s);
-                            //                   _activationCodeController.clear();
-                            //                 }).catchError((e) {
-                            //                   CustomAlert
-                            //                       .showCustomScaffoldMessenger(
-                            //                           context,
-                            //                           e.toString(),
-                            //                           AlertType.error);
-                            //                 });
-                            //               },
-                            //             ),
-                            //           ],
-                            //         )),
-                            //   ],
-                            // ),
-                            const SizedBox(
-                              height: 16,
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                ChamferedTextWidget(
-                                  text: "LOGOUT",
-                                  fillColor: Provider.of<ThemeNotifier>(context)
-                                      .currentTheme
-                                      .bgColor,
-                                  bgColor: Provider.of<ThemeNotifier>(context)
-                                      .currentTheme
-                                      .profileChamferColor,
-                                  textColor: Provider.of<ThemeNotifier>(context)
-                                      .currentTheme
-                                      .drawerHeadingColor,
-                                  // text: "EEFWEFEW",
-                                  borderColor:
-                                      Provider.of<ThemeNotifier>(context)
-                                          .currentTheme
-                                          .profileBorderColor,
-                                ),
-                                Container(
-                                    padding: EdgeInsets.symmetric(
-                                        horizontal: 11.w, vertical: 13.h),
-                                    decoration: BoxDecoration(
-                                        border: Border.all(
-                                      color: Provider.of<ThemeNotifier>(context)
-                                          .currentTheme
-                                          .profileBorderColor,
-                                      width: 3.minSp,
-                                    )),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Padding(
-                                          padding: EdgeInsets.only(left: 8.w),
-                                          child: Text(
-                                            "Log out from this app",
-                                            style: GoogleFonts.roboto(
-                                              fontSize:
-                                                  ThemeNotifier.medium.minSp,
-                                              color: Provider.of<ThemeNotifier>(
+                                            color: Colors.transparent),
+                                        // width: 42.w,
+                                        // height: 51.h,
+                                        child: CountryCodePicker2(
+                                          // key: UniqueKey(),
+                                          refreshPhoneCode: refreshPhoneCode,
+                                          dropDownColor:
+                                              Provider.of<ThemeNotifier>(
                                                       context)
                                                   .currentTheme
-                                                  .basicAdvanceTextColor,
+                                                  .textFieldBGProfile,
+                                          height: 30.78.h,
+                                          decoration: const BoxDecoration(
+                                            color: Colors.transparent,
+                                            borderRadius: BorderRadius.only(
+                                              topLeft: Radius.circular(10),
+                                              bottomLeft: Radius.circular(10),
                                             ),
                                           ),
-                                        ),
-                                        CustomButton(
-                                          text: "LOGOUT",
-                                          dynamicWidth: true,
-                                          // width: 154.w,
-                                          onPressed: () async {
-                                            LoaderUtility.showLoader(context,
-                                                    NudronRandomStuff.logout())
-                                                .then((s) {
-                                              CustomAlert
-                                                  .showCustomScaffoldMessenger(
-                                                      context,
-                                                      "Logged out successfully!",
-                                                      AlertType.success);
-                                            }).catchError((e) {
-                                              CustomAlert
-                                                  .showCustomScaffoldMessenger(
-                                                      context,
-                                                      e.toString(),
-                                                      AlertType.error);
-                                            });
+                                          onChanged:
+                                              (CountryCode countryCode) {
+                                            selectedCountryCode = countryCode;
                                           },
-                                          isRed: true,
+                                          getPhoneNumberWithoutCountryCode:
+                                              (String phoneNumber) async {
+                                            // print("This is executed");
+                                            await Future.delayed(
+                                                const Duration(
+                                                    milliseconds: 100));
+                                            _phoneController.text =
+                                                phoneNumber;
+                                          },
+                                          // isEditable: false,
+                                          initialSelection:
+                                              _phoneController.text,
                                         ),
-                                      ],
-                                    )),
-      
-                                // const MenuBarContainer(
-                                //     "Global Logout", double.infinity, 36.19),
-                              ],
-                            ),
-                            const SizedBox(
-                              height: 16,
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                ChamferedTextWidget(
-                                  text: "ACTIVE SESSIONS",
-                                  fillColor: Provider.of<ThemeNotifier>(context)
-                                      .currentTheme
-                                      .bgColor,
-                                  bgColor: Provider.of<ThemeNotifier>(context)
-                                      .currentTheme
-                                      .profileChamferColor,
-                                  textColor: Provider.of<ThemeNotifier>(context)
-                                      .currentTheme
-                                      .drawerHeadingColor,
-                                  // text: "EEFWEFEW",
-                                  borderColor:
-                                      Provider.of<ThemeNotifier>(context)
-                                          .currentTheme
-                                          .profileBorderColor,
+                                      ),
+                                    ),
+                                    SizedBox(height: 8.h),
+                                    Container(
+                                      height: 1.h,
+                                      color:
+                                          Provider.of<ThemeNotifier>(context)
+                                              .currentTheme
+                                              .profileBorderColor,
+                                    ),
+                                    SizedBox(height: 8.h),
+                                    PasswordTextField(
+                                      controller: oldPasswordController,
+                                      hint: "Enter current password",
+                                    ),
+                                    SizedBox(height: 8.h),
+                                    PasswordTextField(
+                                      controller: newPasswordController,
+                                      hint: "Enter new password",
+                                    ),
+                                    SizedBox(height: 8.h),
+                                    PasswordTextField(
+                                      controller:
+                                          confirmNewPasswordController,
+                                      hint: "Confirm new password",
+                                    ),
+                                    SizedBox(height: 16.h),
+                                    CustomButton(
+                                      text: "SUBMIT",
+                                      onPressed: () async {
+                                        FocusScope.of(context).unfocus();
+
+                                        try {
+                                          if (kDebugMode) {
+                                            print("Checking all text fields");
+                                          }
+
+                                          checkAllTextFields();
+                                        } catch (e) {
+                                          if (kDebugMode) {
+                                            print(
+                                                "Error in checking all text fields $e");
+                                          }
+                                          CustomAlert
+                                              .showCustomScaffoldMessenger(
+                                                  context,
+                                                  e.toString(),
+                                                  AlertType.error);
+                                          return;
+                                        }
+                                        LoaderUtility.showLoader(
+                                                context,
+                                                LoginPostRequests.updateInfo(
+                                                    oldPasswordController
+                                                        .text,
+                                                    _nameController.text,
+                                                    emailChanged()
+                                                        ? _emailController
+                                                            .text
+                                                        : '',
+                                                    phoneChanged()
+                                                        ? getPhoneNumberFull()
+                                                        : '',
+                                                    newPasswordController
+                                                        .text))
+                                            .then((s) async {
+                                          clearPasswords();
+
+                                          updateProfile(context);
+                                        }).catchError((e) {
+                                          CustomAlert
+                                              .showCustomScaffoldMessenger(
+                                                  context,
+                                                  e.toString(),
+                                                  AlertType.error);
+                                        });
+                                      },
+                                    ),
+                                  ],
                                 ),
-                                Container(
-                                    padding: EdgeInsets.symmetric(
-                                        horizontal: 11.w, vertical: 13.h),
-                                    decoration: BoxDecoration(
-                                        border: Border.all(
-                                      color: Provider.of<ThemeNotifier>(context)
-                                          .currentTheme
-                                          .profileBorderColor,
-                                      width: 3.minSp,
-                                    )),
-                                    child: Padding(
-                                      padding: EdgeInsets.only(left: 8.w),
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
+                              ),
+                            ),
+                          ],
+                        ),
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 0),
+                          child: Column(
+                            children: [
+                              SizedBox(height: 20.h),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  ChamferedTextWidget(
+                                    text: "AUTHENTICATION",
+                                    fillColor: Provider.of<ThemeNotifier>(context)
+                                        .currentTheme
+                                        .bgColor,
+                                    bgColor: Provider.of<ThemeNotifier>(context)
+                                        .currentTheme
+                                        .profileChamferColor,
+                                    textColor: Provider.of<ThemeNotifier>(context)
+                                        .currentTheme
+                                        .drawerHeadingColor,
+                                    // text: "EEFWEFEW",
+                                    borderColor:
+                                        Provider.of<ThemeNotifier>(context)
+                                            .currentTheme
+                                            .profileBorderColor,
+                                  ),
+                                  AuthenticationWidget(
+                                    bottomOpen: true,
+                                  ),
+                                  BiometricWidget(
+                                    topOpen: true,
+                                  ),
+                                ],
+                              ),
+                              SizedBox(
+                                height: 16.h,
+                              ),
+                              SizedBox(
+                                height: 16,
+                              ),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  ChamferedTextWidget(
+                                    text: "LOGOUT",
+                                    fillColor: Provider.of<ThemeNotifier>(context)
+                                        .currentTheme
+                                        .bgColor,
+                                    bgColor: Provider.of<ThemeNotifier>(context)
+                                        .currentTheme
+                                        .profileChamferColor,
+                                    textColor: Provider.of<ThemeNotifier>(context)
+                                        .currentTheme
+                                        .drawerHeadingColor,
+                                    // text: "EEFWEFEW",
+                                    borderColor:
+                                        Provider.of<ThemeNotifier>(context)
+                                            .currentTheme
+                                            .profileBorderColor,
+                                  ),
+                                  Container(
+                                      padding: EdgeInsets.symmetric(
+                                          horizontal: 11.w, vertical: 13.h),
+                                      decoration: BoxDecoration(
+                                          border: Border.all(
+                                        color: Provider.of<ThemeNotifier>(context)
+                                            .currentTheme
+                                            .profileBorderColor,
+                                        width: 3.minSp,
+                                      )),
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
                                         children: [
-                                          ActiveDevices(key: UniqueKey()),
-                                          SizedBox(height: 16.h),
-                                          Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Text(
-                                                "Log out from all devices",
-                                                style: GoogleFonts.roboto(
-                                                  fontSize: ThemeNotifier
-                                                      .medium.minSp,
-                                                  color: Provider.of<
-                                                              ThemeNotifier>(
-                                                          context)
-                                                      .currentTheme
-                                                      .basicAdvanceTextColor,
-                                                ),
+                                          Padding(
+                                            padding: EdgeInsets.only(left: 8.w),
+                                            child: Text(
+                                              "Log out from this app",
+                                              style: GoogleFonts.roboto(
+                                                fontSize:
+                                                    ThemeNotifier.medium.minSp,
+                                                color: Provider.of<ThemeNotifier>(
+                                                        context)
+                                                    .currentTheme
+                                                    .basicAdvanceTextColor,
                                               ),
-                                              CustomButton(
-                                                text: "GLOBAL LOGOUT",
-                                                dynamicWidth: true,
-                                                // width: 154.w,
-                                                onPressed: () async {
-                                                  LoaderUtility.showLoader(
-                                                          context,
-                                                          LoginPostRequests
-                                                              .globalLogout())
-                                                      .then((s) {
-                                                    CustomAlert
-                                                        .showCustomScaffoldMessenger(
-                                                            context,
-                                                            "Logged out of all devices",
-                                                            AlertType.success);
-                                                  }).catchError((e) {
-                                                    CustomAlert
-                                                        .showCustomScaffoldMessenger(
-                                                            context,
-                                                            e.toString(),
-                                                            AlertType.error);
-                                                  });
-                                                },
-                                                isRed: true,
-                                              ),
-                                            ],
+                                            ),
+                                          ),
+                                          CustomButton(
+                                            text: "LOGOUT",
+                                            dynamicWidth: true,
+                                            // width: 154.w,
+                                            onPressed: () async {
+                                              LoaderUtility.showLoader(context,
+                                                      NudronRandomStuff.logout())
+                                                  .then((s) {
+                                                CustomAlert
+                                                    .showCustomScaffoldMessenger(
+                                                        context,
+                                                        "Logged out successfully!",
+                                                        AlertType.success);
+                                              }).catchError((e) {
+                                                CustomAlert
+                                                    .showCustomScaffoldMessenger(
+                                                        context,
+                                                        e.toString(),
+                                                        AlertType.error);
+                                              });
+                                            },
+                                            isRed: true,
                                           ),
                                         ],
-                                      ),
-                                    )),
-      
-                                // const MenuBarContainer(
-                                //     "Global Logout", double.infinity, 36.19),
-                              ],
-                            ),
-                            const SizedBox(
-                              height: 16,
-                            ),
-                          ])),
+                                      )),
+
+                                  // const MenuBarContainer(
+                                  //     "Global Logout", double.infinity, 36.19),
+                                ],
+                              ),
+                              SizedBox(
+                                height: 16.h,
+                              ),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  ChamferedTextWidget(
+                                    text: "ACTIVE SESSIONS",
+                                    fillColor: Provider.of<ThemeNotifier>(context)
+                                        .currentTheme
+                                        .bgColor,
+                                    bgColor: Provider.of<ThemeNotifier>(context)
+                                        .currentTheme
+                                        .profileChamferColor,
+                                    textColor: Provider.of<ThemeNotifier>(context)
+                                        .currentTheme
+                                        .drawerHeadingColor,
+                                    // text: "EEFWEFEW",
+                                    borderColor:
+                                        Provider.of<ThemeNotifier>(context)
+                                            .currentTheme
+                                            .profileBorderColor,
+                                  ),
+                                  Container(
+                                      padding: EdgeInsets.symmetric(
+                                          horizontal: 11.w, vertical: 13.h),
+                                      decoration: BoxDecoration(
+                                          border: Border.all(
+                                        color: Provider.of<ThemeNotifier>(context)
+                                            .currentTheme
+                                            .profileBorderColor,
+                                        width: 3.minSp,
+                                      )),
+                                      child: Padding(
+                                        padding: EdgeInsets.only(left: 8.w),
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            ActiveDevices(key: UniqueKey()),
+                                            SizedBox(height: 16.h),
+                                            Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.spaceBetween,
+                                              children: [
+                                                Text(
+                                                  "Log out from all devices",
+                                                  style: GoogleFonts.roboto(
+                                                    fontSize: ThemeNotifier
+                                                        .medium.minSp,
+                                                    color: Provider.of<
+                                                                ThemeNotifier>(
+                                                            context)
+                                                        .currentTheme
+                                                        .basicAdvanceTextColor,
+                                                  ),
+                                                ),
+                                                CustomButton(
+                                                  text: "GLOBAL LOGOUT",
+                                                  dynamicWidth: true,
+                                                  // width: 154.w,
+                                                  onPressed: () async {
+                                                    LoaderUtility.showLoader(
+                                                            context,
+                                                            LoginPostRequests
+                                                                .globalLogout())
+                                                        .then((s) {
+                                                      CustomAlert
+                                                          .showCustomScaffoldMessenger(
+                                                              context,
+                                                              "Logged out of all devices",
+                                                              AlertType.success);
+                                                    }).catchError((e) {
+                                                      CustomAlert
+                                                          .showCustomScaffoldMessenger(
+                                                              context,
+                                                              e.toString(),
+                                                              AlertType.error);
+                                                    });
+                                                  },
+                                                  isRed: true,
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
+                                      )),
+
+                                  // const MenuBarContainer(
+                                  //     "Global Logout", double.infinity, 36.19),
+                                ],
+                              ),
+                              SizedBox(
+                                height: 16.h,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ]),
                     ),
                   ),
                 ),

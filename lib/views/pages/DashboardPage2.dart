@@ -188,12 +188,7 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
           value: dashboardBloc,
           child: SafeArea(
             child: Scaffold(
-              appBar: CustomAppBar(
-                choiceAction: (value) {
-                  Navigator.of(context).pop();
-                },
-                isProfile: true,
-              ),
+              
               body: ProfileDrawer(),
             ),
           ),

@@ -44,7 +44,7 @@ class _CustomAppBarState extends State<CustomAppBar> {
           child: Column(
             children: [
               Container(
-                height: 49.h,
+                height: 50.h,
                 color: Provider.of<ThemeNotifier>(context).currentTheme.bgColor,
                 child: Container(
                   child: Row(
