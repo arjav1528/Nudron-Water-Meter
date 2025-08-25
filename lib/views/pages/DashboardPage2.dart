@@ -171,29 +171,32 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
     // );
   }
 
-  void showProfileDrawer(BuildContext context) {
-    // Check if user is logged in
-    if (!LoginPostRequests.isLoggedIn) {
-      // User is not logged in, don't show profile
-      return;
-    }
-    
-    // Get the current DashboardBloc instance
+  void showProfileDrawer(BuildContext context) async {
+    if (!LoginPostRequests.isLoggedIn) return;
+
     final dashboardBloc = BlocProvider.of<DashboardBloc>(context);
-    
-    // Use Navigator to push a full-screen profile page
+
+    // Preload user info before navigation for instant rendering
+    await dashboardBloc.initUserInfo();
+
     Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => BlocProvider.value(
-          value: dashboardBloc,
-          child: SafeArea(
-            child: Scaffold(
-              
-              body: ProfileDrawer(),
+      PageRouteBuilder(
+        transitionDuration: Duration(milliseconds: 350),
+        pageBuilder: (context, animation, secondaryAnimation) {
+          return FadeTransition(
+            opacity: animation,
+            child: BlocProvider.value(
+              value: dashboardBloc,
+              child: SafeArea(
+                child: Scaffold(
+                  body: ProfileDrawer(),
+                ),
+              ),
             ),
-          ),
+          );
+        },
       ),
-    ));
+    );
   }
 
   @override

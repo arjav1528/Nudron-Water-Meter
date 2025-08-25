@@ -186,7 +186,7 @@ class _CustomDateRangePickerState extends State<CustomDateRangePicker> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        PolygonContainer(text: "SELECT RANGE"),
+                        PolygonContainer(text: "SELECT MONTH RANGE"),
                         Padding(
                           padding: EdgeInsets.only(top: 5.h, right: 20.w),
                           child: InkWell(
