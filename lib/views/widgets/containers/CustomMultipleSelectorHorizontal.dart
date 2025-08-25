@@ -224,12 +224,11 @@ class _CustomMultipleSelectorHorizontalState
   }
 
   List<BreadCrumbItem> _buildBreadcrumbItems(
-      BuildContext context, DashboardBloc dashboardBloc) {
-    List<BreadCrumbItem> breadcrumbItems = [];
-
+    BuildContext context, DashboardBloc dashboardBloc) {
     final selectedFilters = dashboardBloc.currentFilters;
 
-    // Skip the first filter (project) and display only building > floor > device
+    List<BreadCrumbItem> breadcrumbItems = [];
+
     for (int index = 1; index < selectedFilters.length; index++) {
       final filter = selectedFilters[index];
       if (filter != null && filter.isNotEmpty) {
@@ -249,25 +248,31 @@ class _CustomMultipleSelectorHorizontalState
       }
     }
 
-    // If nothing is selected, show a placeholder
-    if (breadcrumbItems.isEmpty) {
-      breadcrumbItems.add(
-        BreadCrumbItem(
-          content: Text(
-            "SELECT BUILDING/FLOOR/DEVICE",
-            style: GoogleFonts.robotoMono(
-              fontSize: ThemeNotifier.small.minSp,
-              color: Provider.of<ThemeNotifier>(context)
-                  .currentTheme
-                  .basicAdvanceTextColor,
+    if (breadcrumbItems.isEmpty &&
+        dashboardBloc.filterData?.nestedLevels != null) {
+      final buildings =
+          dashboardBloc.filterData!.nestedLevels.keys.toList().cast<String>();
+      if (buildings.isNotEmpty) {
+        breadcrumbItems.add(
+          BreadCrumbItem(
+            content: Text(
+              buildings.first.toUpperCase(),
+              style: GoogleFonts.robotoMono(
+                fontSize: ThemeNotifier.small.minSp,
+                color: Provider.of<ThemeNotifier>(context)
+                    .currentTheme
+                    .basicAdvanceTextColor,
+              ),
             ),
           ),
-        ),
-      );
+        );
+      }
     }
 
     return breadcrumbItems;
   }
+
+
 }
 
 class DropdownContent extends StatefulWidget {
@@ -303,15 +308,14 @@ class _DropdownContentState extends State<DropdownContent> {
 
   void _initializeData() {
     levels = ['Project', ...?dashboardBloc.filterData?.levels];
-    selectedFilters = List.filled(levels.length, null);
 
-    // Load from Bloc's current filters
-    for (int i = 0; i < levels.length; i++) {
-      selectedFilters[i] = dashboardBloc.currentFilters.elementAtOrNull(i);
-    }
+    selectedFilters = List.generate(levels.length, (i) {
+      return dashboardBloc.currentFilters.elementAtOrNull(i);
+    });
 
     filterData = dashboardBloc.filterData;
   }
+
   
 
 
@@ -545,44 +549,35 @@ class _CustomMultipleSelectorHorizontal2State
 
   // Mocking the breadcrumb items
   List<BreadCrumbItem> _buildBreadcrumbItems(
-      BuildContext context, DashboardBloc dashboardBloc) {
-    List<BreadCrumbItem> breadcrumbItems = [];
-
+    BuildContext context, DashboardBloc dashboardBloc) {
     final selectedFilters = dashboardBloc.currentFilters;
 
-    // Simple check to populate breadcrumbs
-    if (selectedFilters.isEmpty) {
-      breadcrumbItems.add(
+    if (selectedFilters.isEmpty || selectedFilters.every((f) => f == null)) {
+      return [
         BreadCrumbItem(
           content: Text(
-            "SELECT PROJECT",
-            style: TextStyle(
-              fontSize: 12, // Adjust font size as needed
-              color: Provider.of<ThemeNotifier>(context)
-                  .currentTheme
-                  .basicAdvanceTextColor,
+            "NO FILTER SELECTED",
+            style: GoogleFonts.robotoMono(
+              fontSize: ThemeNotifier.small.minSp,
+              color: Provider.of<ThemeNotifier>(context).currentTheme.basicAdvanceTextColor,
             ),
           ),
         ),
-      );
-    } else {
-      for (var filter in selectedFilters) {
-        breadcrumbItems.add(
-          BreadCrumbItem(
-            content: Text(
-              filter.toUpperCase(),
-              style: TextStyle(
-                fontSize: 12, // Adjust font size as needed
-                color: Provider.of<ThemeNotifier>(context)
-                    .currentTheme
-                    .basicAdvanceTextColor,
-              ),
-            ),
-          ),
-        );
-      }
+      ];
     }
 
-    return breadcrumbItems;
+    return selectedFilters
+        .where((f) => f != null && f!.isNotEmpty)
+        .map((f) => BreadCrumbItem(
+              content: Text(
+                f!.toUpperCase(),
+                style: GoogleFonts.robotoMono(
+                  fontSize: ThemeNotifier.small.minSp,
+                  color: Provider.of<ThemeNotifier>(context).currentTheme.basicAdvanceTextColor,
+                ),
+              ),
+            ))
+        .toList();
   }
+
 }
