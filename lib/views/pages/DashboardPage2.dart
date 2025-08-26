@@ -177,7 +177,6 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
     final dashboardBloc = BlocProvider.of<DashboardBloc>(context);
 
     // Preload user info before navigation for instant rendering
-    await dashboardBloc.initUserInfo();
 
     Navigator.of(context).push(
       PageRouteBuilder(

@@ -113,10 +113,9 @@ class _CustomAppBarState extends State<CustomAppBar> {
                                     bottom: (51.h - 28.minSp) / 2,
                                     left: 11.w,
                                   ),
-                                  child: Image.asset(
-                                    "assets/icons/themetoggle.png",
-                                    width: 28.minSp,
-                                    height: 28.minSp,
+                                  child: Icon(
+                                    Icons.contrast,
+                                    size: 28.minSp,
                                     color: Provider.of<ThemeNotifier>(context)
                                         .currentTheme
                                         .loginTitleColor,
@@ -124,7 +123,7 @@ class _CustomAppBarState extends State<CustomAppBar> {
                                 ),
                               ),
                             ),
-                            // Profile button - only show when logged in
+                            
                             if (isUserLoggedIn)
                               Material(
                                 color:Colors.transparent,
@@ -156,11 +155,12 @@ class _CustomAppBarState extends State<CustomAppBar> {
                                       width: 28.minSp,
                                       height: 28.minSp,
                                       color: widget.isProfile
-                                          ? Colors.blue
+                                          ? CommonColors.blue2
                                           : Provider.of<ThemeNotifier>(context)
                                               .currentTheme
-                                              .iconColor,
-                                    ),
+                                              .loginTitleColor,
+                                    ),  
+                                    
                                   ),
                                 ),
                               ),

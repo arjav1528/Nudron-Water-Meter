@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import 'package:date_picker_plus/date_picker_plus.dart';
 import 'package:water_metering/utils/pok.dart';
+import 'package:water_metering/views/table/fields/ChamferedTextWidget.dart';
 import 'package:water_metering/views/widgets/containers/DialogHeader.dart';
 import '../../../bloc/dashboardBloc/dashboardBloc.dart';
 import '../../../theme/theme2.dart';
@@ -87,11 +88,11 @@ class _CustomDateRangePickerState extends State<CustomDateRangePicker> {
                     ),
                   ),
                   Icon(
-                    Icons.calendar_today,
+                    Icons.calendar_month,
                     color: Provider.of<ThemeNotifier>(context)
                         .currentTheme
                         .basicAdvanceTextColor,
-                    size: 20.minSp,
+                    size: 30.minSp,
                   ),
                 ],
               ),
@@ -149,58 +150,54 @@ class _CustomDateRangePickerState extends State<CustomDateRangePicker> {
 
       final themeNotifier = Provider.of<ThemeNotifier>(context, listen: false);
       final currentTheme = themeNotifier.currentTheme;
+      final barrierColor = Provider.of<ThemeNotifier>(context, listen: false).currentTheme.dialogBG;
 
       final DateTimeRange? pickedRange = await showDialog<DateTimeRange>(
         context: context,
-        barrierColor: Colors.black.withOpacity(0.6),
         builder: (BuildContext context) {
           return Dialog(
-            backgroundColor: Colors.transparent,
+            backgroundColor: currentTheme.dialogBG,
             elevation: 0,
             child: Container(
-              height: 520.h,
+              height: 521.h,
               decoration: BoxDecoration(
-                color: currentTheme.dropDownColor,
+                color: currentTheme.dialogBG, // Match BillingFormula dialog BG
                 border: Border.all(
-                  color: currentTheme.profileBorderColor,
-                  width: 2,
+                  color: currentTheme.gridLineColor, // Match BillingFormula border color
+                  width: 3.minSp, // Match BillingFormula border width
                 ),
-                 
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
-                    blurRadius: 10.r,
-                    offset: Offset(0, 4.h),
-                  ),
-                ],
+                // Remove or comment out the boxShadow if you want it to look exactly like BillingFormula
+                // boxShadow: [
+                //   BoxShadow(
+                //     color: currentTheme.profileBorderColor,
+                //     blurRadius: 10.r,
+                //     offset: Offset(0, 4.h),
+                //   ),
+                // ],
               ),
               child: Column(
                 children: [
                   // Custom Header
                   Container(
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      
-                    ),
+                    // color: Colors.green,
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        PolygonContainer(text: "SELECT MONTH RANGE"),
-                        Padding(
-                          padding: EdgeInsets.only(top: 5.h, right: 20.w),
-                          child: InkWell(
-                            onTap: () => Navigator.of(context).pop(),
-                            borderRadius: BorderRadius.circular(20.r),
-                            child: Container(
-                              padding: EdgeInsets.all(4.w),
-                              child: Icon(
-                                Icons.close,
-                                color: currentTheme.iconColor,
-                                size: 30.sp,
-                              ),
-                            ),
-                          ),
+                        ChamferedTextWidget2(
+                          text: "SELECT MONTH RANGE",
+                          borderColor: Provider.of<ThemeNotifier>(context)
+                              .currentTheme
+                              .gridLineColor,
+                        ),
+                        IconButton(
+                          icon: Icon(Icons.close,
+                              color: Provider.of<ThemeNotifier>(context)
+                                  .currentTheme
+                                  .gridLineColor),
+                          onPressed: () {
+                            Navigator.of(context).pop();
+                          },
                         ),
                       ],
                     ),

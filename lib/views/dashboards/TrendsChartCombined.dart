@@ -56,7 +56,7 @@ class _TrendsChartCombinedState extends State<TrendsChartCombined> {
               child: Row(
                 children: [
                   SvgPicture.asset('assets/icons/project.svg',
-                    color: Color(0xFF14414e),
+                    color: Provider.of<ThemeNotifier>(context).currentTheme.basicAdvanceTextColor,
                     height: 30.h,
                   ),
                   SizedBox(width: 8.w),

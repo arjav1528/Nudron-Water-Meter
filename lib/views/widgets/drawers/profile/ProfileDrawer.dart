@@ -211,7 +211,6 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                           .bgColor,
                       child: Column(
                         children: [
-                        SizedBox(height: 10.h),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [

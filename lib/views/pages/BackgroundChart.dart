@@ -70,10 +70,17 @@ class _BackgroundChartState extends State<BackgroundChart> {
                       bottom: (51.h - 28.minSp) / 2,
                       left: 11.w,
                     ),
-                    child: Image.asset(
-                      "assets/icons/themetoggle.png",
-                      width: 28.minSp,
-                      height: 28.minSp,
+                    // child: Image.asset(
+                    //   "assets/icons/themetoggle.png",
+                    //   width: 28.minSp,
+                    //   height: 28.minSp,
+                    //   color: Provider.of<ThemeNotifier>(context)
+                    //       .currentTheme
+                    //       .loginTitleColor,
+                    // ),
+                    child: Icon(
+                      Icons.contrast,
+                      size: 28.minSp,
                       color: Provider.of<ThemeNotifier>(context)
                           .currentTheme
                           .loginTitleColor,

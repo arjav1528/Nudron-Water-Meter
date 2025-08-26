@@ -8,6 +8,7 @@ import 'package:water_metering/bloc/dashboardBloc/dashboardBloc.dart';
 import 'package:water_metering/bloc/dashboardBloc/dashboardState.dart';
 import 'package:water_metering/theme/theme2.dart';
 import 'package:water_metering/utils/loader.dart';
+import 'package:water_metering/views/table/fields/ChamferedTextWidget.dart';
 import 'package:water_metering/views/widgets/containers/customButton.dart';
 import 'package:water_metering/views/widgets/containers/CustomDropDown.dart';
 import 'package:water_metering/utils/alert_message.dart';
@@ -101,123 +102,140 @@ class _ProjectSelectionPageState extends State<ProjectSelectionPage> {
     showDialog(
       context: context,
       builder: (context) {
+        final currentTheme = Provider.of<ThemeNotifier>(context, listen: false).currentTheme;
         return Dialog(
-          backgroundColor: Provider.of<ThemeNotifier>(context).currentTheme.dialogBG,
-          shape: RoundedRectangleBorder(
-            side: BorderSide(
-              color: Provider.of<ThemeNotifier>(context).currentTheme.profileBorderColor,
-              width: 1,
-            ),
-          ),
-          child: Padding(
-            padding: EdgeInsets.only(bottom: 24.h),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: EdgeInsets.only(right: 12.w, bottom: 24.h),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: EdgeInsets.only(left: 1.w, top: 1.h),
-                        child: PolygonContainer(text: "ADD PROJECT"),
-                      ),
-                      IconButton(
-                        icon: Icon(Icons.close),
-                        color: Provider.of<ThemeNotifier>(context).currentTheme.iconColor,
-                        onPressed: () {
-                          Navigator.of(context).pop();
-                        },
-                      ),
-                    ],
-                  ),
+          backgroundColor: currentTheme.dialogBG,
+            elevation: 0,
+          child: Container(
+            decoration: BoxDecoration(
+                color: currentTheme.dialogBG, // Match BillingFormula dialog BG
+                border: Border.all(
+                  color: currentTheme.gridLineColor, // Match BillingFormula border color
+                  width: 3.minSp, // Match BillingFormula border width
                 ),
-                SizedBox(height: 16.h),
-                Padding(
-                  padding: EdgeInsets.only(left: 24.w,right: 24.w),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      border: Border.all(
-                        color: Provider.of<ThemeNotifier>(context).currentTheme.profileBorderColor,
+                // Remove or comment out the boxShadow if you want it to look exactly like BillingFormula
+                // boxShadow: [
+                //   BoxShadow(
+                //     color: currentTheme.profileBorderColor,
+                //     blurRadius: 10.r,
+                //     offset: Offset(0, 4.h),
+                //   ),
+                // ],
+              ),
+            child: Padding(
+              padding: EdgeInsets.only(bottom: 24.h),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                      // color: Colors.green,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          ChamferedTextWidget2(
+                            text: "SELECT PROJECT",
+                            borderColor: Provider.of<ThemeNotifier>(context)
+                                .currentTheme
+                                .gridLineColor,
+                          ),
+                          IconButton(
+                            icon: Icon(Icons.close,
+                                color: Provider.of<ThemeNotifier>(context)
+                                    .currentTheme
+                                    .gridLineColor),
+                            onPressed: () {
+                              Navigator.of(context).pop();
+                            },
+                          ),
+                        ],
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Provider.of<ThemeNotifier>(context).currentTheme.shadowColor,
-                          blurRadius: 1.r,
-                          offset: Offset(3.w, 4.h),
-                        ),
-                      ],
-                      borderRadius: BorderRadius.circular(8.r),
                     ),
-                    child: TextField(
-                      controller: activationCodeController,
-                      decoration: InputDecoration(
-                        hintText: "Enter Activation Code",
-                        hintStyle: TextStyle(
-                          color: Provider.of<ThemeNotifier>(context).currentTheme.textfieldHintColor,
-                          fontFamily: GoogleFonts.robotoMono().fontFamily,
+                  SizedBox(height: 15.h),
+                  Padding(
+                    padding: EdgeInsets.only(left: 24.w,right: 24.w),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: Provider.of<ThemeNotifier>(context).currentTheme.profileBorderColor,
                         ),
-                        filled: true,
-                        fillColor: Provider.of<ThemeNotifier>(context).currentTheme.textFieldFillColor,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8.r),
-                          borderSide: BorderSide(
-                            color: Provider.of<ThemeNotifier>(context).currentTheme.profileBorderColor,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Provider.of<ThemeNotifier>(context).currentTheme.shadowColor,
+                            blurRadius: 1.r,
+                            offset: Offset(3.w, 4.h),
+                          ),
+                        ],
+                        borderRadius: BorderRadius.circular(8.r),
+                      ),
+                      child: TextField(
+                        controller: activationCodeController,
+                        decoration: InputDecoration(
+                          hintText: "Enter Activation Code",
+                          hintStyle: TextStyle(
+                            color: Provider.of<ThemeNotifier>(context).currentTheme.textfieldHintColor,
+                            fontFamily: GoogleFonts.robotoMono().fontFamily,
+                          ),
+                          filled: true,
+                          fillColor: Provider.of<ThemeNotifier>(context).currentTheme.textFieldFillColor,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8.r),
+                            borderSide: BorderSide(
+                              color: Provider.of<ThemeNotifier>(context).currentTheme.profileBorderColor,
+                            ),
                           ),
                         ),
-                      ),
-                      style: TextStyle(
-                        color: Provider.of<ThemeNotifier>(context).currentTheme.textfieldTextColor,
+                        style: TextStyle(
+                          color: Provider.of<ThemeNotifier>(context).currentTheme.textfieldTextColor,
+                        ),
                       ),
                     ),
                   ),
-                ),
-                SizedBox(height: 24.h),
-                Padding(
-                  padding: EdgeInsets.only(left: 24.w,right: 24.w),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.max,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      CustomButton(
-                        text: "CANCEL",
-                        isRed: true,
-                        onPressed: () {
-                          activationCodeController.clear();
-                          Navigator.of(context).pop();
-                        },
-                      ),
-                      CustomButton(
-                        text: "CONFIRM",
-                        onPressed: () async {
-                          FocusScope.of(context).unfocus();
-                          if (activationCodeController.text.isEmpty) {
-                            CustomAlert.showCustomScaffoldMessenger(
-                                context, "Activation code cannot be empty", AlertType.error);
-                            return;
-                          }
-                          try {
-                            var result = await LoaderUtility.showLoader(
-                              context,
-                              LoginPostRequests.addProject(activationCodeController.text),
-                            );
-                            BlocProvider.of<DashboardBloc>(context, listen: false).checkAndAddProject(result);
+                  SizedBox(height: 24.h),
+                  Padding(
+                    padding: EdgeInsets.only(left: 24.w,right: 24.w),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.max,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        CustomButton(
+                          text: "CANCEL",
+                          isRed: true,
+                          onPressed: () {
                             activationCodeController.clear();
                             Navigator.of(context).pop();
-                            setState(() {}); // Refresh project list
-                          } catch (e) {
-                            CustomAlert.showCustomScaffoldMessenger(
-                                context, e.toString(), AlertType.error);
-                          }
-                        },
-                      ),
-                    ],
+                          },
+                        ),
+                        CustomButton(
+                          text: "CONFIRM",
+                          onPressed: () async {
+                            FocusScope.of(context).unfocus();
+                            if (activationCodeController.text.isEmpty) {
+                              CustomAlert.showCustomScaffoldMessenger(
+                                  context, "Activation code cannot be empty", AlertType.error);
+                              return;
+                            }
+                            try {
+                              var result = await LoaderUtility.showLoader(
+                                context,
+                                LoginPostRequests.addProject(activationCodeController.text),
+                              );
+                              BlocProvider.of<DashboardBloc>(context, listen: false).checkAndAddProject(result);
+                              activationCodeController.clear();
+                              Navigator.of(context).pop();
+                              setState(() {}); // Refresh project list
+                            } catch (e) {
+                              CustomAlert.showCustomScaffoldMessenger(
+                                  context, e.toString(), AlertType.error);
+                            }
+                          },
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         );
@@ -254,7 +272,7 @@ class _ProjectSelectionPageState extends State<ProjectSelectionPage> {
                   Row(
                     children: [
                       SvgPicture.asset('assets/icons/project.svg',
-                        color: Color(0xFF14414e),
+                        color: Provider.of<ThemeNotifier>(context).currentTheme.basicAdvanceTextColor,
                         height: 30.h,
     
                       ),
@@ -269,28 +287,50 @@ class _ProjectSelectionPageState extends State<ProjectSelectionPage> {
                     ),
                     ],
                   ),
-                  IconButton(
-                    onPressed: _showAddProjectDialog,
-                    icon: Icon(
-                      Icons.add,
-                      color: theme.basicAdvanceTextColor,
-                    ),
-                    style: ButtonStyle(
-                      backgroundColor: MaterialStateProperty.all(Colors.transparent),
-                      shape: MaterialStateProperty.all(
-                        RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12.r),
-                          side: BorderSide(
-                            color: (Provider.of<ThemeNotifier>(context).currentTheme.profileBorderColor), // Border color
-                            width: 2, // Border width
-                          ),
+                  // IconButton(
+                  //   onPressed: _showAddProjectDialog,
+              
+                  //   icon: Icon(
+                  //     Icons.add,
+                  //     color: theme.basicAdvanceTextColor,
+                  //     size: 24.minSp,
+                  //   ),
+                  //   style: ButtonStyle(
+                  //     backgroundColor: MaterialStateProperty.all(Colors.transparent),
+                  //     shape: MaterialStateProperty.all(
+                  //       RoundedRectangleBorder(
+                  //         borderRadius: BorderRadius.circular(12.r),
+
+                  //         side: BorderSide(
+                  //           color: (Provider.of<ThemeNotifier>(context).currentTheme.profileBorderColor), // Border color
+                  //           width: 2, // Border width
+                  //         ),
+                  //       ),
+                  //     ),
+                  //   ),
+                  // )
+                  GestureDetector(
+                    onTap: _showAddProjectDialog,
+                    child: Container(
+                      height: 30.h,
+                      width: 30.w,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(5.r),
+                        border: Border.all(
+                          color: (Provider.of<ThemeNotifier>(context).currentTheme.profileBorderColor), // Border color
+                          width: 2, // Border width
                         ),
+                      ),
+                      child: Icon(
+                        Icons.add,
+                        color: theme.basicAdvanceTextColor,
+                        size: 24.h,
                       ),
                     ),
                   )
                 ],
               ),
-              SizedBox(height: 5.h),
+              SizedBox(height: 15.h),
               CustomDropdownButton2(
                 fieldName: "PROJECT",
                 value: selectedProject ?? (projects.length == 1 ? projects.first : null),

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:water_metering/bloc/dashboardBloc/dashboardBloc.dart';
 import 'package:water_metering/utils/pok.dart';
 
 import '../../changeNotifiers/NudronChangeNotifiers.dart';
@@ -373,7 +375,7 @@ class _SigninPageState extends State<SigninPage> {
                                 emailController.text,
                                 getPassword(),
                               ),
-                            ).then((twoFacRefCode) {
+                            ).then((twoFacRefCode) async {
                               // The loader has been dismissed at this point
                               // Handle the login result here
                               if (twoFacRefCode != null) {
@@ -394,6 +396,11 @@ class _SigninPageState extends State<SigninPage> {
                                     AlertType.success);
 
                                 LoginPostRequests.isLoggedIn = true;
+
+                                // Preload user info before navigating to dashboard
+                                final dashboardBloc = BlocProvider.of<DashboardBloc>(context, listen: false);
+                                await dashboardBloc.initUserInfo();
+
                                 Navigator.of(context).pushNamedAndRemoveUntil(
                                     "/", (route) => false);
                               }
@@ -608,7 +615,7 @@ class _AutoLoginState extends State<AutoLogin> {
                     LoaderUtility.showLoader(
                       context,
                       LoginPostRequests.login(widget.email, password),
-                    ).then((twoFacRefCode) {
+                    ).then((twoFacRefCode) async {
                       print("Hey");
                       print(twoFacRefCode);
                       if (twoFacRefCode != null) {
@@ -627,6 +634,11 @@ class _AutoLoginState extends State<AutoLogin> {
                         Navigator.of(context).pop();
                       } else {
                         LoginPostRequests.isLoggedIn = true;
+
+                        // Preload user info before navigating to dashboard
+                        final dashboardBloc = BlocProvider.of<DashboardBloc>(context, listen: false);
+                        await dashboardBloc.initUserInfo();
+
                         Navigator.of(mainNavigatorKey.currentContext!)
                             .pushNamedAndRemoveUntil("/", (route) => false);
                         Navigator.of(context).pop();
