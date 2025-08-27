@@ -10,6 +10,8 @@ import 'package:provider/provider.dart';
 import 'config.dart';
 import 'view_model/loginPostRequests.dart';
 import 'views/pages/LoginPage2.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:water_metering/bloc/dashboardBloc/dashboardBloc.dart';
 
 final mainNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -19,13 +21,16 @@ void main() async {
   final themeProvider = ThemeNotifier();
   await themeProvider.readThemeMode();
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => themeProvider,
-      child: const MyApp(),
-      // child: DevicePreview(
-      //   enabled: !kReleaseMode,
-      //   builder: (context) => const MyApp(), // Wrap your app
-      // ),
+    BlocProvider<DashboardBloc>(
+      create: (context) => DashboardBloc(),
+      child: ChangeNotifierProvider(
+        create: (_) => themeProvider,
+        child: const MyApp(),
+        // child: DevicePreview(
+        //   enabled: !kReleaseMode,
+        //   builder: (context) => const MyApp(), // Wrap your app
+        // ),
+      ),
     ),
   );
 }

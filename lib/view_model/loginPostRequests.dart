@@ -290,30 +290,28 @@ class LoginPostRequests {
   /// Stores new access_token and refresh_token using Flutter Secure Storage if successful,
   /// otherwise throws an CustomException
   static Future<String> getNewAccessToken() async {
-    String? accessToken = await secureStorage.read(key: 'access_token');
-    if (accessToken != null && !isTokenExpiring(accessToken)) {
-      return accessToken;
-    }
-
-    await updateApp();
     String? refToken = await getRefreshToken();
     if (refToken == null) {
-      throw CustomException('Please login again');
+      // If refresh token is missing, force logout
+      await deleteDataAndLogout();
+      throw CustomException('Session expired. Please login again.');
     }
 
     final body = '04$refToken';
     final response = await _makeRequest(body);
     final splitResponse = response.split('|');
     if (response == '0') {
-      throw CustomException('Redirecting to login page.. Please login again.');
+      await deleteDataAndLogout();
+      throw CustomException('Session expired. Please login again.');
     } else if (splitResponse.length == 2) {
+      // Always save both tokens after refresh
       await secureStorage.write(key: 'access_token', value: splitResponse[0]);
       await secureStorage.write(key: 'refresh_token', value: splitResponse[1]);
       DashboardBloc.toUpdateProfile.notifyListeners();
-
       return splitResponse[0];
     } else {
-      throw CustomException('Unexpected response');
+      await deleteDataAndLogout();
+      throw CustomException('Unexpected response. Please login again.');
     }
   }
 
