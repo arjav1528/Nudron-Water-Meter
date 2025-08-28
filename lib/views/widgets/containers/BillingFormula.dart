@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:water_metering/utils/pok.dart';
@@ -25,11 +26,11 @@ class BillingFormula extends StatefulWidget {
 
 class _BillingFormulaState extends State<BillingFormula> {
   late DashboardBloc dashboardBloc;
+  bool isDialogOpen = false; 
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Initialize the dashboardBloc here
     dashboardBloc = BlocProvider.of<DashboardBloc>(context);
   }
 
@@ -38,7 +39,7 @@ class _BillingFormulaState extends State<BillingFormula> {
     return Material(
       color: Colors.transparent,
       child: Ink(
-        color: Provider.of<ThemeNotifier>(context).currentTheme.dropDownColor,
+        color: Colors.transparent,
         child: InkWell(
           splashColor: Provider.of<ThemeNotifier>(context, listen: false)
               .currentTheme
@@ -57,7 +58,10 @@ class _BillingFormulaState extends State<BillingFormula> {
               return;
             }
 
-            // Use parent context to show the dialog
+            setState(() {
+              isDialogOpen = true;
+            });
+
             await showDialog(
               barrierDismissible: false,
               context: context,
@@ -65,50 +69,29 @@ class _BillingFormulaState extends State<BillingFormula> {
                 return Dialog(
                   child: BlocProvider.value(
                     value: BlocProvider.of<DashboardBloc>(context),
-                    // Passing the existing bloc
                     child: BillingFormulaDialog(
                       billingFormula: billingFormula,
-                      // parentContext: context, // Pass the parent context if needed
                     ),
                   ),
                 );
               },
             );
+
+            // Reset color when dialog closes
+            if (mounted) {
+              setState(() {
+                isDialogOpen = false;
+              });
+            }
           },
-          child: Container(
-            decoration: BoxDecoration(
-                border: Border(
-              left: BorderSide(
-                color: CommonColors.green,
-                width: 12.minSp,
-              ),
-            )),
-            child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 12.w),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      "BILLING FORMULA",
-                      style: GoogleFonts.robotoMono(
-                        fontSize: ThemeNotifier.small.minSp,
-                        // fontWeight: FontWeight.w500,
-                        color: Provider.of<ThemeNotifier>(context)
-                            .currentTheme
-                            .basicAdvanceTextColor,
-                      ),
-                    ),
-                  ),
-                  Icon(
-                    Icons.edit,
-                    color: Provider.of<ThemeNotifier>(context)
-                        .currentTheme
-                        .basicAdvanceTextColor,
-                    size: 30.minSp,
-                  ),
-                ],
-              ),
-            ),
+          child: SvgPicture.asset(
+            "assets/icons/universalcurrency.svg",
+            color: isDialogOpen
+                ? CommonColors.green
+                : Provider.of<ThemeNotifier>(context)
+                    .currentTheme
+                    .basicAdvanceTextColor,
+            height: 30.minSp,
           ),
         ),
       ),
@@ -120,12 +103,9 @@ class BillingFormulaDialog extends StatefulWidget {
   BillingFormulaDialog({
     super.key,
     required this.billingFormula,
-    // required this.parentContext,
   });
 
   String? billingFormula;
-
-  // final BuildContext parentContext;
 
   @override
   State<BillingFormulaDialog> createState() => _BillingFormulaDialogState();
@@ -182,13 +162,6 @@ class _BillingFormulaDialogState extends State<BillingFormulaDialog> {
   }
 
   bool checkBillingFormula() {
-    // for (int i = 0; i < tiers.length; i++) {
-    //   print("-------");
-    //   print(
-    //       "i: $i, tiercontrollers text :${tierControllers[i].text}, tiers[i]: ${tiers[i]}, amountcontrollers[i]: ${amountControllers[i].text}");
-    //   print("-------");
-    // }
-
     for (int i = 0; i < tiers.length; i++) {
       if (amountControllers[i].text.isEmpty) {
         return false;
@@ -291,11 +264,6 @@ class _BillingFormulaDialogState extends State<BillingFormulaDialog> {
                             }
 
                             setState(() {
-                              // for (int i = 0; i < tierControllers.length; i++) {
-                              //   print(
-                              //       "i=$i, tierControllers[i].text=${tierControllers[i].text}, amountControllers[i].text=${amountControllers[i].text}");
-                              // }
-
                               String lastAmount = amountControllers[
                                       amountControllers.length - 2]
                                   .text;
@@ -312,10 +280,6 @@ class _BillingFormulaDialogState extends State<BillingFormulaDialog> {
                               tiers.insert(
                                   tiers.length - 1, "$lastTier to $lastTier");
                             });
-                            // for (int i = 0; i < tierControllers.length; i++) {
-                            //   print(
-                            //       "i=$i, tierControllers[i].text=${tierControllers[i].text}, amountControllers[i].text=${amountControllers[i].text}");
-                            // }
                           },
                           iconData: Icons.add,
                           bgColor: CommonColors.green),

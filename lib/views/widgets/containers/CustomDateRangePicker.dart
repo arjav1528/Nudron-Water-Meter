@@ -24,6 +24,7 @@ class CustomDateRangePicker extends StatefulWidget {
 class _CustomDateRangePickerState extends State<CustomDateRangePicker> {
   DateTime? startDate;
   DateTime? endDate;
+  bool isDialogOpen = false; // Add this line
 
   @override
   void initState() {
@@ -56,7 +57,17 @@ class _CustomDateRangePickerState extends State<CustomDateRangePicker> {
       child: Ink(
         color: Provider.of<ThemeNotifier>(context).currentTheme.dropDownColor,
         child: InkWell(
-          onTap: _showDateRangePicker,
+          onTap: () async {
+            setState(() {
+              isDialogOpen = true;
+            });
+            await _showDateRangePicker();
+            if (mounted) {
+              setState(() {
+                isDialogOpen = false;
+              });
+            }
+          },
           splashFactory: InkRipple.splashFactory,
           splashColor: Provider.of<ThemeNotifier>(context, listen: false)
               .currentTheme
@@ -89,9 +100,11 @@ class _CustomDateRangePickerState extends State<CustomDateRangePicker> {
                   ),
                   Icon(
                     Icons.calendar_month,
-                    color: Provider.of<ThemeNotifier>(context)
-                        .currentTheme
-                        .basicAdvanceTextColor,
+                    color: isDialogOpen
+                        ? CommonColors.green
+                        : Provider.of<ThemeNotifier>(context)
+                            .currentTheme
+                            .basicAdvanceTextColor,
                     size: 30.minSp,
                   ),
                 ],
@@ -159,7 +172,7 @@ class _CustomDateRangePickerState extends State<CustomDateRangePicker> {
             backgroundColor: currentTheme.dialogBG,
             elevation: 0,
             child: Container(
-              height: 521.h,
+              height: 530.h,
               decoration: BoxDecoration(
                 color: currentTheme.dialogBG, // Match BillingFormula dialog BG
                 border: Border.all(

@@ -176,23 +176,23 @@ class _MainDashboardPageState extends State<MainDashboardPage> {
 
     final dashboardBloc = BlocProvider.of<DashboardBloc>(context);
 
-    // Preload user info before navigation for instant rendering
-
+    // Simple push without animations to match the IndexedStack behavior
     Navigator.of(context).push(
       PageRouteBuilder(
-        transitionDuration: Duration(milliseconds: 350),
+        transitionDuration: Duration.zero, // No animation
         pageBuilder: (context, animation, secondaryAnimation) {
-          return FadeTransition(
-            opacity: animation,
-            child: BlocProvider.value(
-              value: dashboardBloc,
-              child: SafeArea(
-                child: Scaffold(
-                  body: ProfileDrawer(),
-                ),
+          return BlocProvider.value(
+            value: dashboardBloc,
+            child: SafeArea(
+              child: Scaffold(
+                body: ProfileDrawer(),
               ),
             ),
           );
+        },
+        // No transition animations
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          return child; // Return the child directly without animation
         },
       ),
     );

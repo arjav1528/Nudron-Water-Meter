@@ -49,24 +49,32 @@ class _SummaryTableState extends State<SummaryTable> {
               color: CommonColors.green,
             ),
             Padding(
-              padding: EdgeInsets.only(left: 16.w, right: 16.w, top: 8.h, bottom: 8.h),
+              padding: EdgeInsets.only(left: 16.w, right: 12.5.w, top: 8.h, bottom: 8.h),
               child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  SvgPicture.asset('assets/icons/project.svg',
-                    color: Provider.of<ThemeNotifier>(context).currentTheme.basicAdvanceTextColor,
-                    height: 30.h,
-                  ),
-                  SizedBox(width: 8.w),
-                  Text(
-                    currentProject.toUpperCase(),
-                    style: TextStyle(
+                  Row(
+                    children: [
+                      SvgPicture.asset('assets/icons/project.svg',
                         color: Provider.of<ThemeNotifier>(context).currentTheme.basicAdvanceTextColor,
-                        fontFamily: GoogleFonts.robotoMono().fontFamily,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16.sp,
-                        letterSpacing: 0.5.sp
-                    ),
+                        height: 30.h,
+                      ),
+                      SizedBox(width: 8.w),
+                      Text(
+                        currentProject.toUpperCase(),
+                        style: TextStyle(
+                            color: Provider.of<ThemeNotifier>(context).currentTheme.basicAdvanceTextColor,
+                            fontFamily: GoogleFonts.robotoMono().fontFamily,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16.sp,
+                            letterSpacing: 0.5.sp
+                        ),
+                      ),
+                    ],
                   ),
+                  const BillingFormula(),
+
+                  
                 ],
               ),
             ),
@@ -81,11 +89,7 @@ class _SummaryTableState extends State<SummaryTable> {
               height: 3.minSp,
               color: CommonColors.green,
             ),
-            const BillingFormula(),
-            Container(
-              height: 3.minSp,
-              color: CommonColors.green,
-            ),
+
             // BlocBuilder takes the remaining space
             Expanded(
               child: BlocBuilder<DashboardBloc, DashboardState>(
