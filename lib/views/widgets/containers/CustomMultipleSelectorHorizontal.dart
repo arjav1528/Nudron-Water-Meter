@@ -200,8 +200,12 @@ class _CustomMultipleSelectorHorizontalState
                     decoration: BoxDecoration(
                       color: Provider.of<ThemeNotifier>(context)
                           .currentTheme
-                          .dropDownColor,
+                          .dialogBG,
                       // borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                      color: Provider.of<ThemeNotifier>(context).currentTheme.gridLineColor, // Match BillingFormula border color
+                      width: 3.minSp, // Match BillingFormula border width
+                ),
                     ),
                     child: GestureDetector(
                       onTap: () {},
@@ -531,7 +535,7 @@ class _CustomMultipleSelectorHorizontal2State
                         context, BlocProvider.of<DashboardBloc>(context)),
                     divider: Icon(
                       Icons.chevron_right,
-                      color: Provider.of<ThemeNotifier>(context).currentTheme.basicAdvanceTextColor,
+                      color: Provider.of<ThemeNotifier>(context).currentTheme.dialogBG,
                     ),
                     overflow: const WrapOverflow(
                       keepLastDivider: false,

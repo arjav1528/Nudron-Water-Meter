@@ -47,6 +47,12 @@ class _DevicesPageState extends State<DevicesPage> {
   @override
   Widget build(BuildContext context) {
     final dashboardBloc = BlocProvider.of<DashboardBloc>(context);
+    final currentProject = dashboardBloc.currentFilters.isNotEmpty &&
+            dashboardBloc.currentFilters.first != null
+            ? dashboardBloc.currentFilters.first.toUpperCase()
+            : "NO PROJECT SELECTED";
+
+        debugPrint("Current Project: $currentProject");
 
     return GestureDetector(
       onTap: () {
@@ -59,6 +65,33 @@ class _DevicesPageState extends State<DevicesPage> {
         body: Container(
           child: Column(
             children: [
+              Container(
+                height: 3.minSp,
+                color: CommonColors.red,
+              ),
+              Padding(
+                padding: EdgeInsets.only(left: 16.w, right: 16.w, top: 8.h, bottom: 8.h),
+                child: Row(
+                  children: [
+                    SvgPicture.asset('assets/icons/project.svg',
+                      color: Provider.of<ThemeNotifier>(context).currentTheme.basicAdvanceTextColor,
+                      height: 30.h,
+                    ),
+                    SizedBox(width: 8.w),
+                    Text(
+                      currentProject.toUpperCase(),
+                      style: TextStyle(
+                        color: Provider.of<ThemeNotifier>(context).currentTheme.basicAdvanceTextColor,
+                        fontFamily: GoogleFonts.robotoMono().fontFamily,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16.sp,
+                        letterSpacing: 0.5.sp
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
               Container(
                 height: 3.minSp,
                 color: CommonColors.red,

@@ -135,7 +135,7 @@ class _ProjectSelectionPageState extends State<ProjectSelectionPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           ChamferedTextWidget2(
-                            text: "SELECT PROJECT",
+                            text: "ADD PROJECT",
                             borderColor: Provider.of<ThemeNotifier>(context)
                                 .currentTheme
                                 .gridLineColor,
