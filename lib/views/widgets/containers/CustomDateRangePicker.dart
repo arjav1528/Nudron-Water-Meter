@@ -311,7 +311,7 @@ class _CustomDateRangePickerState extends State<CustomDateRangePicker> {
                       'Tip: You can select a range by tapping the start and end dates.',
                       style: TextStyle(
                         color: currentTheme.gridHeadingColor,
-                        fontSize: 12.sp,
+                        fontSize: 13.sp,
                         fontStyle: FontStyle.italic,
                       ),
                       textAlign: TextAlign.center,

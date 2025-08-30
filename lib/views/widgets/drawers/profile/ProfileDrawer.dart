@@ -50,6 +50,8 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
   final TextEditingController _phoneController = TextEditingController();
   TextEditingController emailOtpFieldController = TextEditingController();
   TextEditingController phoneOtpFieldController = TextEditingController();
+  TextEditingController deleteConfirmationFieldController = TextEditingController();
+  bool deleteAccountVisible = false;
 
   // late String oldPhone;
   // late String oldEmail;
@@ -626,6 +628,135 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                                             ),
                                           ],
                                         ),
+                                      )),
+
+                                  // const MenuBarContainer(
+                                  //     "Global Logout", double.infinity, 36.19),
+                                ],
+                              ),
+                              SizedBox(
+                                height: 16.h,
+                              ),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  ChamferedTextWidget(
+                                    text: "DELETE ACCOUNT",
+                                    fillColor: Provider.of<ThemeNotifier>(context)
+                                        .currentTheme
+                                        .bgColor,
+                                    bgColor: Provider.of<ThemeNotifier>(context)
+                                        .currentTheme
+                                        .profileChamferColor,
+                                    textColor: Provider.of<ThemeNotifier>(context)
+                                        .currentTheme
+                                        .drawerHeadingColor,
+                                    // text: "EEFWEFEW",
+                                    borderColor:
+                                        Provider.of<ThemeNotifier>(context)
+                                            .currentTheme
+                                            .profileBorderColor,
+                                  ),
+                                  Container(
+                                      padding: EdgeInsets.symmetric(
+                                          horizontal: 11.w, vertical: 13.h),
+                                      decoration: BoxDecoration(
+                                          border: Border.all(
+                                        color: Provider.of<ThemeNotifier>(context)
+                                            .currentTheme
+                                            .profileBorderColor,
+                                        width: 3.minSp,
+                                      )),
+                                      child: Column(
+                                        children: [
+                                          Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Padding(
+                                                padding: EdgeInsets.only(left: 8.w),
+                                                child: Text(
+                                                  "Delete your account",
+                                                  style: GoogleFonts.roboto(
+                                                    fontSize:
+                                                        ThemeNotifier.medium.minSp,
+                                                    color: Provider.of<ThemeNotifier>(
+                                                            context)
+                                                        .currentTheme
+                                                        .basicAdvanceTextColor,
+                                                  ),
+                                                ),
+                                              ),
+                                              CustomButton(
+                                                text: "DELETE",
+                                                dynamicWidth: true,
+                                                // width: 154.w,
+                                                onPressed: () async {
+                                                  setState(() {
+                                                    deleteAccountVisible = true;
+                                                  });
+                                                },
+                                                isRed: true,
+                                              ),
+                                            ],
+                                          ),
+                                          Visibility(
+                                            visible: deleteAccountVisible,
+                                            child: Column(
+                                              children: [
+                                                SizedBox(height: 8.h),
+                                                Padding(
+                                                  padding: EdgeInsets.only(top: 8.h),
+                                                  child: Text(
+                                                    "Warning: This action is irreversible. You will no longer be able to access your IoT data.",
+                                                    style: GoogleFonts.roboto(
+                                                      fontSize:
+                                                          ThemeNotifier.extrasmall.minSp,
+                                                      color: CommonColors.red,
+                                                    ),
+                                                  ),
+                                                ),
+                                                SizedBox(height: 16.h),
+                                                CustomTextField(controller: deleteConfirmationFieldController, hintText: "Type 'DELETE' to confirm"),
+                                                SizedBox(height: 16.h),
+                                                Padding(
+                                                  padding: EdgeInsets.symmetric(horizontal: 16.0.w),
+                                                  child: Row(
+                                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                    children: [
+                                                      
+                                                      CustomButton(
+                                                        text: "CANCEL",
+                                                        onPressed: () {
+                                                          setState(() {
+                                                            deleteAccountVisible = false;
+                                                          });
+                                                          print("Delete action cancelled");
+                                                          // Perform cancel action
+                                                        },
+                                                      ),
+                                                  
+                                                      CustomButton(
+                                                        text: "CONFIRM",
+                                                        onPressed: () {
+                                                          if (deleteConfirmationFieldController.text == "DELETE") {
+                                                            print("Account deleted");
+                                                            // Perform delete action
+                                                          } else {
+                                                            print("Delete confirmation failed");
+                                                            CustomAlert.showCustomScaffoldMessenger(context, "Please type 'DELETE' to confirm.", AlertType.error);
+                                                            // Show error
+                                                          }
+                                                        },
+                                                        isRed: true,
+                                                      ),
+                                                    ],
+                                                  ),
+                                                )
+                                              ],
+                                            ),
+                                          ),
+                                        ],
                                       )),
 
                                   // const MenuBarContainer(
