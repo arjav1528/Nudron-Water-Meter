@@ -739,13 +739,28 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                                                       CustomButton(
                                                         text: "CONFIRM",
                                                         onPressed: () {
-                                                          if (deleteConfirmationFieldController.text == "DELETE") {
-                                                            print("Account deleted");
-                                                            // Perform delete action
+                                                          if (deleteConfirmationFieldController.text.toUpperCase() == "DELETE") {
+                                                            LoaderUtility.showLoader(
+                                                                      context,
+                                                                      LoginPostRequests
+                                                                          .globalLogout())
+                                                                  .then((s) {
+                                                                CustomAlert
+                                                                    .showCustomScaffoldMessenger(
+                                                                        context,
+                                                                        "Logged out of all devices",
+                                                                        AlertType.success);
+                                                              }).catchError((e) {
+                                                                CustomAlert
+                                                                    .showCustomScaffoldMessenger(
+                                                                        context,
+                                                                        e.toString(),
+                                                                        AlertType.error);
+                                                              });
+                                                            
                                                           } else {
                                                             print("Delete confirmation failed");
                                                             CustomAlert.showCustomScaffoldMessenger(context, "Please type 'DELETE' to confirm.", AlertType.error);
-                                                            // Show error
                                                           }
                                                         },
                                                         isRed: true,
