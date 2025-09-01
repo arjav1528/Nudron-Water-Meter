@@ -58,34 +58,33 @@ class _ProjectSelectionPageState extends State<ProjectSelectionPage> {
       await LoaderUtility.showLoader(
         context,
         () async {
-          // First, select the project and update filters
+          dashboardBloc.currentFilters.clear();
+          dashboardBloc.filterData = null;
+          dashboardBloc.summaryData = null;
+          dashboardBloc.devicesData = null;
+
           var filterData = await dashboardBloc.selectProject(dashboardBloc.projects.indexOf(selectedProject ?? ""));
           if (filterData != null) {
-            // Update filters and state
             await dashboardBloc.updateSelectedFilters([selectedProject], filterData);
-            
+
             setState(() {
               selectedProject = selectedProject;
             });
 
-            // Load trends data but don't navigate
             await dashboardBloc.loadTrendsData(selectedProject);
-            
-            // Emit refresh without navigation
+
             dashboardBloc.emit(RefreshDashboard());
           }
         }(),
       );
     } catch (e) {
       CustomAlert.showCustomScaffoldMessenger(
-        context, 
-        "Error selecting project: ${e.toString()}", 
+        context,
+        "Error selecting project: ${e.toString()}",
         AlertType.error
       );
     }
 
-
-    
     if (selectedProject == null && (dashboardBloc.currentFilters.isEmpty ||
         dashboardBloc.currentFilters.first == null)) {
       CustomAlert.showCustomScaffoldMessenger(
