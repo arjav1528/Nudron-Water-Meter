@@ -10,6 +10,7 @@ import 'package:water_metering/bloc/dashboardBloc/dashboardBloc.dart';
 import 'package:water_metering/changeNotifiers/NudronChangeNotifiers.dart';
 import 'package:water_metering/main.dart';
 import 'package:water_metering/model/chartModels.dart';
+import 'package:water_metering/utils/alert_message.dart';
 
 import '../view_model/data_post_requests.dart';
 
@@ -44,7 +45,17 @@ class ExcelHelper {
           fileName = "Water_Trends_${identifier}_$todayDDMMYYYY.xlsx";
           break;
         case 'billing':
-          fileName = "Water_Summary_${identifier[0]}_$todayMMM.xlsx";
+          final bloc = BlocProvider.of<DashboardBloc>(context);
+          String rangePart;
+          if (bloc.selectedStartDate != null && bloc.selectedEndDate != null) {
+            final startStr = DateFormat('d/MM/yy').format(bloc.selectedStartDate!);
+            final endStr = DateFormat('d/MM/yy').format(bloc.selectedEndDate!);
+            // Replace slashes to avoid invalid filename characters on some OS
+            rangePart = "${startStr.replaceAll('/', '-')}_${endStr.replaceAll('/', '-')}";
+          } else {
+            rangePart = todayMMM;
+          }
+          fileName = "Water_Summary_${identifier[0]}_${rangePart}.xlsx";
           break;
         case 'activity':
           fileName = "Water_Meters_${identifier[0]}_$todayDDMMYYYY.xlsx";
@@ -137,12 +148,16 @@ class ExcelHelper {
 
         return filePath;
       }
-    } catch (e) {
-      print("Error exporting Excel file: $e");
+    } catch (e, stack) {
+      print("Error exporting Excel file: $e\n$stack");
+      CustomAlert.showCustomScaffoldMessenger(
+        mainNavigatorKey.currentContext!,
+        "Export failed: ${e.toString()}",
+        AlertType.error,
+      );
     }
     return null;
   }
-
   static Future<void> deleteOldExportFiles() async {
     Directory? directory;
     if (Platform.isAndroid) {

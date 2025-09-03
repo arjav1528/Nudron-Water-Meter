@@ -14,6 +14,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:water_metering/bloc/dashboardBloc/dashboardBloc.dart';
 
 final mainNavigatorKey = GlobalKey<NavigatorState>();
+final scaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
+
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -96,6 +98,7 @@ class _MyAppState extends State<MyApp> {
             );
           },
           navigatorKey: mainNavigatorKey,
+          scaffoldMessengerKey: scaffoldMessengerKey,
           routes: {
             '/': (context) {
               if (ConfigurationCustom.isTest) {

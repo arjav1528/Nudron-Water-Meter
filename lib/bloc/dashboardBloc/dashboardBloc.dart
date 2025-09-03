@@ -57,6 +57,8 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   changeKey(GlobalKey key) {
     repaintBoundaryKey = key;
   }
+  DateTime? selectedStartDate;
+  DateTime? selectedEndDate;
 
   // Future<void> captureSS(BuildContext context) async {
   //   try {
@@ -402,6 +404,13 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     summaryData = await DataPostRequests.getBillingData(
         project: project, monthNumber: month);
     selectedMonth = month;
+
+    int baseYear = 2020 + (month) ~/ 12;
+    int baseMonth = (month) % 12 + 1; // month is 0-based relative, convert to 1-12
+    final firstDay = DateTime(baseYear, baseMonth, 1);
+    final lastDay = DateTime(baseYear, baseMonth + 1, 0);
+    selectedStartDate = firstDay;
+    selectedEndDate = lastDay;
     refreshSummaryPage();
   }
 
@@ -417,6 +426,9 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     
     summaryData = await DataPostRequests.getBillingDataByDateRange(
         project: project, startDayNum: startDayNum, endDayNum: endDayNum);
+
+    selectedStartDate = startDate;
+    selectedEndDate = endDate;
     refreshSummaryPage();
   }
 
@@ -552,26 +564,48 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     String exportType,
     BuildContext context,
   ) async {
-    // try {
-    //   await DataPostRequests.exportDataToExcel(
-    //       data: trendsData, fileName: "TrendsData");
-    // } catch (e) {
-    //   CustomAlert.showCustomScaffoldMessenger(mainNavigatorKey.currentContext!,
-    //       "Error in exporting data : ${e.toString()}", AlertType.error);
-    // }
-    CustomAlert.showCustomScaffoldMessenger(mainNavigatorKey.currentContext!,
-        "Preparing data for export...", AlertType.info);
+    CustomAlert.showCustomScaffoldMessenger(
+      mainNavigatorKey.currentContext!,
+      "Preparing data for export...",
+      AlertType.info,
+    );
+
+    // Validate data format
+    bool isValidSheetData(dynamic sheetData) {
+      return sheetData is List &&
+             sheetData.length >= 2 &&
+             sheetData[0] is List &&
+             sheetData[1] is List;
+    }
+
     String? path;
     if (exportToIncludeWholeData) {
+      var trendsData = nudronChartData?.getWholeData();
+      if (!isValidSheetData(data) || (trendsData != null && !isValidSheetData(trendsData))) {
+        CustomAlert.showCustomScaffoldMessenger(
+          mainNavigatorKey.currentContext!,
+          "Export failed: Data format is invalid.",
+          AlertType.error,
+        );
+        return;
+      }
       path = await ExcelHelper.exportToExcel(
         [
           ["Selected Data", data],
-          ["Trends Data", nudronChartData?.getWholeData()],
+          ["Trends Data", trendsData],
         ],
         exportType,
         context,
       );
     } else {
+      if (!isValidSheetData(data)) {
+        CustomAlert.showCustomScaffoldMessenger(
+          mainNavigatorKey.currentContext!,
+          "Export failed: Data format is invalid.",
+          AlertType.error,
+        );
+        return;
+      }
       path = await ExcelHelper.exportToExcel(
         [
           ["Selected Data", data]
@@ -582,9 +616,20 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     }
 
     if (path != null) {
+      // Show the directory in the ScaffoldMessenger
+      final directory = File(path).parent.path;
+      CustomAlert.showCustomScaffoldMessenger(
+        mainNavigatorKey.currentContext!,
+        "Data exported successfully to:\n$directory",
+        AlertType.success,
+      );
       print("Data exported successfully to $path");
-      // CustomAlert.showCustomScaffoldMessenger(mainNavigatorKey.currentContext!,
-      //     "Data exported successfully to $path", AlertType.success);
+    } else {
+      CustomAlert.showCustomScaffoldMessenger(
+        mainNavigatorKey.currentContext!,
+        "Export failed. Please try again.",
+        AlertType.error,
+      );
     }
   }
 

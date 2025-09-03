@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:water_metering/main.dart';
 import 'package:water_metering/utils/pok.dart';
 
 enum AlertType { success, error, warning, info }
@@ -11,7 +12,9 @@ class CustomAlert {
     Color color = _alertColors[alertType]![0];
     Color colorAccent = _alertColors[alertType]![1];
     String alertName = _capitalize(alertType.toString().split('.').last);
-    ScaffoldMessenger.of(context).showSnackBar(
+    final messenger = scaffoldMessengerKey.currentState;
+    if(messenger == null) return;
+    messenger.showSnackBar(
       SnackBar(
           duration: duration,
           content: RichText(
