@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import 'package:date_picker_plus/date_picker_plus.dart';
+import 'package:water_metering/bloc/dashboardBloc/dashboardState.dart';
 import 'package:water_metering/utils/pok.dart';
 import 'package:water_metering/views/table/fields/ChamferedTextWidget.dart';
 import 'package:water_metering/views/widgets/containers/DialogHeader.dart';
@@ -30,90 +31,128 @@ class _CustomDateRangePickerState extends State<CustomDateRangePicker> {
   void initState() {
     super.initState();
     // Set default date range to current month, ensuring it's within valid range
-    final now = DateTime.now();
-    final minDate = DateTime(2020, 1, 1);
-    final maxDate = DateTime(now.year, now.month, now.day);
+    super.initState();
+    // Initialize with bloc's selected dates if available, otherwise use current month
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _syncWithBlocDates();
+    });
+  }
 
-    // Default to current month, but ensure it's within bounds
-    DateTime defaultStart = DateTime(now.year, now.month, 1);
-    DateTime defaultEnd = DateTime(now.year, now.month + 1, 0);
+  void _syncWithBlocDates() {
+    final dashboardBloc = BlocProvider.of<DashboardBloc>(context, listen: false);
+    
+    if (dashboardBloc.selectedStartDate != null && dashboardBloc.selectedEndDate != null) {
+      // Use the bloc's selected dates
+      setState(() {
+        startDate = dashboardBloc.selectedStartDate;
+        endDate = dashboardBloc.selectedEndDate;
+      });
+    } else {
+      // Fallback to current month if bloc dates are not set
+      final now = DateTime.now();
+      final minDate = DateTime(2020, 1, 1);
+      final maxDate = DateTime(now.year, now.month, now.day);
 
-    // Adjust if default dates are out of bounds
-    if (defaultStart.isBefore(minDate)) {
-      defaultStart = minDate;
+      // Default to current month, but ensure it's within bounds
+      DateTime defaultStart = DateTime(now.year, now.month, 1);
+      DateTime defaultEnd = DateTime(now.year, now.month + 1, 0);
+
+      // Adjust if default dates are out of bounds
+      if (defaultStart.isBefore(minDate)) {
+        defaultStart = minDate;
+      }
+      if (defaultEnd.isAfter(maxDate)) {
+        defaultEnd = maxDate;
+      }
+
+      setState(() {
+        startDate = defaultStart;
+        endDate = defaultEnd;
+      });
     }
-    if (defaultEnd.isAfter(maxDate)) {
-      defaultEnd = maxDate;
-    }
-
-    startDate = defaultStart;
-    endDate = defaultEnd;
   }
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: Ink(
-        color: Provider.of<ThemeNotifier>(context).currentTheme.dropDownColor,
-        child: InkWell(
-          onTap: () async {
-            setState(() {
-              isDialogOpen = true;
+    return BlocBuilder<DashboardBloc, DashboardState>(
+      builder: (context, state) {
+        final dashboardBloc = BlocProvider.of<DashboardBloc>(context, listen: false);
+        if (dashboardBloc.selectedStartDate != null && dashboardBloc.selectedEndDate != null) {
+          // Only update if the dates are different to avoid unnecessary rebuilds
+          if (startDate != dashboardBloc.selectedStartDate || endDate != dashboardBloc.selectedEndDate) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) {
+                setState(() {
+                  startDate = dashboardBloc.selectedStartDate;
+                  endDate = dashboardBloc.selectedEndDate;
+                });
+              }
             });
-            await _showDateRangePicker();
-            if (mounted) {
+          }
+        }
+        return Material(
+          color: Colors.transparent,
+          child: Ink(
+            color: Provider.of<ThemeNotifier>(context).currentTheme.dropDownColor,
+            child: InkWell(
+            onTap: () async {
               setState(() {
-                isDialogOpen = false;
+                isDialogOpen = true;
               });
-            }
-          },
-          splashFactory: InkRipple.splashFactory,
-          splashColor: Provider.of<ThemeNotifier>(context, listen: false)
-              .currentTheme
-              .splashColor,
-          child: Container(
-            decoration: BoxDecoration(
-              border: Border(
-                left: BorderSide(
-                  color: CommonColors.green,
-                  width: 12.minSp,
+              await _showDateRangePicker();
+              if (mounted) {
+                setState(() {
+                  isDialogOpen = false;
+                });
+              }
+            },
+            splashFactory: InkRipple.splashFactory,
+            splashColor: Provider.of<ThemeNotifier>(context, listen: false)
+                .currentTheme
+                .splashColor,
+            child: Container(
+              decoration: BoxDecoration(
+                border: Border(
+                  left: BorderSide(
+                    color: CommonColors.green,
+                    width: 12.minSp,
+                  ),
                 ),
               ),
-            ),
-            child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 12.w),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      startDate != null && endDate != null
-                          ? "${DateFormat('MMM dd').format(startDate!)} - ${DateFormat('MMM dd, yyyy').format(endDate!)}"
-                          : "Select Month Range",
-                      style: GoogleFonts.robotoMono(
-                        fontSize: ThemeNotifier.small.minSp,
-                        color: Provider.of<ThemeNotifier>(context)
-                            .currentTheme
-                            .basicAdvanceTextColor,
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 12.w),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        startDate != null && endDate != null
+                            ? "${DateFormat('MMM dd').format(startDate!)} - ${DateFormat('MMM dd, yyyy').format(endDate!)}"
+                            : "Select Month Range",
+                        style: GoogleFonts.robotoMono(
+                          fontSize: ThemeNotifier.small.minSp,
+                          color: Provider.of<ThemeNotifier>(context)
+                              .currentTheme
+                              .basicAdvanceTextColor,
+                        ),
                       ),
                     ),
-                  ),
-                  Icon(
-                    Icons.calendar_month,
-                    color: isDialogOpen
-                        ? CommonColors.green
-                        : Provider.of<ThemeNotifier>(context)
-                            .currentTheme
-                            .basicAdvanceTextColor,
-                    size: 30.minSp,
-                  ),
-                ],
+                    Icon(
+                      Icons.calendar_month,
+                      color: isDialogOpen
+                          ? CommonColors.green
+                          : Provider.of<ThemeNotifier>(context)
+                              .currentTheme
+                              .basicAdvanceTextColor,
+                      size: 30.minSp,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
         ),
-      ),
-    );
+      );
+  });
   }
 
   Future<void> _showDateRangePicker() async {

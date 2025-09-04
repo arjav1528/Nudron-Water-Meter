@@ -48,8 +48,9 @@ class ExcelHelper {
           final bloc = BlocProvider.of<DashboardBloc>(context);
           String rangePart;
           if (bloc.selectedStartDate != null && bloc.selectedEndDate != null) {
-            final startStr = DateFormat('d/MM/yy').format(bloc.selectedStartDate!);
-            final endStr = DateFormat('d/MM/yy').format(bloc.selectedEndDate!);
+            final startStr = DateFormat('ddMMyyyy').format(bloc.selectedStartDate!);
+            final endStr = DateFormat('ddMMyyyy').format(bloc.selectedEndDate!);
+            rangePart = "${startStr}_${endStr}";
             // Replace slashes to avoid invalid filename characters on some OS
             rangePart = "${startStr.replaceAll('/', '-')}_${endStr.replaceAll('/', '-')}";
           } else {
